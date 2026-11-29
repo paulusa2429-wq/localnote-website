@@ -236,6 +236,16 @@ ${stripQuotedHistory(snapshot2.bodyText)}`);
     });
     return !("kind" in res) && res.status === 200;
   }
+  async function callBridgePromiseAnswer(deps) {
+    const res = await postBridge({
+      fetchImpl: deps.fetchImpl,
+      token: deps.token,
+      url: `${bridgeBaseOf(deps.url)}/promise-answer`,
+      body: deps.input,
+      timeoutMs: deps.timeoutMs ?? PRECOMPUTE_TIMEOUT_MS
+    });
+    return !("kind" in res) && res.status === 200;
+  }
   var PRACTICE_DRAFT = "Hi Dana,\n\nConfirming the Acme renewal at $4,800 for the year, with onboarding included.\n\nThanks!";
   var PRACTICE_TITLE = "Try it: your first catch";
   var PRACTICE_BODY = "Here's a practice email with one mistake in it. Press Try Send and see what Proofaro does.";
@@ -431,6 +441,8 @@ ${stripQuotedHistory(snapshot2.bodyText)}`);
     flagged = /* @__PURE__ */ new Set();
     /** v4 Calm mode, C2: how the standing "Why?" prompt was earned */
     whyVia = null;
+    /** Promise Reminders, P6: the standing completion question a final check carried, and the draft it belongs to */
+    promiseSuggestionState = null;
     /** the last snapshot any public method saw — dismiss() carries no snapshot, but its "Why?" needs the recipients */
     lastSnapshot = null;
     lastFingerprint = null;
@@ -477,6 +489,9 @@ ${stripQuotedHistory(snapshot2.bodyText)}`);
       if (outcome.kind === "ok") {
         this.entry = { fingerprint: fingerprintOf(snapshot2), result: outcome.result, at: this.now(), mode: opts?.mode ?? "send" };
         this.displayMode = outcome.result.display ?? "detailed";
+        if (outcome.result.promiseSuggestion) {
+          this.promiseSuggestionState = { ...outcome.result.promiseSuggestion, fingerprint: fingerprintOf(snapshot2) };
+        }
         this.lastFailure = null;
         this.deps.clearUncheckedSend?.();
         this.deps.clearNotConnectedSend?.();
@@ -752,6 +767,28 @@ ${stripQuotedHistory(snapshot2.bodyText)}`);
       if (ok) this.whyPromptState = null;
       return ok;
     }
+    /* — Promise Reminders, P6: answering the completion question — */
+    /** dismiss the question without answering: nothing is sent; the app may ask again on a later send */
+    dismissPromise() {
+      this.promiseSuggestionState = null;
+    }
+    /**
+     * Answer the completion question: the answer crosses to the app, which retires the
+     * question for that promise either way — and marks it done only on "yes", the person's
+     * own tap. True when the app took it; the question clears only then.
+     */
+    async answerPromise(yes) {
+      const suggestion = this.promiseSuggestionState;
+      if (!suggestion) return false;
+      const ok = await callBridgePromiseAnswer({
+        fetchImpl: this.deps.fetchImpl,
+        token: this.deps.token(),
+        input: { promiseId: suggestion.promiseId, yes },
+        ...this.deps.url ? { url: this.deps.url } : {}
+      });
+      if (ok) this.promiseSuggestionState = null;
+      return ok;
+    }
     persistClearance() {
       if (!this.deps.saveClearance || !this.lastFingerprint) return;
       this.deps.saveClearance({
@@ -870,6 +907,7 @@ ${stripQuotedHistory(snapshot2.bodyText)}`);
         // C2: in Quiet the "Why?" prompt shows only after a Send anyway; in
         // Detailed it also follows a "Not a mismatch"
         whyPrompt: this.displayMode === "detailed" || this.whyVia === "send-anyway" ? this.whyPromptState : null,
+        promiseSuggestion: this.promiseSuggestionState && this.promiseSuggestionState.fingerprint === fingerprint ? { promiseId: this.promiseSuggestionState.promiseId, question: this.promiseSuggestionState.question } : null,
         openSwitcher: this.switcherRequested,
         display: this.displayMode,
         lowHidden: 0,
@@ -1433,10 +1471,33 @@ ${stripQuotedHistory(snapshot2.bodyText)}`);
       box.append(dismissWhy);
       root.append(box);
     };
+    const renderPromise = () => {
+      if (!model.promiseSuggestion) return;
+      const box = el("section", void 0, "card promise");
+      box.append(el("h2", model.promiseSuggestion.question));
+      const answer = (yes, label) => {
+        const b = el("button", label);
+        b.addEventListener("click", () => {
+          void session.answerPromise(yes).then(() => {
+            if (snapshot) render(session.paneModel(snapshot));
+          });
+        });
+        return b;
+      };
+      box.append(answer(true, "\u2713 Yes"), answer(false, "No"));
+      const dismissPromise = el("button", "Dismiss");
+      dismissPromise.addEventListener("click", () => {
+        session.dismissPromise();
+        if (snapshot) render(session.paneModel(snapshot));
+      });
+      box.append(dismissPromise);
+      root.append(box);
+    };
     if (model.state === "no-meeting") {
       renderSwitcher();
       renderPractice();
       renderWhy();
+      renderPromise();
       return;
     }
     const lockedLine = threadLockedLine({ matchedMeeting: model.meeting, mismatches: [], candidates: [], thread: model.threadLocked ? { state: "locked", meetingId: "" } : void 0 });
@@ -1568,6 +1629,7 @@ ${stripQuotedHistory(snapshot2.bodyText)}`);
       root.append(link);
     }
     renderWhy();
+    renderPromise();
     renderPractice();
     if (model.activeCount > 0 && !sentMode) {
       const anyway = el("button", "Send anyway", "send-anyway");

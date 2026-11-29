@@ -236,6 +236,16 @@ ${stripQuotedHistory(snapshot.bodyText)}`);
     });
     return !("kind" in res) && res.status === 200;
   }
+  async function callBridgePromiseAnswer(deps) {
+    const res = await postBridge({
+      fetchImpl: deps.fetchImpl,
+      token: deps.token,
+      url: `${bridgeBaseOf(deps.url)}/promise-answer`,
+      body: deps.input,
+      timeoutMs: deps.timeoutMs ?? PRECOMPUTE_TIMEOUT_MS
+    });
+    return !("kind" in res) && res.status === 200;
+  }
   var PRACTICE_DRAFT = "Hi Dana,\n\nConfirming the Acme renewal at $4,800 for the year, with onboarding included.\n\nThanks!";
   var PRACTICE_RESULT_LINE = "That's it. In real emails, Proofaro checks this the moment you press Send.";
   var SENT_CHECK_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1e3;
@@ -386,6 +396,8 @@ ${stripQuotedHistory(snapshot.bodyText)}`);
     flagged = /* @__PURE__ */ new Set();
     /** v4 Calm mode, C2: how the standing "Why?" prompt was earned */
     whyVia = null;
+    /** Promise Reminders, P6: the standing completion question a final check carried, and the draft it belongs to */
+    promiseSuggestionState = null;
     /** the last snapshot any public method saw — dismiss() carries no snapshot, but its "Why?" needs the recipients */
     lastSnapshot = null;
     lastFingerprint = null;
@@ -432,6 +444,9 @@ ${stripQuotedHistory(snapshot.bodyText)}`);
       if (outcome.kind === "ok") {
         this.entry = { fingerprint: fingerprintOf(snapshot), result: outcome.result, at: this.now(), mode: opts?.mode ?? "send" };
         this.displayMode = outcome.result.display ?? "detailed";
+        if (outcome.result.promiseSuggestion) {
+          this.promiseSuggestionState = { ...outcome.result.promiseSuggestion, fingerprint: fingerprintOf(snapshot) };
+        }
         this.lastFailure = null;
         this.deps.clearUncheckedSend?.();
         this.deps.clearNotConnectedSend?.();
@@ -707,6 +722,28 @@ ${stripQuotedHistory(snapshot.bodyText)}`);
       if (ok) this.whyPromptState = null;
       return ok;
     }
+    /* — Promise Reminders, P6: answering the completion question — */
+    /** dismiss the question without answering: nothing is sent; the app may ask again on a later send */
+    dismissPromise() {
+      this.promiseSuggestionState = null;
+    }
+    /**
+     * Answer the completion question: the answer crosses to the app, which retires the
+     * question for that promise either way — and marks it done only on "yes", the person's
+     * own tap. True when the app took it; the question clears only then.
+     */
+    async answerPromise(yes) {
+      const suggestion = this.promiseSuggestionState;
+      if (!suggestion) return false;
+      const ok = await callBridgePromiseAnswer({
+        fetchImpl: this.deps.fetchImpl,
+        token: this.deps.token(),
+        input: { promiseId: suggestion.promiseId, yes },
+        ...this.deps.url ? { url: this.deps.url } : {}
+      });
+      if (ok) this.promiseSuggestionState = null;
+      return ok;
+    }
     persistClearance() {
       if (!this.deps.saveClearance || !this.lastFingerprint) return;
       this.deps.saveClearance({
@@ -825,6 +862,7 @@ ${stripQuotedHistory(snapshot.bodyText)}`);
         // C2: in Quiet the "Why?" prompt shows only after a Send anyway; in
         // Detailed it also follows a "Not a mismatch"
         whyPrompt: this.displayMode === "detailed" || this.whyVia === "send-anyway" ? this.whyPromptState : null,
+        promiseSuggestion: this.promiseSuggestionState && this.promiseSuggestionState.fingerprint === fingerprint ? { promiseId: this.promiseSuggestionState.promiseId, question: this.promiseSuggestionState.question } : null,
         openSwitcher: this.switcherRequested,
         display: this.displayMode,
         lowHidden: 0,
