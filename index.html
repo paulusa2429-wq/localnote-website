@@ -136,7 +136,6 @@ h2.sectionLabel{display:inline;margin:0!important;font-size:10px!important;lette
 <button type="button" class="btn playCheck" id="playCheck">Check →</button>
 <div class="playResult" id="playResult" aria-live="polite"></div>
 <p class="playNote">This runs entirely in your browser — nothing is sent anywhere. In the app, the same check runs on your real meeting recording and the actual document, on your computer, and shows the original words as evidence.</p>
-<p class="playNote"><a href="whatsapp-check.html">Agreed it on WhatsApp? Check it here.</a></p>
 </div>
 </section>
 <section class="story" id="story"><div class="sectionHeading"><div><h2 class="sectionLabel">ONE CONVERSATION. A LOT CAN GO WRONG.</h2><h2>From “Wait, what?” to “We’ve got this.”</h2></div><p class="storyCaption">One call, one email, one catch — before you hit Send.</p></div><div class="storyrow">
@@ -249,7 +248,7 @@ function show(type,key,title){const scr=type==='screen'?SCREENS[key]:null;docume
 if(type==='features'){let groups=[[],[],[],[],[],[],[],[]];FEATURES.forEach((f,i)=>{groups[(i<16)?0:(i<31)?1:(i<38)?2:(i<53)?3:(i<61)?4:(i<68)?5:(i<74)?6:7].push(f)}); target.innerHTML=groups.map((g,i)=>'<div class="group"><h3>'+cats[i]+'</h3><div class="featurelist">'+g.map(f=>f.screen?'<button type="button" class="detail detailBtn" data-open="screen" data-screen="'+f.screen+'" data-title="'+esc(f.feature)+'"><strong>'+esc(f.feature)+'</strong><span class="dp">'+esc(f.example)+'</span><span class="seeApp">See it in the app →</span></button>':'<div class="detail"><strong>'+esc(f.feature)+'</strong><p>'+esc(f.example)+'</p></div>').join('')+'</div></div>').join('')+'<p style="color:#746581;font-size:11px">Capabilities are presented from the existing product inventory; actual availability can vary by build and platform.</p>'}
 else if(type==='demo'){
 const full=key==='full';
-target.innerHTML='<div class="videoWrap"><video id="productDemoVideo" controls controlsList="nodownload" disablepictureinpicture playsinline preload="metadata" poster="assets/'+(full?'demo-poster-v24.jpg':'demo-poster-short-v1.jpg')+'"><source src="assets/'+(full?'demo-walkthrough-v27.mp4':'demo-short-v3.mp4')+'" type="video/mp4">Your browser does not support embedded videos.</video></div>';
+target.innerHTML='<div class="videoWrap"><video id="productDemoVideo" controls controlsList="nodownload" disablepictureinpicture playsinline preload="metadata" poster="assets/'+(full?'demo-poster-v24.jpg':'demo-poster-short-v1.jpg')+'"><source src="assets/'+(full?'demo-walkthrough-v28.mp4':'demo-short-v3.mp4')+'" type="video/mp4">Your browser does not support embedded videos.</video></div>';
 const dv=document.getElementById('productDemoVideo');if(dv){const dp=dv.play();if(dp&&dp.catch)dp.catch(()=>{})}
 }
 else if(type==='invite'){target.innerHTML=document.getElementById('invite-form-template').innerHTML;wireInviteForm()}
