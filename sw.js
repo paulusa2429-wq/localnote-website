@@ -1,7 +1,9 @@
-/* Proofaro service worker — its one job is the Web Share Target for
-   /whatsapp-check (Feature C, S1). A shared chat file is answered HERE, on
-   the device: the file is held in this worker's cache and handed to the page
-   in memory. It is never sent to the server. */
+/* Proofaro service worker — it used to serve the Web Share Target for
+   /whatsapp-check (Feature C, S1). That tool is unpublished (it has not
+   passed its blind test), so a share POST is now answered HERE, on the
+   device, and the user is landed on the /share-target explainer page —
+   never on a 404. The file is held in this worker's cache only; it is
+   never sent to the server. */
 var CACHE = 'proofaro-share';
 self.addEventListener('install', function (e) { self.skipWaiting(); });
 self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
@@ -22,7 +24,7 @@ self.addEventListener('fetch', function (e) {
           await cache.put('/shared-text', new Response(String(text), { headers: { 'Content-Type': 'text/plain' } }));
         }
       } catch (err) { /* fall through to the page either way */ }
-      return Response.redirect('/whatsapp-check?shared=1', 303);
+      return Response.redirect('/share-target', 303);
     })());
   }
 });

@@ -128,11 +128,11 @@ textarea.ck:focus{outline:3px solid #b277ef;outline-offset:1px}
 </style>
 <script>
 /* One card per LIVE tool — a card appears only after that tool passes its
-   blind test. Order: Meeting checker · WhatsApp check · Consent note ·
-   Check your AI notes (not built yet — never listed). */
+   blind test. Order: Meeting checker · Consent note ·
+   Check your AI notes (not built yet — never listed).
+   WhatsApp check is NOT listed: it has not passed its blind test yet. */
 var TOOLS=[
  {id:'meeting-checker',live:true,href:'check.html',q:'Did my email match the call?',line:'Paste the transcript and your email, proposal or SOW.'},
- {id:'whatsapp-check',live:true,href:'whatsapp-check.html',q:'Does my invoice match the WhatsApp chat?',line:'Upload the chat export and your invoice or quote.'},
  {id:'consent-note',live:true,href:'consent-note.html',q:"How do I tell people I'm recording?",line:'Get a short, honest note to paste into the meeting chat.'}
 ];
 (function(){

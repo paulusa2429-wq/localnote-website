@@ -24,7 +24,7 @@
 <meta name="twitter:image" content="https://proofaro.ai/assets/og-share-centered.jpg"/>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Proofaro","item":"https://proofaro.ai/"},{"@type":"ListItem","position":2,"name":"Free Meeting Checker","item":"https://proofaro.ai/check"}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Proofaro Free Meeting Checker","applicationCategory":"BusinessApplication","operatingSystem":"Web browser","url":"https://proofaro.ai/check","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"A free in-browser checker that compares a draft email, proposal or SOW against a meeting transcript and flags changed amounts, dates, names and promises, with the exact quote. Nothing is uploaded."}</script>
-<script type="application/ld+json" id="faqSchema">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How does the free checker work?","acceptedAnswer":{"@type":"Answer","text":"Paste the transcript of a meeting and the draft you are about to send — an email, proposal or statement of work. The checker pulls the amounts, dates, names and promises out of both texts, lines each draft sentence up against the meeting record, and flags every place where the two disagree, with the exact quote from the meeting beside it."}},{"@type":"Question","name":"Is my text uploaded anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. The check runs entirely in your browser, on this page. Your transcript and draft are never sent, stored or logged — and you can prove it yourself: open your browser's Network tab and run a check; no request carries your text. The page only counts anonymous usage events, such as how many checks were run, never the content."}},{"@type":"Question","name":"What does it catch?","acceptedAnswer":{"@type":"Answer","text":"Changed amounts (including spoken numbers like \"four thousand\"), moved dates and deadlines, swapped names and owners, changed quantities, and promises in your draft that were never made in the meeting — those promise flags are marked Beta. It does not judge tone, and a rewording that keeps the same meaning is not flagged."}},{"@type":"Question","name":"Can it check a WhatsApp chat instead?","acceptedAnswer":{"@type":"Answer","text":"Yes — switch to WhatsApp chat on the checker page, or open the dedicated WhatsApp check. Upload the chat export (.txt or .zip) and your invoice or quote; a value only counts as agreed when the other person accepted it in the chat, and every flag shows the exact message. Your chat never leaves this browser."}},{"@type":"Question","name":"How is this different from the Proofaro app?","acceptedAnswer":{"@type":"Answer","text":"This page checks text you paste. The Proofaro app records your meetings itself, runs the same kind of check automatically against your live meeting record, and works fully offline after setup — no pasting, and the original recording stays on your computer as proof."}}]}</script>
+<script type="application/ld+json" id="faqSchema">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How does the free checker work?","acceptedAnswer":{"@type":"Answer","text":"Paste the transcript of a meeting and the draft you are about to send — an email, proposal or statement of work. The checker pulls the amounts, dates, names and promises out of both texts, lines each draft sentence up against the meeting record, and flags every place where the two disagree, with the exact quote from the meeting beside it."}},{"@type":"Question","name":"Is my text uploaded anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. The check runs entirely in your browser, on this page. Your transcript and draft are never sent, stored or logged — and you can prove it yourself: open your browser's Network tab and run a check; no request carries your text. The page only counts anonymous usage events, such as how many checks were run, never the content."}},{"@type":"Question","name":"What does it catch?","acceptedAnswer":{"@type":"Answer","text":"Changed amounts (including spoken numbers like \"four thousand\"), moved dates and deadlines, swapped names and owners, changed quantities, and promises in your draft that were never made in the meeting — those promise flags are marked Beta. It does not judge tone, and a rewording that keeps the same meaning is not flagged."}},{"@type":"Question","name":"How is this different from the Proofaro app?","acceptedAnswer":{"@type":"Answer","text":"This page checks text you paste. The Proofaro app records your meetings itself, runs the same kind of check automatically against your live meeting record, and works fully offline after setup — no pasting, and the original recording stays on your computer as proof."}}]}</script>
 <style>
 @font-face{font-family:Inter;src:url(assets/fonts/inter-latin-400.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:Inter;src:url(assets/fonts/inter-latin-600.woff2) format("woff2");font-weight:600;font-display:swap}
@@ -114,42 +114,6 @@ textarea.ck:focus{outline:3px solid #b277ef;outline-offset:1px}
 <p class="eyebrow">Free checker</p>
 <h1>Check your email against the meeting before you hit send.</h1>
 <p class="lede">Paste the transcript and your draft. Proofaro flags changed numbers, dates, names and promises, with the exact quote. Runs in your browser; nothing is uploaded.</p>
-<div class="srcSwitch" role="group" aria-label="Check against a meeting transcript or a WhatsApp chat">
-<button type="button" id="srcMeeting" aria-pressed="true">Meeting transcript</button>
-<button type="button" id="srcWhatsApp" aria-pressed="false">WhatsApp chat</button>
-</div>
-<div id="waPanel" hidden>
-<div class="grid">
-<section class="card">
-<div class="cardHead"><label for="waChat">Your WhatsApp chat</label><label class="uploadBtn">Upload chat<input id="waChatFile" type="file" accept=".txt,.zip,text/plain,application/zip" hidden></label></div>
-<textarea id="waChat" placeholder="Upload the chat export (.txt or .zip) or paste it here"></textarea>
-<div class="metaRow"><span id="waChatCount">0 messages</span><button class="helpLink" id="waExportHelpBtn" type="button">How do I export my chat?</button></div>
-<div class="exportHelp" id="waExportHelp" hidden>
-<p><strong>Android:</strong> Open the chat → ⋮ → More → Export chat → Without media → save to Files or Drive</p>
-<p><strong>iPhone:</strong> Open the chat → tap the name at the top → Export Chat → Without Media → Save to Files</p>
-</div>
-<p class="dateSwitch" id="waDateSwitch" hidden></p>
-<div class="clientRow" id="waClientRow" hidden><label for="waClient">Group chat — who is the client?</label><select id="waClient"></select></div>
-</section>
-<section class="card">
-<div class="cardHead"><label for="waDoc">Your invoice, quote or message</label><label class="uploadBtn">Upload file<input id="waDocFile" type="file" accept=".txt,.docx,.pdf,text/plain,application/pdf" hidden></label></div>
-<textarea id="waDoc" placeholder="Paste your invoice, quote or message here, or upload a PDF, Word (.docx) or text file"></textarea>
-<div class="metaRow"><span id="waDocCount">0 words</span><span>Checked on your device</span></div>
-</section>
-</div>
-<div class="sampleRow"><button class="sampleBtn" id="waSampleBtn" type="button">Try a sample</button><span class="sampleNote">A renovation chat — and the invoice that didn't match it.</span></div>
-<button class="checkBtn" id="waCheckBtn" type="button">Check it</button>
-<p class="msg" id="waMsg" role="status"></p>
-<p class="privacyLine">Your chat never leaves this browser. Want proof? Open the Network tab and watch.</p>
-<section id="waResults" hidden>
-<div class="resultsHead"><h2 id="waResultsTitle"></h2><div class="resultActions"><button class="toolBtn" id="waProofBtn" type="button">Download proof (PDF)</button><button class="toolBtn" id="waLockinBtn" type="button">Lock it in</button></div></div>
-<div id="waMatchBox"></div>
-<div id="waCards"></div>
-<div id="waLockin"></div>
-<div id="waReminder"></div>
-<div class="ctaResults"><h3>Checking by hand is the slow way.</h3><p>Proofaro does this automatically for your calls and chats, privately on your computer.</p><button class="btn" type="button" data-open="invite">Request an invite</button></div>
-</section>
-</div>
 <style>
 .helpLink{background:none;border:0;color:var(--brand2);font:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:0}
 .exportHelp{border:1px dashed #cfc6dd;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14px;color:var(--muted)}
@@ -235,7 +199,6 @@ textarea.ck:focus{outline:3px solid #b277ef;outline-offset:1px}
 <h3>How does the free checker work?</h3><p>Paste the transcript of a meeting and the draft you are about to send — an email, proposal or statement of work. The checker pulls the amounts, dates, names and promises out of both texts, lines each draft sentence up against the meeting record, and flags every place where the two disagree, with the exact quote from the meeting beside it.</p>
 <h3>Is my text uploaded anywhere?</h3><p>No. The check runs entirely in your browser, on this page. Your transcript and draft are never sent, stored or logged — and you can prove it yourself: open your browser's Network tab and run a check; no request carries your text. The page only counts anonymous usage events, such as how many checks were run, never the content.</p>
 <h3>What does it catch?</h3><p>Changed amounts (including spoken numbers like "four thousand"), moved dates and deadlines, swapped names and owners, changed quantities, and promises in your draft that were never made in the meeting — those promise flags are marked Beta. It does not judge tone, and a rewording that keeps the same meaning is not flagged.</p>
-<h3>Can it check a WhatsApp chat instead?</h3><p>Yes — switch to "WhatsApp chat" above, or open the dedicated <a href="whatsapp-check.html">WhatsApp check</a>. Upload the chat export (.txt or .zip) and your invoice or quote; a value only counts as agreed when the other person accepted it in the chat, and every flag shows the exact message. Your chat never leaves this browser.</p>
 <h3>How is this different from the Proofaro app?</h3><p>This page checks text you paste. The Proofaro app records your meetings itself, runs the same kind of check automatically against your live meeting record, and works fully offline after setup — no pasting, and the original recording stays on your computer as proof.</p>
 </div>
 
@@ -353,7 +316,6 @@ window.goatcounter = {
 </script>
 <script data-goatcounter="https://proofaro.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script>document.querySelectorAll("[data-back]").forEach(function(a){a.addEventListener("click",function(e){try{var r=document.referrer;if(window.history.length>1&&r&&new URL(r).origin===location.origin){e.preventDefault();history.back();}}catch(_){}});});</script>
-<script src="assets/whatsapp.js?v=61221e6"></script>
 <script src="assets/checker.js?v=110c5e6"></script>
 <script>
 (function(){
@@ -542,22 +504,6 @@ wireUpload('transcriptFile',tEl);wireUpload('draftFile',dEl);
 updCounts();
 })();
 </script>
-<script>
-(function(){
- var mBtn=document.getElementById('srcMeeting'),wBtn=document.getElementById('srcWhatsApp'),panel=document.getElementById('waPanel');
- var meetingEls=[document.querySelector('.checker')];
- var saved=null;
- function setMode(wa){
-  mBtn.setAttribute('aria-pressed',String(!wa));wBtn.setAttribute('aria-pressed',String(wa));
-  panel.hidden=!wa;
-  if(wa){saved=meetingEls.map(function(el){return el?el.hidden:null});meetingEls.forEach(function(el){if(el)el.hidden=true});}
-  else if(saved){meetingEls.forEach(function(el,i){if(el)el.hidden=saved[i]});}
- }
- mBtn.addEventListener('click',function(){setMode(false)});
- wBtn.addEventListener('click',function(){setMode(true)});
-})();
-</script>
-<script src="assets/whatsapp-ui.js?v=86de41c"></script>
 <style>/* mobile header: CTA cluster (Free tools + Invite + platform pill) wrapped rows, header grows to fit */
 @media(max-width:560px){.nav,.navin{height:auto!important;min-height:0}.navCta{flex-direction:row!important;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px 8px}}</style>
 <style>/* mobile: dialogs become full-screen sheets — no edge gaps, nothing floating above, bottom line reachable */
