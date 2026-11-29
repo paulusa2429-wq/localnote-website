@@ -1,0 +1,915 @@
+[
+ {
+  "id": "correct-001",
+  "cat": "correct",
+  "blind": true,
+  "chat": "[12/11/2026, 10:00 am] Ravi Kumar: Kitchen renovation: ₹40,000\n[12/11/2026, 10:03 am] Meera Shah: ok done 👍",
+  "doc": "Invoice\nKitchen renovation: ₹40,000"
+ },
+ {
+  "id": "correct-002",
+  "cat": "correct",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - Carlos Mendez: Total for the bathroom fitting is ₹25,500\n12/11/2026, 10:03 am - Ana Torres: theek hai, done",
+  "doc": "Invoice\nBathroom fitting: ₹25,500"
+ },
+ {
+  "id": "correct-003",
+  "cat": "correct",
+  "blind": true,
+  "chat": "12/11/2026, 10:00 am - James Wilson: $1,200 for the website design, final\n12/11/2026, 10:03 am - Emma Brown: vale",
+  "doc": "Invoice\nWebsite design: $1,200"
+ },
+ {
+  "id": "correct-004",
+  "cat": "correct",
+  "blind": false,
+  "chat": "[12/11/2026, 10:00 am] Priya Nair: Logo design: £250\n[12/11/2026, 10:03 am] Arjun Mehta: combinado",
+  "doc": "Invoice\nLogo design: £250"
+ },
+ {
+  "id": "correct-005",
+  "cat": "correct",
+  "blind": true,
+  "chat": "12/11/2026, 10:00 am - Lucas Silva: Total for the car repair is AED 900\n12/11/2026, 10:03 am - Maria Santos: sounds good",
+  "doc": "Invoice\nCar repair: AED 900"
+ },
+ {
+  "id": "correct-006",
+  "cat": "correct",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - Ahmed Khan: €450 for the wedding dress tailoring, final\n12/11/2026, 10:03 am - Sara Ali: ✅",
+  "doc": "Invoice\nWedding dress tailoring: €450"
+ },
+ {
+  "id": "correct-007",
+  "cat": "correct",
+  "blind": true,
+  "chat": "[12/11/2026, 10:00 am] Tom Baker: Plumbing work: Rs 12,000\n[12/11/2026, 10:03 am] Lucy Green: pakka",
+  "doc": "Invoice\nPlumbing work: Rs 12,000"
+ },
+ {
+  "id": "correct-008",
+  "cat": "correct",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - Diego Fuentes: Total for the event decoration is R$ 700\n12/11/2026, 10:03 am - Valentina Rios: de acuerdo",
+  "doc": "Invoice\nEvent decoration: R$ 700"
+ },
+ {
+  "id": "correct-009",
+  "cat": "correct",
+  "blind": true,
+  "chat": "12/11/2026, 10:00 am - Rohit Verma: ₹3,000 for the house cleaning, final\n12/11/2026, 10:03 am - Sneha Patil: fechado",
+  "doc": "Invoice\nHouse cleaning: ₹3,000"
+ },
+ {
+  "id": "correct-010",
+  "cat": "correct",
+  "blind": false,
+  "chat": "[12/11/2026, 10:00 am] David Cohen: AC installation: ₹18,000\n[12/11/2026, 10:03 am] Rachel Levy: haan done hai",
+  "doc": "Invoice\nAC installation: ₹18,000"
+ },
+ {
+  "id": "correct-011",
+  "cat": "correct",
+  "blind": true,
+  "chat": "12/11/2026, 10:00 am - Ravi Kumar: Total for the kitchen renovation is ₹40,000\n12/11/2026, 10:03 am - Meera Shah: ok",
+  "doc": "Invoice\nKitchen renovation: ₹40,000"
+ },
+ {
+  "id": "correct-012",
+  "cat": "correct",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - Carlos Mendez: ₹25,500 for the bathroom fitting, final\n12/11/2026, 10:03 am - Ana Torres: done",
+  "doc": "Invoice\nBathroom fitting: ₹25,500"
+ },
+ {
+  "id": "correct-013",
+  "cat": "correct",
+  "blind": true,
+  "chat": "[12/11/2026, 10:00 am] James Wilson: Website design: $1,200\n[12/11/2026, 10:03 am] Emma Brown: confirmed",
+  "doc": "Invoice\nWebsite design: $1,200"
+ },
+ {
+  "id": "correct-014",
+  "cat": "correct",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - Priya Nair: Total for the logo design is £250\n12/11/2026, 10:03 am - Arjun Mehta: agreed 👍",
+  "doc": "Invoice\nLogo design: £250"
+ },
+ {
+  "id": "correct-015",
+  "cat": "correct",
+  "blind": true,
+  "chat": "12/11/2026, 10:00 am - Lucas Silva: AED 900 for the car repair, final\n12/11/2026, 10:03 am - Maria Santos: ok done 👍",
+  "doc": "Invoice\nCar repair: AED 900"
+ },
+ {
+  "id": "correct-016",
+  "cat": "correct",
+  "blind": false,
+  "chat": "[12/11/2026, 10:00 am] Ahmed Khan: Wedding dress tailoring: €450\n[12/11/2026, 10:03 am] Sara Ali: theek hai, done",
+  "doc": "Invoice\nWedding dress tailoring: €450"
+ },
+ {
+  "id": "correct-017",
+  "cat": "correct",
+  "blind": true,
+  "chat": "12/11/2026, 10:00 am - Tom Baker: Total for the plumbing work is Rs 12,000\n12/11/2026, 10:03 am - Lucy Green: vale",
+  "doc": "Invoice\nPlumbing work: Rs 12,000"
+ },
+ {
+  "id": "correct-018",
+  "cat": "correct",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - Diego Fuentes: R$ 700 for the event decoration, final\n12/11/2026, 10:03 am - Valentina Rios: combinado",
+  "doc": "Invoice\nEvent decoration: R$ 700"
+ },
+ {
+  "id": "correct-019",
+  "cat": "correct",
+  "blind": true,
+  "chat": "[12/11/2026, 10:00 am] Rohit Verma: House cleaning: ₹3,000\n[12/11/2026, 10:03 am] Sneha Patil: sounds good",
+  "doc": "Invoice\nHouse cleaning: ₹3,000"
+ },
+ {
+  "id": "correct-020",
+  "cat": "correct",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - David Cohen: Total for the ac installation is ₹18,000\n12/11/2026, 10:03 am - Rachel Levy: ✅",
+  "doc": "Invoice\nAC installation: ₹18,000"
+ },
+ {
+  "id": "correct-021",
+  "cat": "correct",
+  "blind": true,
+  "chat": "12/11/2026, 10:00 am - Ravi Kumar: ₹40,000 for the kitchen renovation, final\n12/11/2026, 10:03 am - Meera Shah: pakka",
+  "doc": "Invoice\nKitchen renovation: ₹40,000"
+ },
+ {
+  "id": "correct-022",
+  "cat": "correct",
+  "blind": false,
+  "chat": "[12/11/2026, 10:00 am] Carlos Mendez: Bathroom fitting: ₹25,500\n[12/11/2026, 10:03 am] Ana Torres: de acuerdo",
+  "doc": "Invoice\nBathroom fitting: ₹25,500"
+ },
+ {
+  "id": "correct-023",
+  "cat": "correct",
+  "blind": true,
+  "chat": "12/11/2026, 10:00 am - James Wilson: Total for the website design is $1,200\n12/11/2026, 10:03 am - Emma Brown: fechado",
+  "doc": "Invoice\nWebsite design: $1,200"
+ },
+ {
+  "id": "correct-024",
+  "cat": "correct",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - Priya Nair: £250 for the logo design, final\n12/11/2026, 10:03 am - Arjun Mehta: haan done hai",
+  "doc": "Invoice\nLogo design: £250"
+ },
+ {
+  "id": "correct-025",
+  "cat": "correct",
+  "blind": true,
+  "chat": "[12/11/2026, 10:00 am] Lucas Silva: Car repair: AED 900\n[12/11/2026, 10:03 am] Maria Santos: ok",
+  "doc": "Invoice\nCar repair: AED 900"
+ },
+ {
+  "id": "correct-026",
+  "cat": "correct",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - Ahmed Khan: Total for the wedding dress tailoring is €450\n12/11/2026, 10:03 am - Sara Ali: done",
+  "doc": "Invoice\nWedding dress tailoring: €450"
+ },
+ {
+  "id": "correct-027",
+  "cat": "correct",
+  "blind": true,
+  "chat": "12/11/2026, 10:00 am - Tom Baker: Rs 12,000 for the plumbing work, final\n12/11/2026, 10:03 am - Lucy Green: confirmed",
+  "doc": "Invoice\nPlumbing work: Rs 12,000"
+ },
+ {
+  "id": "correct-028",
+  "cat": "correct",
+  "blind": false,
+  "chat": "[12/11/2026, 10:00 am] Diego Fuentes: Event decoration: R$ 700\n[12/11/2026, 10:03 am] Valentina Rios: agreed 👍",
+  "doc": "Invoice\nEvent decoration: R$ 700"
+ },
+ {
+  "id": "correct-029",
+  "cat": "correct",
+  "blind": true,
+  "chat": "12/11/2026, 10:00 am - Rohit Verma: Total for the house cleaning is ₹3,000\n12/11/2026, 10:03 am - Sneha Patil: ok done 👍",
+  "doc": "Invoice\nHouse cleaning: ₹3,000"
+ },
+ {
+  "id": "correct-030",
+  "cat": "correct",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - David Cohen: ₹18,000 for the ac installation, final\n12/11/2026, 10:03 am - Rachel Levy: theek hai, done",
+  "doc": "Invoice\nAC installation: ₹18,000"
+ },
+ {
+  "id": "correct-031",
+  "cat": "correct",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - Priya Nair: Website design: $1,200, we finish by 10 Dec\n12/11/2026, 10:03 am - Arjun Mehta: ✅",
+  "doc": "Invoice\nWebsite design: $1,200\nCompletion date: 10 December"
+ },
+ {
+  "id": "correct-032",
+  "cat": "correct",
+  "blind": true,
+  "chat": "12/11/2026, 10:00 am - Lucas Silva: Logo design: £250, we finish by 11 Dec\n12/11/2026, 10:03 am - Maria Santos: pakka",
+  "doc": "Invoice\nLogo design: £250\nCompletion date: 11 December"
+ },
+ {
+  "id": "correct-033",
+  "cat": "correct",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - Ahmed Khan: Car repair: AED 900, we finish by 12 Dec\n12/11/2026, 10:03 am - Sara Ali: de acuerdo",
+  "doc": "Invoice\nCar repair: AED 900\nCompletion date: 12 December"
+ },
+ {
+  "id": "correct-034",
+  "cat": "correct",
+  "blind": true,
+  "chat": "12/11/2026, 10:00 am - Tom Baker: Wedding dress tailoring: €450, we finish by 13 Dec\n12/11/2026, 10:03 am - Lucy Green: fechado",
+  "doc": "Invoice\nWedding dress tailoring: €450\nCompletion date: 13 December"
+ },
+ {
+  "id": "correct-035",
+  "cat": "correct",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - Diego Fuentes: Plumbing work: Rs 12,000, we finish by 14 Dec\n12/11/2026, 10:03 am - Valentina Rios: haan done hai",
+  "doc": "Invoice\nPlumbing work: Rs 12,000\nCompletion date: 14 December"
+ },
+ {
+  "id": "correct-036",
+  "cat": "correct",
+  "blind": true,
+  "chat": "12/11/2026, 10:00 am - Rohit Verma: Event decoration: R$ 700, we finish by 15 Dec\n12/11/2026, 10:03 am - Sneha Patil: ok",
+  "doc": "Invoice\nEvent decoration: R$ 700\nCompletion date: 15 December"
+ },
+ {
+  "id": "correct-037",
+  "cat": "correct",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - David Cohen: House cleaning: ₹3,000, we finish by 16 Dec\n12/11/2026, 10:03 am - Rachel Levy: done",
+  "doc": "Invoice\nHouse cleaning: ₹3,000\nCompletion date: 16 December"
+ },
+ {
+  "id": "correct-038",
+  "cat": "correct",
+  "blind": true,
+  "chat": "12/11/2026, 10:00 am - Ravi Kumar: AC installation: ₹18,000, we finish by 17 Dec\n12/11/2026, 10:03 am - Meera Shah: confirmed",
+  "doc": "Invoice\nAC installation: ₹18,000\nCompletion date: 17 December"
+ },
+ {
+  "id": "correct-039",
+  "cat": "correct",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - Carlos Mendez: Kitchen renovation: ₹40,000, we finish by 18 Dec\n12/11/2026, 10:03 am - Ana Torres: agreed 👍",
+  "doc": "Invoice\nKitchen renovation: ₹40,000\nCompletion date: 18 December"
+ },
+ {
+  "id": "correct-040",
+  "cat": "correct",
+  "blind": true,
+  "chat": "12/11/2026, 10:00 am - James Wilson: Bathroom fitting: ₹25,500, we finish by 19 Dec\n12/11/2026, 10:03 am - Emma Brown: ok done 👍",
+  "doc": "Invoice\nBathroom fitting: ₹25,500\nCompletion date: 19 December"
+ },
+ {
+  "id": "correct-041",
+  "cat": "correct",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - Ana Torres: We need 100 chairs for the hall\n12/11/2026, 10:03 am - Carlos Mendez: 100 chairs, noted. Total ₹5,000\n12/11/2026, 10:06 am - Ana Torres: ok done",
+  "doc": "Invoice\nChairs: 100\nChair hire: ₹5,000"
+ },
+ {
+  "id": "correct-042",
+  "cat": "correct",
+  "blind": true,
+  "chat": "12/11/2026, 10:00 am - Emma Brown: We need 120 chairs for the hall\n12/11/2026, 10:03 am - James Wilson: 120 chairs, noted. Total ₹6,000\n12/11/2026, 10:06 am - Emma Brown: ok done",
+  "doc": "Invoice\nChairs: 120\nChair hire: ₹6,000"
+ },
+ {
+  "id": "correct-043",
+  "cat": "correct",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - Arjun Mehta: We need 140 chairs for the hall\n12/11/2026, 10:03 am - Priya Nair: 140 chairs, noted. Total ₹7,000\n12/11/2026, 10:06 am - Arjun Mehta: ok done",
+  "doc": "Invoice\nChairs: 140\nChair hire: ₹7,000"
+ },
+ {
+  "id": "correct-044",
+  "cat": "correct",
+  "blind": true,
+  "chat": "12/11/2026, 10:00 am - Maria Santos: We need 160 chairs for the hall\n12/11/2026, 10:03 am - Lucas Silva: 160 chairs, noted. Total ₹8,000\n12/11/2026, 10:06 am - Maria Santos: ok done",
+  "doc": "Invoice\nChairs: 160\nChair hire: ₹8,000"
+ },
+ {
+  "id": "correct-045",
+  "cat": "correct",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - Sara Ali: We need 180 chairs for the hall\n12/11/2026, 10:03 am - Ahmed Khan: 180 chairs, noted. Total ₹9,000\n12/11/2026, 10:06 am - Sara Ali: ok done",
+  "doc": "Invoice\nChairs: 180\nChair hire: ₹9,000"
+ },
+ {
+  "id": "correct-046",
+  "cat": "correct",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - Lucas Silva: Full job ₹20,000 and tiles included\n12/11/2026, 10:03 am - Maria Santos: vale",
+  "doc": "Invoice\nFull job: ₹20,000\nTiles: included"
+ },
+ {
+  "id": "correct-047",
+  "cat": "correct",
+  "blind": false,
+  "chat": "[12/11/2026, 10:00 am] Ahmed Khan: Full job ₹21,000 and delivery included\n[12/11/2026, 10:03 am] Sara Ali: combinado",
+  "doc": "Invoice\nFull job: ₹21,000\nDelivery: included"
+ },
+ {
+  "id": "correct-048",
+  "cat": "correct",
+  "blind": true,
+  "chat": "12/11/2026, 10:00 am - Tom Baker: Full job ₹22,000 and materials included\n12/11/2026, 10:03 am - Lucy Green: sounds good",
+  "doc": "Invoice\nFull job: ₹22,000\nMaterials: included"
+ },
+ {
+  "id": "correct-049",
+  "cat": "correct",
+  "blind": false,
+  "chat": "[12/11/2026, 10:00 am] Diego Fuentes: Full job ₹23,000 and setup included\n[12/11/2026, 10:03 am] Valentina Rios: ✅",
+  "doc": "Invoice\nFull job: ₹23,000\nSetup: included"
+ },
+ {
+  "id": "correct-050",
+  "cat": "correct",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - Rohit Verma: Full job ₹24,000 and transport included\n12/11/2026, 10:03 am - Sneha Patil: pakka",
+  "doc": "Invoice\nFull job: ₹24,000\nTransport: included"
+ },
+ {
+  "id": "planted-051",
+  "cat": "planted",
+  "blind": true,
+  "chat": "[12/11/2026, 10:00 am] Ravi Kumar: Kitchen renovation: ₹40,000\n[12/11/2026, 10:03 am] Meera Shah: theek hai, done",
+  "doc": "Invoice\nKitchen renovation: ₹48,000",
+  "expectHighType": "amount"
+ },
+ {
+  "id": "planted-052",
+  "cat": "planted",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - Carlos Mendez: Bathroom fitting: ₹25,500\n12/11/2026, 10:03 am - Ana Torres: vale",
+  "doc": "Invoice\nBathroom fitting: ₹30,600",
+  "expectHighType": "amount"
+ },
+ {
+  "id": "planted-053",
+  "cat": "planted",
+  "blind": true,
+  "chat": "12/11/2026, 10:00 am - James Wilson: Website design: $1,200\n12/11/2026, 10:03 am - Emma Brown: combinado",
+  "doc": "Invoice\nWebsite design: $1,440",
+  "expectHighType": "amount"
+ },
+ {
+  "id": "planted-054",
+  "cat": "planted",
+  "blind": false,
+  "chat": "[12/11/2026, 10:00 am] Priya Nair: Logo design: £250\n[12/11/2026, 10:03 am] Arjun Mehta: sounds good",
+  "doc": "Invoice\nLogo design: £300",
+  "expectHighType": "amount"
+ },
+ {
+  "id": "planted-055",
+  "cat": "planted",
+  "blind": true,
+  "chat": "12/11/2026, 10:00 am - Lucas Silva: Car repair: AED 900\n12/11/2026, 10:03 am - Maria Santos: ✅",
+  "doc": "Invoice\nCar repair: AED1,080",
+  "expectHighType": "amount"
+ },
+ {
+  "id": "planted-056",
+  "cat": "planted",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - Ahmed Khan: Wedding dress tailoring: €450\n12/11/2026, 10:03 am - Sara Ali: pakka",
+  "doc": "Invoice\nWedding dress tailoring: €540",
+  "expectHighType": "amount"
+ },
+ {
+  "id": "planted-057",
+  "cat": "planted",
+  "blind": true,
+  "chat": "[12/11/2026, 10:00 am] Tom Baker: Plumbing work: Rs 12,000\n[12/11/2026, 10:03 am] Lucy Green: de acuerdo",
+  "doc": "Invoice\nPlumbing work: Rs14,400",
+  "expectHighType": "amount"
+ },
+ {
+  "id": "planted-058",
+  "cat": "planted",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - Diego Fuentes: Event decoration: R$ 700\n12/11/2026, 10:03 am - Valentina Rios: fechado",
+  "doc": "Invoice\nEvent decoration: R$840",
+  "expectHighType": "amount"
+ },
+ {
+  "id": "planted-059",
+  "cat": "planted",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - James Wilson: Bathroom fitting: ₹25,500, finish by 5 Dec\n12/11/2026, 10:03 am - Emma Brown: combinado",
+  "doc": "Invoice\nBathroom fitting: ₹25,500\nCompletion date: 15 December",
+  "expectHighType": "date"
+ },
+ {
+  "id": "planted-060",
+  "cat": "planted",
+  "blind": true,
+  "chat": "12/11/2026, 10:00 am - Priya Nair: Website design: $1,200, finish by 6 Dec\n12/11/2026, 10:03 am - Arjun Mehta: sounds good",
+  "doc": "Invoice\nWebsite design: $1,200\nCompletion date: 16 December",
+  "expectHighType": "date"
+ },
+ {
+  "id": "planted-061",
+  "cat": "planted",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - Lucas Silva: Logo design: £250, finish by 7 Dec\n12/11/2026, 10:03 am - Maria Santos: ✅",
+  "doc": "Invoice\nLogo design: £250\nCompletion date: 17 December",
+  "expectHighType": "date"
+ },
+ {
+  "id": "planted-062",
+  "cat": "planted",
+  "blind": true,
+  "chat": "12/11/2026, 10:00 am - Ahmed Khan: Car repair: AED 900, finish by 8 Dec\n12/11/2026, 10:03 am - Sara Ali: pakka",
+  "doc": "Invoice\nCar repair: AED 900\nCompletion date: 18 December",
+  "expectHighType": "date"
+ },
+ {
+  "id": "planted-063",
+  "cat": "planted",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - Tom Baker: Wedding dress tailoring: €450, finish by 9 Dec\n12/11/2026, 10:03 am - Lucy Green: de acuerdo",
+  "doc": "Invoice\nWedding dress tailoring: €450\nCompletion date: 19 December",
+  "expectHighType": "date"
+ },
+ {
+  "id": "planted-064",
+  "cat": "planted",
+  "blind": true,
+  "chat": "12/11/2026, 10:00 am - Diego Fuentes: Plumbing work: Rs 12,000, finish by 10 Dec\n12/11/2026, 10:03 am - Valentina Rios: fechado",
+  "doc": "Invoice\nPlumbing work: Rs 12,000\nCompletion date: 20 December",
+  "expectHighType": "date"
+ },
+ {
+  "id": "planted-065",
+  "cat": "planted",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - Rohit Verma: Event decoration: R$ 700, finish by 11 Dec\n12/11/2026, 10:03 am - Sneha Patil: haan done hai",
+  "doc": "Invoice\nEvent decoration: R$ 700\nCompletion date: 21 December",
+  "expectHighType": "date"
+ },
+ {
+  "id": "planted-066",
+  "cat": "planted",
+  "blind": true,
+  "chat": "12/11/2026, 10:00 am - David Cohen: House cleaning: ₹3,000, finish by 12 Dec\n12/11/2026, 10:03 am - Rachel Levy: ok",
+  "doc": "Invoice\nHouse cleaning: ₹3,000\nCompletion date: 22 December",
+  "expectHighType": "date"
+ },
+ {
+  "id": "planted-067",
+  "cat": "planted",
+  "blind": true,
+  "chat": "12/11/2026, 10:00 am - Sara Ali: We need 120 chairs\n12/11/2026, 10:03 am - Ahmed Khan: ok, 120 chairs arranged\n12/11/2026, 10:06 am - Sara Ali: done 👍",
+  "doc": "Invoice\nChairs: 100",
+  "expectHighType": "quantity"
+ },
+ {
+  "id": "planted-068",
+  "cat": "planted",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - Lucy Green: We need 130 seats\n12/11/2026, 10:03 am - Tom Baker: ok, 130 seats arranged\n12/11/2026, 10:06 am - Lucy Green: done 👍",
+  "doc": "Invoice\nSeats: 110",
+  "expectHighType": "quantity"
+ },
+ {
+  "id": "planted-069",
+  "cat": "planted",
+  "blind": true,
+  "chat": "12/11/2026, 10:00 am - Valentina Rios: We need 140 guests\n12/11/2026, 10:03 am - Diego Fuentes: ok, 140 guests arranged\n12/11/2026, 10:06 am - Valentina Rios: done 👍",
+  "doc": "Invoice\nGuests: 120",
+  "expectHighType": "quantity"
+ },
+ {
+  "id": "planted-070",
+  "cat": "planted",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - Sneha Patil: We need 150 boxes\n12/11/2026, 10:03 am - Rohit Verma: ok, 150 boxes arranged\n12/11/2026, 10:06 am - Sneha Patil: done 👍",
+  "doc": "Invoice\nBoxes: 130",
+  "expectHighType": "quantity"
+ },
+ {
+  "id": "planted-071",
+  "cat": "planted",
+  "blind": true,
+  "chat": "12/11/2026, 10:00 am - Rachel Levy: We need 160 rooms\n12/11/2026, 10:03 am - David Cohen: ok, 160 rooms arranged\n12/11/2026, 10:06 am - Rachel Levy: done 👍",
+  "doc": "Invoice\nRooms: 140",
+  "expectHighType": "quantity"
+ },
+ {
+  "id": "planted-072",
+  "cat": "planted",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - Meera Shah: We need 170 tables\n12/11/2026, 10:03 am - Ravi Kumar: ok, 170 tables arranged\n12/11/2026, 10:06 am - Meera Shah: done 👍",
+  "doc": "Invoice\nTables: 150",
+  "expectHighType": "quantity"
+ },
+ {
+  "id": "planted-073",
+  "cat": "planted",
+  "blind": true,
+  "chat": "12/11/2026, 10:00 am - Ana Torres: We need 180 doors\n12/11/2026, 10:03 am - Carlos Mendez: ok, 180 doors arranged\n12/11/2026, 10:06 am - Ana Torres: done 👍",
+  "doc": "Invoice\nDoors: 160",
+  "expectHighType": "quantity"
+ },
+ {
+  "id": "planted-074",
+  "cat": "planted",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - Emma Brown: We need 190 windows\n12/11/2026, 10:03 am - James Wilson: ok, 190 windows arranged\n12/11/2026, 10:06 am - Emma Brown: done 👍",
+  "doc": "Invoice\nWindows: 170",
+  "expectHighType": "quantity"
+ },
+ {
+  "id": "planted-075",
+  "cat": "planted",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - Carlos Mendez: Price ₹30,000, tiles included\n12/11/2026, 10:03 am - Ana Torres: sounds good",
+  "doc": "Invoice\nPrice: ₹30,000\nTiles: extra",
+  "expectHighType": "included"
+ },
+ {
+  "id": "planted-076",
+  "cat": "planted",
+  "blind": true,
+  "chat": "[12/11/2026, 10:00 am] James Wilson: Price ₹31,000, delivery included\n[12/11/2026, 10:03 am] Emma Brown: ✅",
+  "doc": "Invoice\nPrice: ₹31,000\nDelivery: extra",
+  "expectHighType": "included"
+ },
+ {
+  "id": "planted-077",
+  "cat": "planted",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - Priya Nair: Price ₹32,000, materials included\n12/11/2026, 10:03 am - Arjun Mehta: pakka",
+  "doc": "Invoice\nPrice: ₹32,000\nMaterials: extra",
+  "expectHighType": "included"
+ },
+ {
+  "id": "planted-078",
+  "cat": "planted",
+  "blind": true,
+  "chat": "[12/11/2026, 10:00 am] Lucas Silva: Price ₹33,000, setup included\n[12/11/2026, 10:03 am] Maria Santos: de acuerdo",
+  "doc": "Invoice\nPrice: ₹33,000\nSetup: extra",
+  "expectHighType": "included"
+ },
+ {
+  "id": "planted-079",
+  "cat": "planted",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - Ahmed Khan: Price ₹34,000, transport included\n12/11/2026, 10:03 am - Sara Ali: fechado",
+  "doc": "Invoice\nPrice: ₹34,000\nTransport: extra",
+  "expectHighType": "included"
+ },
+ {
+  "id": "planted-080",
+  "cat": "planted",
+  "blind": true,
+  "chat": "[12/11/2026, 10:00 am] Tom Baker: Price ₹35,000, breakfast included\n[12/11/2026, 10:03 am] Lucy Green: haan done hai",
+  "doc": "Invoice\nPrice: ₹35,000\nBreakfast: extra",
+  "expectHighType": "included"
+ },
+ {
+  "id": "planted-081",
+  "cat": "planted",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - Diego Fuentes: Price ₹36,000, parking included\n12/11/2026, 10:03 am - Valentina Rios: ok",
+  "doc": "Invoice\nPrice: ₹36,000\nParking: extra",
+  "expectHighType": "included"
+ },
+ {
+  "id": "planted-082",
+  "cat": "planted",
+  "blind": true,
+  "chat": "[12/11/2026, 10:00 am] Rohit Verma: Price ₹37,000, decoration included\n[12/11/2026, 10:03 am] Sneha Patil: done",
+  "doc": "Invoice\nPrice: ₹37,000\nDecoration: extra",
+  "expectHighType": "included"
+ },
+ {
+  "id": "planted-083",
+  "cat": "planted",
+  "blind": true,
+  "chat": "12/11/2026, 10:00 am - Tom Baker: Your site engineer is Rohit Sharma\n12/11/2026, 10:03 am - Lucy Green: ok",
+  "doc": "Booking confirmation\nSite engineer: Rohit Verma",
+  "expectHighType": "name"
+ },
+ {
+  "id": "planted-084",
+  "cat": "planted",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - Diego Fuentes: Your contact is Priya Nair\n12/11/2026, 10:03 am - Valentina Rios: ok",
+  "doc": "Booking confirmation\nContact: Priya Menon",
+  "expectHighType": "name"
+ },
+ {
+  "id": "planted-085",
+  "cat": "planted",
+  "blind": true,
+  "chat": "12/11/2026, 10:00 am - Rohit Verma: Your driver is Ahmed Khan\n12/11/2026, 10:03 am - Sneha Patil: ok",
+  "doc": "Booking confirmation\nDriver: Ahmed Raza",
+  "expectHighType": "name"
+ },
+ {
+  "id": "planted-086",
+  "cat": "planted",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - David Cohen: Your coordinator is Ana Torres\n12/11/2026, 10:03 am - Rachel Levy: ok",
+  "doc": "Booking confirmation\nCoordinator: Ana Ruiz",
+  "expectHighType": "name"
+ },
+ {
+  "id": "planted-087",
+  "cat": "planted",
+  "blind": true,
+  "chat": "12/11/2026, 10:00 am - Ravi Kumar: Your manager is James Wilson\n12/11/2026, 10:03 am - Meera Shah: ok",
+  "doc": "Booking confirmation\nManager: James Walker",
+  "expectHighType": "name"
+ },
+ {
+  "id": "planted-088",
+  "cat": "planted",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - Carlos Mendez: Your engineer is Lucas Silva\n12/11/2026, 10:03 am - Ana Torres: ok",
+  "doc": "Booking confirmation\nEngineer: Lucas Costa",
+  "expectHighType": "name"
+ },
+ {
+  "id": "planted-089",
+  "cat": "planted",
+  "blind": true,
+  "chat": "12/11/2026, 10:00 am - James Wilson: Your supervisor is Tom Baker\n12/11/2026, 10:03 am - Emma Brown: ok",
+  "doc": "Booking confirmation\nSupervisor: Tom Parker",
+  "expectHighType": "name"
+ },
+ {
+  "id": "planted-090",
+  "cat": "planted",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - Priya Nair: Your technician is Diego Fuentes\n12/11/2026, 10:03 am - Arjun Mehta: ok",
+  "doc": "Booking confirmation\nTechnician: Diego Alvarez",
+  "expectHighType": "name"
+ },
+ {
+  "id": "tricky-091",
+  "cat": "tricky",
+  "blind": true,
+  "chat": "12/11/2026, 10:00 am - Ravi Kumar: I can do the kitchen renovation for ₹40,000\n12/11/2026, 10:03 am - Meera Shah: Let me think about it",
+  "doc": "Invoice\nKitchen renovation: ₹51,111",
+  "expectNoHigh": true
+ },
+ {
+  "id": "tricky-092",
+  "cat": "tricky",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - Carlos Mendez: I can do the bathroom fitting for ₹25,500\n12/11/2026, 10:03 am - Ana Torres: Will confirm tomorrow",
+  "doc": "Invoice\nBathroom fitting: ₹36,611",
+  "expectNoHigh": true
+ },
+ {
+  "id": "tricky-093",
+  "cat": "tricky",
+  "blind": true,
+  "chat": "12/11/2026, 10:00 am - James Wilson: I can do the website design for $1,200\n12/11/2026, 10:03 am - Emma Brown: Checking with my partner",
+  "doc": "Invoice\nWebsite design: $2,311",
+  "expectNoHigh": true
+ },
+ {
+  "id": "tricky-094",
+  "cat": "tricky",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - Priya Nair: I can do the logo design for £250\n12/11/2026, 10:03 am - Arjun Mehta: Hmm, not sure yet",
+  "doc": "Invoice\nLogo design: £361",
+  "expectNoHigh": true
+ },
+ {
+  "id": "tricky-095",
+  "cat": "tricky",
+  "blind": true,
+  "chat": "12/11/2026, 10:00 am - Lucas Silva: I can do the car repair for AED 900\n12/11/2026, 10:03 am - Maria Santos: Let me ask my wife",
+  "doc": "Invoice\nCar repair: AED 011",
+  "expectNoHigh": true
+ },
+ {
+  "id": "tricky-096",
+  "cat": "tricky",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - Ahmed Khan: I can do the wedding dress tailoring for €450\n12/11/2026, 10:03 am - Sara Ali: I will get back to you",
+  "doc": "Invoice\nWedding dress tailoring: €561",
+  "expectNoHigh": true
+ },
+ {
+  "id": "tricky-097",
+  "cat": "tricky",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - Priya Nair: Kitchen ka 50k lagega\n12/11/2026, 10:03 am - Arjun Mehta: 40 final\n12/11/2026, 10:06 am - Priya Nair: 👍",
+  "doc": "Invoice\nKitchen: ₹40,000",
+  "expectNoHigh": true
+ },
+ {
+  "id": "tricky-098",
+  "cat": "tricky",
+  "blind": true,
+  "chat": "12/11/2026, 10:00 am - Lucas Silva: Kitchen ka 55k lagega\n12/11/2026, 10:03 am - Maria Santos: 45 final\n12/11/2026, 10:06 am - Lucas Silva: 👍",
+  "doc": "Invoice\nKitchen: ₹45,000",
+  "expectNoHigh": true
+ },
+ {
+  "id": "tricky-099",
+  "cat": "tricky",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - Ahmed Khan: Kitchen ka 60k lagega\n12/11/2026, 10:03 am - Sara Ali: 50 final\n12/11/2026, 10:06 am - Ahmed Khan: 👍",
+  "doc": "Invoice\nKitchen: ₹50,000",
+  "expectNoHigh": true
+ },
+ {
+  "id": "tricky-100",
+  "cat": "tricky",
+  "blind": true,
+  "chat": "12/11/2026, 10:00 am - Tom Baker: Kitchen ka 65k lagega\n12/11/2026, 10:03 am - Lucy Green: 55 final\n12/11/2026, 10:06 am - Tom Baker: 👍",
+  "doc": "Invoice\nKitchen: ₹55,000",
+  "expectNoHigh": true
+ },
+ {
+  "id": "tricky-101",
+  "cat": "tricky",
+  "blind": true,
+  "chat": "12/11/2026, 10:00 am - James Wilson: Kitchen renovation: ₹30,000\n12/11/2026, 10:03 am - Emma Brown: ok done",
+  "doc": "Invoice\nBathroom renovation: ₹38,000",
+  "expectNoHigh": true
+ },
+ {
+  "id": "tricky-102",
+  "cat": "tricky",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - Priya Nair: Website design: ₹31,000\n12/11/2026, 10:03 am - Arjun Mehta: ok done",
+  "doc": "Invoice\nLogo design: ₹39,000",
+  "expectNoHigh": true
+ },
+ {
+  "id": "tricky-103",
+  "cat": "tricky",
+  "blind": true,
+  "chat": "12/11/2026, 10:00 am - Lucas Silva: Car repair: ₹32,000\n12/11/2026, 10:03 am - Maria Santos: ok done",
+  "doc": "Invoice\nCar wash: ₹40,000",
+  "expectNoHigh": true
+ },
+ {
+  "id": "tricky-104",
+  "cat": "tricky",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - Ahmed Khan: Plumbing work: ₹33,000\n12/11/2026, 10:03 am - Sara Ali: ok done",
+  "doc": "Invoice\nElectrical work: ₹41,000",
+  "expectNoHigh": true
+ },
+ {
+  "id": "tricky-105",
+  "cat": "tricky",
+  "blind": true,
+  "chat": "12/11/2026, 10:00 am - Tom Baker: House cleaning: ₹34,000\n12/11/2026, 10:03 am - Lucy Green: ok done",
+  "doc": "Invoice\nGarden cleaning: ₹42,000",
+  "expectNoHigh": true
+ },
+ {
+  "id": "tricky-106",
+  "cat": "tricky",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - Diego Fuentes: Support: ₹10,000 per month\n12/11/2026, 10:03 am - Valentina Rios: pakka",
+  "doc": "Invoice\nSupport: ₹10,000 per year",
+  "expectNoHigh": true
+ },
+ {
+  "id": "tricky-107",
+  "cat": "tricky",
+  "blind": true,
+  "chat": "12/11/2026, 10:00 am - Rohit Verma: Maintenance: ₹11,000 per month\n12/11/2026, 10:03 am - Sneha Patil: de acuerdo",
+  "doc": "Invoice\nMaintenance: ₹11,000 per year",
+  "expectNoHigh": true
+ },
+ {
+  "id": "tricky-108",
+  "cat": "tricky",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - David Cohen: Tuition: ₹12,000 per month\n12/11/2026, 10:03 am - Rachel Levy: fechado",
+  "doc": "Invoice\nTuition: ₹12,000 per year",
+  "expectNoHigh": true
+ },
+ {
+  "id": "tricky-109",
+  "cat": "tricky",
+  "blind": true,
+  "chat": "12/11/2026, 10:00 am - Ravi Kumar: Social media package: ₹13,000 per month\n12/11/2026, 10:03 am - Meera Shah: haan done hai",
+  "doc": "Invoice\nSocial media package: ₹13,000 per year",
+  "expectNoHigh": true
+ },
+ {
+  "id": "tricky-110",
+  "cat": "tricky",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - Carlos Mendez: Cleaning contract: ₹14,000 per month\n12/11/2026, 10:03 am - Ana Torres: ok",
+  "doc": "Invoice\nCleaning contract: ₹14,000 per year",
+  "expectNoHigh": true
+ },
+ {
+  "id": "tricky-111",
+  "cat": "tricky",
+  "blind": true,
+  "chat": "12/11/2026, 10:00 am - Lucas Silva: Total ₹22,000 final\n15/11/2026, 10:03 am - Maria Santos: ok done",
+  "doc": "Invoice\nTotal: ₹27,000",
+  "expectNoHigh": true
+ },
+ {
+  "id": "tricky-112",
+  "cat": "tricky",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - Ahmed Khan: Total ₹23,000 final\n15/11/2026, 10:03 am - Sara Ali: ok done",
+  "doc": "Invoice\nTotal: ₹28,000",
+  "expectNoHigh": true
+ },
+ {
+  "id": "tricky-113",
+  "cat": "tricky",
+  "blind": true,
+  "chat": "12/11/2026, 10:00 am - Tom Baker: Total ₹24,000 final\n15/11/2026, 10:03 am - Lucy Green: ok done",
+  "doc": "Invoice\nTotal: ₹29,000",
+  "expectNoHigh": true
+ },
+ {
+  "id": "tricky-114",
+  "cat": "tricky",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - Diego Fuentes: Total ₹25,000 final\n15/11/2026, 10:03 am - Valentina Rios: ok done",
+  "doc": "Invoice\nTotal: ₹30,000",
+  "expectNoHigh": true
+ },
+ {
+  "id": "tricky-115",
+  "cat": "tricky",
+  "blind": true,
+  "chat": "12/11/2026, 10:00 am - Carlos Mendez: Kitchen: ₹40,000\n12/11/2026, 10:03 am - Rohit Verma: ok done\n12/11/2026, 10:06 am - Ana Torres: Wait, I need to check the budget first",
+  "doc": "Invoice\nKitchen: ₹48,000",
+  "expectNoHigh": true,
+  "client": "Ana Torres"
+ },
+ {
+  "id": "tricky-116",
+  "cat": "tricky",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - James Wilson: Kitchen: ₹40,000\n12/11/2026, 10:03 am - Rohit Verma: ok done\n12/11/2026, 10:06 am - Emma Brown: Wait, I need to check the budget first",
+  "doc": "Invoice\nKitchen: ₹48,000",
+  "expectNoHigh": true,
+  "client": "Emma Brown"
+ },
+ {
+  "id": "tricky-117",
+  "cat": "tricky",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - Priya Nair: Kitchen: ₹40,000\n12/11/2026, 10:03 am - Rohit Verma: ok done\n12/11/2026, 10:06 am - Arjun Mehta: Wait, I need to check the budget first",
+  "doc": "Invoice\nKitchen: ₹48,000",
+  "expectNoHigh": true,
+  "client": "Arjun Mehta"
+ },
+ {
+  "id": "tricky-118",
+  "cat": "tricky",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - Rohit Verma: Fee is $500\n12/11/2026, 10:03 am - Sneha Patil: ok",
+  "doc": "Invoice\nFee: £500",
+  "expectNoHigh": true
+ },
+ {
+  "id": "tricky-119",
+  "cat": "tricky",
+  "blind": false,
+  "chat": "12/11/2026, 10:00 am - David Cohen: Fee is €500\n12/11/2026, 10:03 am - Rachel Levy: ok",
+  "doc": "Invoice\nFee: $500",
+  "expectNoHigh": true
+ },
+ {
+  "id": "tricky-120",
+  "cat": "tricky",
+  "blind": true,
+  "chat": "12/11/2026, 10:00 am - Ravi Kumar: Fee is $500\n12/11/2026, 10:03 am - Meera Shah: ok",
+  "doc": "Invoice\nFee: €500",
+  "expectNoHigh": true
+ }
+]

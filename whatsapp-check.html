@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Check your invoice against the WhatsApp chat — free</title>
+<meta name="description" content="Upload a WhatsApp chat export and your invoice or quote. Proofaro flags any price, date or quantity that doesn't match what you agreed, with the exact message. Runs in your browser.">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="theme-color" content="#642DF4">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="canonical" href="https://proofaro.ai/whatsapp-check">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Proofaro">
+<meta property="og:title" content="Check your invoice against the WhatsApp chat — free">
+<meta property="og:description" content="Upload a WhatsApp chat export and your invoice or quote. Proofaro flags any price, date or quantity that doesn't match what you agreed, with the exact message. Runs in your browser.">
+<meta property="og:url" content="https://proofaro.ai/whatsapp-check">
+<meta property="og:image" content="https://proofaro.ai/assets/og-whatsapp-check.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Check your invoice against the WhatsApp chat — free">
+<meta name="twitter:description" content="Upload a WhatsApp chat export and your invoice or quote. Proofaro flags any price, date or quantity that doesn't match what you agreed, with the exact message. Runs in your browser.">
+<meta name="twitter:image" content="https://proofaro.ai/assets/og-whatsapp-check.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://proofaro.ai/"},{"@type":"ListItem","position":2,"name":"WhatsApp check","item":"https://proofaro.ai/whatsapp-check"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How does the WhatsApp check work?","acceptedAnswer":{"@type":"Answer","text":"Upload the chat export and your invoice or quote. A value counts as agreed only when one person stated it in the chat and the other person accepted it. Every flag shows the exact chat message it rests on, and who accepted it."}},{"@type":"Question","name":"How do I export my chat?","acceptedAnswer":{"@type":"Answer","text":"Android: Open the chat, then More, Export chat, Without media, save to Files or Drive. iPhone: Open the chat, tap the name at the top, Export Chat, Without Media, Save to Files. Then upload the file here — it never leaves your browser."}},{"@type":"Question","name":"Is my chat uploaded?","acceptedAnswer":{"@type":"Answer","text":"No. Your chat never leaves this browser. Nothing you paste or upload is sent or stored; the page only counts anonymous usage events, such as that a check ran — never the content."}},{"@type":"Question","name":"What does it catch?","acceptedAnswer":{"@type":"Answer","text":"Amounts, dates, quantities, things that were included in the chat but charged as extra, and names that changed. A value that was offered but never clearly accepted is never shown as a mismatch."}},{"@type":"Question","name":"What about group chats?","acceptedAnswer":{"@type":"Answer","text":"If more than two people are in the chat, you pick who the client is, and only their acceptance counts. The choice is not remembered after the tab closes."}}]}</script>
+<style>
+@font-face{font-family:Inter;src:url(assets/fonts/inter-latin-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Inter;src:url(assets/fonts/inter-latin-600.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:Inter;src:url(assets/fonts/inter-latin-800.woff2) format("woff2");font-weight:800;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;color:#1A0A35;background:#fcfaff;-webkit-font-smoothing:antialiased}
+a{color:#642DF4}
+.nav{position:sticky;top:0;z-index:15}
+.nav::before{content:"";position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);width:100vw;background:#fff;border-bottom:1px solid #eee7f4;box-shadow:0 8px 28px rgba(80,40,160,.07);z-index:-1}
+.navin{max-width:880px;margin:0 auto;padding:0 22px;height:70px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;text-decoration:none}
+.brand img{width:150px;height:auto;display:block}
+.btn{display:inline-block;border:none;border-radius:14px;background:linear-gradient(135deg,#862cf3,#5215ac);color:#fff;font-weight:750;padding:11px 18px;font-size:14px;text-decoration:none;box-shadow:0 7px 14px #682bc333;white-space:nowrap;cursor:pointer}
+.btn:hover{color:#fff}
+.wrap{max-width:880px;margin:0 auto;padding:34px 22px 56px}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#892af5;margin:0 0 10px}
+h1{font-size:34px;line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.lede{font-size:17.5px;line-height:1.6;color:#3d3652;margin:0 0 8px}
+h2{font-size:21px;margin:36px 0 9px;letter-spacing:-.01em}
+p,li{font-size:16px;line-height:1.65;color:#2c2a33}
+.note{font-size:13px;color:#81768d;line-height:1.6}
+.foot{margin-top:44px;padding-top:18px;border-top:1px solid #e9e6f1;font-size:13.5px;color:#5b5964;line-height:2}
+.foot a{margin-right:14px}
+@media(max-width:560px){h1{font-size:28px}.brand img{width:128px}.btn{padding:10px 14px;font-size:13px}}
+.learnGroup{margin:26px 0 12px;text-align:left}.learnHeading{display:inline-flex;align-items:center;margin:0 0 12px;padding:8px 11px;border-radius:999px;background:#f2e7ff;color:#642df4;font-size:11px;font-weight:850;letter-spacing:1.5px;line-height:1;text-transform:uppercase}.learnGrid{display:grid;grid-template-columns:1fr;gap:12px;container-type:inline-size}.learnCard{position:relative;display:flex;flex-direction:row;align-items:center;gap:18px;min-height:78px;padding:16px 20px;border:1px solid #e9def7;border-radius:16px;background:#fff;color:#210b43;box-shadow:0 5px 12px #53148a0a;transition:border-color .18s ease,box-shadow .18s ease}.learnMain{display:flex;flex-direction:row;align-items:center;gap:14px;flex:1 1 auto;min-width:0;color:#210b43;text-decoration:none}.learnVs{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-items:center}.learnPill{display:inline-flex;align-items:center;padding:7px 12px;border:1px solid #e9def7;border-radius:999px;background:#f4eeff;color:#642df4;font-size:12.5px;font-weight:700;line-height:1.2;text-decoration:none;white-space:nowrap;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease,background .18s ease}.learnIcon{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#f4eeff;color:#642df4;font-size:20px;line-height:1;flex:0 0 auto}.learnCopy{display:flex;flex-direction:column;gap:5px;min-width:0}.learnCardTitle{font-size:14.5px;font-weight:800;line-height:1.25;color:#210b43}.learnCardLine{font-size:12.5px;font-weight:500;line-height:1.45;color:#766985}.learnArrow{position:static;flex:0 0 auto;color:#642df4;font-size:18px;line-height:1;transition:transform .18s ease}.learnPill:active{background:#efe4ff}.learnMain:focus-visible,.learnPill:focus-visible{outline:3px solid #a765ec;outline-offset:3px}@media(hover:hover){.learnCard:hover{border-color:#c8affa;box-shadow:0 10px 22px #53148a14}.learnMain:hover .learnArrow{transform:translateX(3px)}.learnPill:hover{transform:translateY(-2px);border-color:#c8affa;background:#efe4ff;box-shadow:0 6px 14px #53148a12}}@container (max-width:980px){.learnCard{flex-direction:column;align-items:stretch;gap:12px}.learnVs{justify-content:flex-start}}@media(max-width:640px){.learnGroup{margin-top:22px}.learnCard{padding:14px 16px;flex-direction:column;align-items:stretch;gap:12px}.learnVs{justify-content:flex-start}}.foot .learnGroup{margin:18px 0 14px;line-height:1.35}.foot .learnCard{margin-right:0}.foot .learnHeading{line-height:1}.backlink{display:inline-block;margin:14px 0 2px;font:600 15px Inter,sans-serif;color:#642DF4;text-decoration:none}.backlink:hover{text-decoration:underline}
+.checker{margin:24px 0 4px}
+.boxes{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:700px){.boxes{grid-template-columns:1fr}}
+.boxHead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 0 7px}
+.boxHead .lbl{font-weight:800;font-size:15px;color:#1A0A35}
+.uploadBtn{font-size:12.5px;font-weight:700;color:#642DF4;cursor:pointer;text-decoration:underline;white-space:nowrap}
+textarea.ck{width:100%;border:1px solid #d8c7ed;border-radius:14px;padding:14px;font:inherit;font-size:14.5px;line-height:1.55;background:#fff;color:#1A0A35;resize:vertical;min-height:230px}
+textarea.ck:focus{outline:3px solid #b277ef;outline-offset:1px}
+.wordCount{font-size:12px;color:#81768d;margin:6px 0 0}
+.wordCount.over{color:#8f1d12;font-weight:700}
+.actionsRow{display:flex;gap:12px;margin:18px 0 8px;flex-wrap:wrap;align-items:center}
+.btn.big{font-size:16px;padding:14px 28px}
+.btn.secondary{background:#fff;color:#5b21b6;border:1.5px solid #d9c7f5;box-shadow:none}
+.btn.secondary:hover{color:#5b21b6;background:#f7f2ff}
+.privacyLine{font-size:13px;color:#5b5964;margin:6px 0 0}
+.honestyLine{font-size:13.5px;color:#3d3654;margin:10px 0 0;font-weight:600}
+.seqStep{margin:2px 0 2px 14px}
+.seqStep .seqSent{color:#5b5964}
+.progress{height:6px;background:#eee5fb;border-radius:99px;overflow:hidden;margin:16px 0 0}
+.progress .bar{height:100%;width:0;background:linear-gradient(90deg,#862cf3,#5215ac);border-radius:99px;transition:width .45s ease}
+.truncNote{font-size:13.5px;color:#8f1d12;background:#fdf1ef;border:1px solid #f3d2cc;border-radius:12px;padding:11px 14px;margin:14px 0 0;line-height:1.55}
+.resultsHead{font-size:21px;margin:30px 0 4px}
+.resultsSummary{font-size:15px;color:#3d3652;margin:0 0 6px}
+.flagCard{background:#fff;border:1px solid #e9def7;border-left:4px solid #CF3527;border-radius:16px;padding:17px 19px;margin:12px 0;box-shadow:0 5px 14px rgba(75,25,137,.06)}
+.flagCard.low{border-left-color:#C8AFFA}
+.flagTop{font-weight:800;font-size:14px;margin:0 0 9px;color:#1A0A35}
+.flagTs{color:#81768d;font-size:13px}
+.flagTop .confLow{color:#81768d;font-weight:700}
+.betaTag{background:#F4EEFF;color:#642DF4;border:1px solid #e9def7;border-radius:999px;font-size:11px;font-weight:800;padding:2px 8px;margin-left:7px;vertical-align:1px;letter-spacing:.02em}
+.flagLine{margin:6px 0;font-size:15px;line-height:1.6;color:#2c2a33}
+.flagLabel{font-weight:800;color:#5215ac}
+.flagLine mark{background:#ffe9e6;color:#8f1d12;border-radius:4px;padding:0 2px}
+.flagLine mark.mkM{background:#e9e4ff;color:#3d1a78}
+.ts{color:#81768d;font-size:13px;white-space:nowrap}
+.flagBtns{display:flex;gap:10px;margin-top:11px;flex-wrap:wrap}
+.smallBtn{border:1px solid #d8c7ed;background:#fff;color:#5215ac;border-radius:10px;padding:8px 13px;font-weight:700;font-size:13px;cursor:pointer;font:inherit;font-size:13px}
+.smallBtn:hover{background:#f7f2ff}
+.wrongBtn{color:#81768d;font-weight:600}
+.wrongBtn:hover{background:#f7f2ff;color:#5215ac}
+.wrongBtn.done,.wrongBtn.done:hover{background:#faf8fd;color:#a293b5;border-color:#ece5f7;cursor:default}
+.cleanCard{border:1px solid #bfe6cd;background:#f2fbf5;border-radius:16px;padding:20px 22px;margin:14px 0}
+.cleanCard p{margin:0;font-size:16.5px;color:#14532d}
+.worthFold{margin:16px 0 4px}
+.worthFold>summary{cursor:pointer;font-weight:800;color:#5215ac;font-size:15.5px;padding:6px 0}
+.ctaResults{margin:28px 0 6px;background:#f7f2ff;border:1px solid #e9def7;border-radius:18px;padding:24px}
+.ctaResults p{margin:0 0 6px;font-size:16.5px}
+.ctaLink{background:none;border:none;padding:0;color:#642DF4;font-weight:800;text-decoration:underline;cursor:pointer;font:inherit;font-size:16.5px}
+.emailRow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.emailRow input{flex:1 1 230px;border:1px solid #d8c7ed;padding:12px 14px;border-radius:10px;font:inherit;font-size:15px;background:#fff}
+.emailRow .btn{flex:0 0 auto}
+.pdfRow{margin-top:14px}
+#printReport{display:none}
+@media print{.nav,.modal{display:none!important}.wrap>*:not(#printReport){display:none!important}#printReport{display:block!important;color:#000}#printReport h1{font-size:22px}#printReport .prFlag{border-top:1px solid #ccc;padding:10px 0}#printReport p{font-size:13.5px;color:#000}}
+</style>
+<style>.navCta{display:flex;align-items:center;gap:12px}.runsOn{font-size:12px;font-weight:600;color:#493961;background:#F4EEFF;border:1px solid #e9def7;border-radius:999px;padding:5px 12px;white-space:nowrap;letter-spacing:.01em;line-height:1.2}
+.runsOn .rsep{color:#8354FF;font-weight:700}@media(max-width:560px){.navCta{flex-direction:column;align-items:flex-end;gap:2px}.runsOn{font-size:12px;padding:3px 9px}}/* Mobile header breathing room (JP 2026-11-23): real gaps, nothing clipped or off-edge */@media(max-width:560px){.navCta{gap:7px}.brand{flex:0 1 auto;min-width:0}.brand img{width:min(36vw,132px);max-width:100%}}@media(max-width:380px){.navin{padding:0 16px}.runsOn{font-size:12px;padding:3px 8px}}</style><style>.toolsLink{font-size:13.5px;font-weight:700;color:#5215ac;text-decoration:none;white-space:nowrap}.toolsLink:hover{text-decoration:underline}</style>
+
+<style>.toolsLink{font-size:13.5px;font-weight:700;color:#5215ac;text-decoration:none;white-space:nowrap}.toolsLink:hover{text-decoration:underline}</style>
+</head>
+<body>
+<header class="nav"><div class="navin"><a class="brand" href="/"><img src="assets/lockup-300.png" alt="Proofaro"/></a><div class="navCta"><a class="toolsLink" href="tools.html">Free tools</a><a class="toolsLink" href="tools.html">Free tools</a><button class="btn" data-open="invite">Request Invite →</button><span class="runsOn">Runs on Mac <span class="rsep">·</span> Windows <span class="rsep">·</span> Linux</span></div></div></header>
+<div class="wrap">
+<a class="backlink" data-back href="/">&larr; Back</a>
+<main>
+<p class="eyebrow">Free tool</p>
+<h1>Check your invoice against the WhatsApp chat — free</h1>
+<p class="lede">Upload a WhatsApp chat export and your invoice or quote. Proofaro flags any price, date or quantity that doesn't match what you agreed, with the exact message. Runs in your browser.</p>
+<div class="modeTabs" role="group" aria-label="Check a chat or lock in a deal">
+<button type="button" id="tabCheck" aria-pressed="true">Check a chat</button>
+<button type="button" id="tabDeal" aria-pressed="false">Lock in a deal</button>
+</div>
+<div id="waInstallOffer" hidden>
+<p><strong>Add to home screen to check chats straight from WhatsApp.</strong></p>
+<div class="flagActions"><button class="toolBtn" id="waInstallAdd" type="button">Add to home screen</button><button class="miniBtn ghost" id="waInstallNo" type="button">Not now</button></div>
+</div>
+<div id="waPanel">
+<div class="grid">
+<section class="card">
+<div class="cardHead"><label for="waChat">Your WhatsApp chat</label><label class="uploadBtn">Upload chat<input id="waChatFile" type="file" accept=".txt,.zip,text/plain,application/zip" hidden></label></div>
+<textarea id="waChat" placeholder="Upload the chat export (.txt or .zip) or paste it here"></textarea>
+<div class="metaRow"><span id="waChatCount">0 messages</span><button class="helpLink" id="waExportHelpBtn" type="button">How do I export my chat?</button></div>
+<div class="exportHelp" id="waExportHelp" hidden>
+<p><strong>Android:</strong> Open the chat → ⋮ → More → Export chat → Without media → save to Files or Drive</p>
+<p><strong>iPhone:</strong> Open the chat → tap the name at the top → Export Chat → Without Media → Save to Files</p>
+</div>
+<p class="dateSwitch" id="waDateSwitch" hidden></p>
+<div class="clientRow" id="waClientRow" hidden><label for="waClient">Group chat — who is the client?</label><select id="waClient"></select></div>
+</section>
+<section class="card">
+<div class="cardHead"><label for="waDoc">Your invoice, quote or message</label><label class="uploadBtn">Upload file<input id="waDocFile" type="file" accept=".txt,.docx,.pdf,text/plain,application/pdf" hidden></label></div>
+<textarea id="waDoc" placeholder="Paste your invoice, quote or message here, or upload a PDF, Word (.docx) or text file"></textarea>
+<div class="metaRow"><span id="waDocCount">0 words</span><span>Checked on your device</span></div>
+</section>
+</div>
+<div class="sampleRow"><button class="sampleBtn" id="waSampleBtn" type="button">Try a sample</button><span class="sampleNote">A renovation chat — and the invoice that didn't match it.</span></div>
+<button class="checkBtn" id="waCheckBtn" type="button">Check it</button>
+<p class="msg" id="waMsg" role="status"></p>
+<p class="privacyLine">Your chat never leaves this browser. Want proof? Open the Network tab and watch.</p>
+<section id="waResults" hidden>
+<div class="resultsHead"><h2 id="waResultsTitle"></h2><div class="resultActions"><button class="toolBtn" id="waProofBtn" type="button">Download proof (PDF)</button><button class="toolBtn" id="waLockinBtn" type="button">Lock it in</button></div></div>
+<div id="waMatchBox"></div>
+<div id="waCards"></div>
+<div id="waLockin"></div>
+<div id="waReminder"></div>
+<div class="ctaResults"><h3>Checking by hand is the slow way.</h3><p>Proofaro does this automatically for your calls and chats, privately on your computer.</p><button class="btn" type="button" data-open="invite">Request an invite</button></div>
+</section>
+</div>
+<style>
+.helpLink{background:none;border:0;color:var(--brand2);font:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:0}
+.exportHelp{border:1px dashed #cfc6dd;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14px;color:var(--muted)}
+.exportHelp p{margin:4px 0}
+.dateSwitch{font-size:13.5px;color:var(--muted);margin:10px 0 0}
+.clientRow{margin-top:12px;display:flex;gap:10px;align-items:center;font-size:14px;font-weight:700}
+.clientRow select{font:inherit;font-size:14.5px;font-weight:400;padding:8px 10px;border:1px solid #cfc6dd;border-radius:10px;background:#fff}
+.privacyLine{color:var(--muted);font-size:14px;text-align:center;margin:4px 0 0}
+.matchBox{border:1.5px solid #bfe3cd;background:#f2fbf5;border-radius:16px;padding:16px 18px;margin:0 0 16px}
+.matchLine{font-weight:800;font-size:17px;margin:0 0 6px;color:#14532d}
+.matchSub{margin:0 0 10px;color:#334155;font-size:14.5px}
+.assumeLine{color:#8a5a00;font-size:13.5px;margin:6px 0 0}
+.reasonLine{color:#8a5a00;font-weight:700;font-size:14px;margin:4px 0 0}
+#waLockin,#waReminder{margin-top:18px}
+#waLockin h3,#waReminder h3{font-size:19px;margin:0 0 10px}
+.lockinIntro{color:var(--muted);margin:0 0 10px}
+.lockinList{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.lockinItem{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:#fff}
+.lockinItem input[type="text"]{font:inherit;font-size:14.5px;padding:7px 9px;border:1px solid #ddd6ea;border-radius:8px;min-width:0}
+.lockinItemName{flex:1}.lockinItemValue{flex:1}
+.lockinState{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.lockinRow{display:flex;gap:10px;margin:10px 0}
+.lockinRow select,.lockinRow input{font:inherit;font-size:14.5px;padding:8px 10px;border:1px solid #cfc6dd;border-radius:10px;background:#fff}
+.lockinText{width:100%;box-sizing:border-box;font:inherit;font-size:15px;line-height:1.55;padding:12px;border:1px solid #cfc6dd;border-radius:12px;background:#fff;color:var(--ink)}
+.srcSwitch{display:inline-flex;border:1.5px solid var(--brand);border-radius:999px;overflow:hidden;margin:0 0 18px}
+.srcSwitch button{font:inherit;font-weight:700;font-size:14.5px;padding:9px 18px;border:0;background:#fff;color:var(--brand2);cursor:pointer}
+.srcSwitch button[aria-pressed="true"]{background:var(--brand);color:#fff}
+.dealRow{display:flex;gap:10px;margin:0 0 8px}
+.dealRow input{flex:1;font:inherit;font-size:14.5px;padding:9px 10px;border:1px solid #cfc6dd;border-radius:10px;min-width:0}
+.dealForm label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:12px 0 6px}
+.dealForm>input{width:100%;box-sizing:border-box;font:inherit;font-size:14.5px;padding:9px 10px;border:1px solid #cfc6dd;border-radius:10px}
+.modeTabs{display:flex;gap:8px;margin:0 0 18px}
+.modeTabs button{font:inherit;font-weight:700;font-size:14.5px;padding:9px 16px;border-radius:999px;border:1.5px solid var(--brand);background:#fff;color:var(--brand2);cursor:pointer}
+.modeTabs button[aria-pressed="true"]{background:var(--brand);color:#fff}
+#waInstallOffer{border:1.5px solid var(--brand);background:#f6f1ff;border-radius:16px;padding:16px 18px;margin:16px 0}
+</style>
+
+<div id="dealPanel" hidden>
+<div class="dealForm">
+<label for="dealName">Client's first name</label>
+<input id="dealName" type="text" autocomplete="off">
+<label>What was agreed — item and value (up to 5)</label>
+<div class="dealRow"><input class="dealItem" type="text" placeholder="Item — e.g. Kitchen renovation"><input class="dealValue" type="text" placeholder="Value — e.g. ₹40,000"></div>
+<div class="dealRow"><input class="dealItem" type="text" placeholder="Item"><input class="dealValue" type="text" placeholder="Value"></div>
+<div class="dealRow"><input class="dealItem" type="text" placeholder="Item"><input class="dealValue" type="text" placeholder="Value"></div>
+<div class="dealRow"><input class="dealItem" type="text" placeholder="Item"><input class="dealValue" type="text" placeholder="Value"></div>
+<div class="dealRow"><input class="dealItem" type="text" placeholder="Item"><input class="dealValue" type="text" placeholder="Value"></div>
+<label for="dealExtra">Included / extra</label>
+<input id="dealExtra" type="text" placeholder="e.g. Tiles included, delivery extra">
+<label for="dealDate">Finish date</label>
+<input id="dealDate" type="text" placeholder="e.g. 15 Dec">
+</div>
+</div>
+<h2>Questions people ask</h2><div class="faq">
+<h3>How does the WhatsApp check work?</h3><p>Upload the chat export and your invoice or quote. A value counts as agreed only when one person stated it in the chat and the other person accepted it — with an "ok", a "done", a 👍, or the equivalent in Hinglish, Spanish or Portuguese. Every flag shows the exact chat message it rests on, and who accepted it.</p>
+<h3>How do I export my chat?</h3><p>Android: Open the chat → ⋮ → More → Export chat → Without media → save to Files or Drive. iPhone: Open the chat → tap the name at the top → Export Chat → Without Media → Save to Files. Then upload the file here — on this page it never leaves your browser.</p>
+<h3>Is my chat uploaded?</h3><p>No. Your chat never leaves this browser. Want proof? Open the Network tab and watch. Nothing you paste or upload is sent or stored; the page only counts anonymous usage events, such as that a check ran — never the content.</p>
+<h3>What does it catch?</h3><p>Amounts, dates, quantities, things that were included in the chat but charged as extra, and names that changed. If a value was offered but never clearly accepted, the card says "Offered, not clearly accepted" — it is never shown as a mismatch.</p>
+<h3>What about group chats?</h3><p>If more than two people are in the chat, you pick who the client is, and only their acceptance counts. The choice is not remembered after the tab closes.</p>
+</div>
+</main>
+<div id="printReport" aria-hidden="true"></div>
+
+<div class="foot"><section class="learnGroup" aria-labelledby="learn-heading"><h2 class="learnHeading" id="learn-heading">Compare</h2><div class="learnGrid"><div class="learnCard"><a class="learnMain" href="compare.html"><span class="learnIcon" aria-hidden="true">⇄</span><span class="learnCopy"><span class="learnCardTitle">Compare Proofaro</span><span class="learnCardLine">How does Proofaro stack up against the tools you already know?</span></span><span class="learnArrow" aria-hidden="true">→</span></a><nav class="learnVs" aria-label="Compare Proofaro with each tool"><a class="learnPill" href="granola-alternative.html">vs Granola</a><a class="learnPill" href="otter-alternative.html">vs Otter</a><a class="learnPill" href="fireflies-alternative.html">vs Fireflies</a><a class="learnPill" href="fathom-alternative.html">vs Fathom</a><a class="learnPill" href="tldv-alternative.html">vs tl;dv</a></nav></div></div></section><br/><a href="/">Home</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="security.html">Security</a><br/>© 2026 Proofaro. All rights reserved.<br/>Questions? <a href="mailto:support@proofaro.ai">support@proofaro.ai</a></div>
+</div>
+<div class="modal" id="modal" role="presentation"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><div class="dialoghead"><div><span class="sectionLabel" id="dialogEyebrow"></span><h2 id="dialogTitle"></h2></div><button class="close" id="close" aria-label="Close">×</button></div><div id="modalContent"></div></div></div>
+<template id="invite-form-template">
+<p class="inviteIntro">Free during early access. Available by invitation only. Tell us your email and your operating system — and, if you like, what you do.</p>
+<p class="inviteNote"><b>After early access:</b> a permanent Free mode keeps your history readable, searchable and exportable forever — and early users get the lowest price Proofaro ever offers, locked while subscribed.</p>
+<form id="invite-form" method="post">
+<label class="inviteLabel" for="invite-email">Email address</label>
+<input class="formInput" autocomplete="email" id="invite-email" maxlength="254" name="email" placeholder="you@example.com" required type="email"/>
+<label class="inviteLabel" for="invite-role">What do you do? <span class="inviteOpt">(optional — helps us pick your wave)</span></label>
+<select class="formInput" id="invite-role" name="role"><option selected value="">Select what best describes your work</option><option value="Consultant">Consultant</option><option value="Lawyer">Lawyer</option><option value="Account manager">Account manager</option><option value="Project / delivery manager">Project / delivery manager</option><option value="Financial advisor">Financial advisor</option><option value="Founder / operator">Founder / operator</option><option value="Other">Other</option></select>
+<div id="invite-role-other-wrap" hidden>
+<label class="inviteLabel" for="invite-role-other">Tell us what you do</label>
+<input class="formInput" id="invite-role-other" maxlength="120" name="role_other" placeholder="e.g. HR manager, therapist, recruiter…" type="text"/>
+</div>
+<label class="inviteLabel" for="invite-os">Which OS will you use?</label>
+<select class="formInput" id="invite-os" name="operating_system" required><option disabled selected value="">Select your operating system</option><option value="macOS">macOS</option><option value="Windows">Windows</option><option value="Linux">Linux</option></select>
+<label class="inviteLabel" for="invite-mistake">One mistake you keep seeing after meetings? <span class="inviteOpt">(optional)</span></label>
+<textarea class="formInput" id="invite-mistake" maxlength="500" name="common_mistake" placeholder="e.g. The quote never matches what was agreed on the call" rows="2"></textarea>
+<input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0">
+<label class="inviteTerms"><input id="invite-terms" name="terms_accepted" required type="checkbox" value="yes"/><span>I agree to the <a href="terms.html" rel="noopener" target="_blank">Terms</a> and the <a href="privacy.html" rel="noopener" target="_blank">Privacy Policy</a>.</span></label>
+<button class="btn inviteSubmit" type="submit">Request Invite →</button>
+<p aria-live="polite" class="inviteMessage" id="invite-message" role="status"></p>
+<p class="inviteNote">No account is created and no access is granted until an invitation is approved.</p>
+<p class="inviteNote">Your email is used for your invite request — one acknowledgement email, and your invitation if approved. After that, occasional product updates about Proofaro — unsubscribe any time. Never sold. <a href="privacy.html#invite-requests">How invite requests are handled</a></p>
+<p class="inviteNote"><b>What happens next:</b> you will receive an acknowledgement email. Invitations are sent in small batches after approval — if yours is approved, the invitation arrives at this same address.</p>
+</form>
+</template>
+<style>
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #b277ef;outline-offset:4px}
+.sectionLabel{font-size:10px;color:#7025cb;font-weight:850;text-transform:uppercase;letter-spacing:1.5px}
+.modal{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:#1a0a33b5;padding:20px}
+.modal.open{display:flex}
+.dialog{max-width:900px;width:100%;max-height:87vh;overflow:auto;background:white;border-radius:25px;padding:27px;box-shadow:0 20px 80px #1a0a3355}
+.dialoghead{display:flex;justify-content:space-between;align-items:start;gap:20px;margin-bottom:18px}
+.dialoghead h2{margin:0;font-size:25px}
+.close{border:none;border-radius:10px;background:#f5ecff;color:#631db6;font-size:20px;padding:5px 12px}
+.formInput{border:1px solid #d8c7ed;padding:14px;border-radius:10px;font:inherit;width:100%}
+@media(max-width:560px){.modal{padding:8px;align-items:flex-start;overflow-y:auto}.dialog{max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;padding:15px 15px calc(15px + env(safe-area-inset-bottom,0px))}}
+/* Production invite form, styled to the design's dialog (integration layer) */
+.inviteIntro{color:#655b75;margin:0}
+.inviteLabel{display:block;margin:16px 0 7px;font-weight:750}
+.inviteOpt{color:#8b8095;font-weight:500;font-size:12px}
+.inviteTerms{display:flex;gap:9px;align-items:flex-start;margin:16px 0 4px;font-size:13px;color:#4c415c}
+.inviteTerms input{margin-top:2px;width:16px;height:16px;accent-color:#651bc3;flex:none}
+.inviteTerms a{color:#6121b9;text-decoration:underline}
+.inviteSubmit{margin-top:14px}
+.inviteMessage{min-height:20px;font-size:13px;font-weight:650;color:#5729ad;margin:12px 0 0}
+.inviteNote{font-size:12px;color:#8b8095;margin:8px 0 0;line-height:1.55}
+.inviteNote a{color:#6121b9;text-decoration:underline}
+
+</style>
+<script>window.PROOFARO_INVITE_ENDPOINT="https://formsubmit.co/ajax/df25c6b83a284d12469f08ade02fac2b";</script>
+<script>
+const dialog=document.getElementById('modal'), target=document.getElementById('modalContent');
+function show(type){document.getElementById('dialogTitle').textContent='Request an invitation';document.getElementById('dialogEyebrow').textContent='Free during early access';
+target.innerHTML=document.getElementById('invite-form-template').innerHTML;wireInviteForm();
+dialog.classList.add('open');document.body.style.overflow='hidden';document.getElementById('close').focus()}
+let lastOpener=null;document.querySelectorAll('[data-open]').forEach(n=>n.addEventListener('click',()=>{lastOpener=n;show(n.dataset.open)}));function dialogFocusables(){return [...dialog.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),video[controls],[tabindex]:not([tabindex="-1"])')].filter(el=>el.getClientRects().length>0)}function close(){if(!dialog.classList.contains('open'))return;const v=document.getElementById('productDemoVideo');if(v){v.pause()}dialog.classList.remove('open');target.innerHTML='';document.getElementById('dialogTitle').textContent='';document.getElementById('dialogEyebrow').textContent='';document.body.style.overflow='';if(lastOpener&&document.contains(lastOpener))lastOpener.focus()}document.getElementById('close').onclick=close;dialog.addEventListener('click',e=>{if(e.target===dialog)close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close();else if(e.key==='Tab'&&dialog.classList.contains('open')){const f=dialogFocusables();if(!f.length){e.preventDefault();return}const first=f[0],last=f[f.length-1];if(e.shiftKey){if(document.activeElement===first||!dialog.contains(document.activeElement)){e.preventDefault();last.focus()}}else if(document.activeElement===last||!dialog.contains(document.activeElement)){e.preventDefault();first.focus()}}});
+</script>
+<script>
+/* Production invite submission (FormSubmit ajax endpoint), wired into the design's dialog. */
+function wireInviteForm(){
+ const form=document.getElementById('invite-form');if(!form||form.dataset.wired)return;form.dataset.wired='1';
+ const msg=document.getElementById('invite-message');
+ const gcSubmit=()=>{try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:'events/email_submitted',title:'email_submitted',event:true});}catch(e){}};
+ const roleSel=document.getElementById('invite-role'),otherWrap=document.getElementById('invite-role-other-wrap'),otherInput=document.getElementById('invite-role-other');
+ roleSel.addEventListener('change',()=>{const o=roleSel.value==='Other';otherWrap.hidden=!o;if(o)otherInput.focus();});
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();if(!form.reportValidity())return;
+  if(roleSel.value==='Other'&&!otherInput.value.trim()){msg.textContent='Please tell us what you do \u2014 this is where new segments come from.';otherInput.focus();return;}
+  const termsBox=document.getElementById('invite-terms');if(termsBox&&!termsBox.checked){msg.textContent='Please agree to the Terms and Privacy Policy to continue.';termsBox.focus();return;}
+  const request={email:form.elements.email.value.trim(),operating_system:form.elements.operating_system.value,role:form.elements.role.value,terms_accepted:termsBox&&termsBox.checked?'yes':'',_honey:form.elements['_honey'].value};
+  if(request.role==='Other')request.role_other=otherInput.value.trim();const cm=form.elements.common_mistake.value.trim();if(cm)request.common_mistake=cm;
+  const endpoint=window.PROOFARO_INVITE_ENDPOINT;
+  if(!endpoint){msg.textContent='Preview only: invitation request is not sent. Connect the approved request endpoint before launch.';return;}
+  const submit=form.querySelector('[type=submit]');submit.disabled=true;
+  msg.textContent='Submitting request\u2026';
+  const slowNote=setTimeout(()=>{msg.textContent='Still sending \u2014 the request service is slow today; this can take up to a minute. Please keep this open.';},10000);
+  try{
+   const send=fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(request),keepalive:true});
+   const limit=new Promise(resolve=>setTimeout(()=>resolve(null),25000));
+   const response=await Promise.race([send,limit]);
+   clearTimeout(slowNote);
+   if(response===null){
+    send.then(r=>{if(r&&r.ok){gcSubmit();msg.textContent='Request received. Access is granted only after approval.';form.reset();}}).catch(()=>{});
+    msg.textContent='This is taking longer than usual \u2014 your request is still being confirmed, so we cannot say yet that it reached us. If no acknowledgement email arrives within about 15 minutes, please email invites@proofaro.ai.';
+   }else{
+    if(!response.ok)throw new Error('Request not accepted');
+    gcSubmit();msg.textContent='Request received. Access is granted only after approval.';
+    form.reset();
+   }
+  }catch(err){clearTimeout(slowNote);msg.textContent='Could not submit your request. Please try again, or email invites@proofaro.ai.';}
+  finally{submit.disabled=false;}
+ });
+ const em=document.getElementById('invite-email');if(em)em.focus();
+}
+</script>
+<script>if(location.hash==="#invite"){var _b=document.querySelector("[data-open=\"invite\"]");if(_b)_b.click();}</script>
+<script>
+window.goatcounter = {
+    referrer: function() {
+        return goatcounter.get_query('ref') ||
+            goatcounter.get_query('utm_campaign') ||
+            goatcounter.get_query('utm_source') ||
+            document.referrer
+    },
+}
+</script>
+<script data-goatcounter="https://proofaro.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>document.querySelectorAll("[data-back]")</script><script>window.WA_STANDALONE=true;</script>
+<script src="assets/whatsapp.js?v=61221e6"></script>
+<script src="assets/whatsapp-ui.js?v=86de41c"></script>
+<script>(function(){var c=document.getElementById("tabCheck"),d=document.getElementById("tabDeal"),p=document.getElementById("waPanel"),dp=document.getElementById("dealPanel");function set(deal){c.setAttribute("aria-pressed",String(!deal));d.setAttribute("aria-pressed",String(deal));p.hidden=deal;dp.hidden=!deal;}c.addEventListener("click",function(){set(false)});d.addEventListener("click",function(){set(true)});})();</script>
+</body>
+</html>

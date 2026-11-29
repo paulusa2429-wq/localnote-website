@@ -1,0 +1,424 @@
+/*
+ * WhatsApp mode UI — shared wiring for /check (source switch) and
+ * /whatsapp-check (standalone). Everything runs locally; chat and document
+ * text are never sent anywhere and never stored. Events fired are GoatCounter
+ * names only (wa_check_run, wa_catch_found/<type>, wa_flag_wrong/<type>,
+ * wa_sample_used, wa_proof_pdf, wa_lockin_created, wa_reminder_created/<tone>,
+ * wa_installed, wa_shared_in).
+ */
+(function () {
+  'use strict';
+  var W = window.ProofaroWhatsApp;
+  if (!W) return;
+  function $(id) { return document.getElementById(id); }
+  function gc(name) { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: 'events/' + name, event: true }); }
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function words(t) { var m = String(t || '').trim().match(/\S+/g); return m ? m.length : 0; }
+  function firstName(sender) { return String(sender || '').trim().split(/\s+/)[0] || ''; }
+  function isTouch() { return window.matchMedia && window.matchMedia('(pointer: coarse)').matches; }
+
+  var state = { parsed: null, dateOrder: null, client: null, lastResult: null, sampleUsed: false, checkedOnce: false };
+
+  /* ---------- inputs ---------- */
+  var chatEl = $('waChat'), docEl = $('waDoc');
+  if (!chatEl || !docEl) return;
+
+  function setMsg(t) { var m = $('waMsg'); if (m) m.textContent = t || ''; }
+
+  function refreshChatMeta() {
+    var text = chatEl.value;
+    if (!text.trim()) { state.parsed = null; $('waChatCount').textContent = '0 messages'; $('waDateSwitch').hidden = true; $('waClientRow').hidden = true; return; }
+    state.parsed = W.parseChat(text, state.dateOrder ? { dateOrder: state.dateOrder } : {});
+    var p = state.parsed;
+    $('waChatCount').textContent = p.messages.length + (p.messages.length === 1 ? ' message' : ' messages');
+    var sw = $('waDateSwitch');
+    if (p.dateAmbiguous && p.messages.length) {
+      sw.hidden = false;
+      sw.innerHTML = '';
+      var span = document.createElement('span');
+      span.textContent = p.dateOrder === 'DMY' ? 'Dates read as day/month. ' : 'Dates read as month/day. ';
+      var btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'helpLink';
+      btn.textContent = p.dateOrder === 'DMY' ? 'Switch to month/day' : 'Switch to day/month';
+      btn.addEventListener('click', function () {
+        state.dateOrder = state.parsed.dateOrder === 'DMY' ? 'MDY' : 'DMY';
+        refreshChatMeta();
+      });
+      sw.appendChild(span); sw.appendChild(btn);
+    } else sw.hidden = true;
+    var row = $('waClientRow'), sel = $('waClient');
+    if (p.senders.length > 2) {
+      row.hidden = false;
+      var cur = state.client;
+      sel.innerHTML = '';
+      p.senders.forEach(function (s) {
+        var o = document.createElement('option'); o.value = s; o.textContent = s; sel.appendChild(o);
+      });
+      if (cur && p.senders.indexOf(cur) >= 0) sel.value = cur;
+      state.client = sel.value;
+    } else { row.hidden = true; state.client = null; }
+  }
+  var metaTimer = null;
+  chatEl.addEventListener('input', function () { clearTimeout(metaTimer); metaTimer = setTimeout(refreshChatMeta, 250); });
+  docEl.addEventListener('input', function () { $('waDocCount').textContent = words(docEl.value) + ' words'; });
+  var clientSel = $('waClient');
+  if (clientSel) clientSel.addEventListener('change', function () { state.client = clientSel.value; });
+
+  $('waExportHelpBtn').addEventListener('click', function () {
+    var h = $('waExportHelp'); h.hidden = !h.hidden;
+  });
+
+  function loadChatFile(file) {
+    if (!file) return;
+    file.arrayBuffer().then(function (buf) {
+      return W.readChatFile(file.name, new Uint8Array(buf));
+    }).then(function (r) {
+      if (!r.ok) { setMsg("That file couldn't be read as a chat export."); return; }
+      chatEl.value = r.text; state.dateOrder = null; refreshChatMeta(); setMsg('');
+    }).catch(function () { setMsg("That file couldn't be read."); });
+  }
+  function loadDocFile(file) {
+    if (!file) return;
+    file.arrayBuffer().then(function (buf) {
+      return W.readDocFile(file.name, new Uint8Array(buf));
+    }).then(function (r) {
+      if (!r.ok) { setMsg("That document couldn't be read — paste the text instead."); return; }
+      docEl.value = r.text; $('waDocCount').textContent = words(r.text) + ' words'; setMsg('');
+    }).catch(function () { setMsg("That document couldn't be read — paste the text instead."); });
+  }
+  $('waChatFile').addEventListener('change', function () { loadChatFile(this.files[0]); this.value = ''; });
+  $('waDocFile').addEventListener('change', function () { loadDocFile(this.files[0]); this.value = ''; });
+
+  $('waSampleBtn').addEventListener('click', function () {
+    chatEl.value = W.SAMPLE.chat; docEl.value = W.SAMPLE.invoice;
+    state.dateOrder = null; state.sampleUsed = true;
+    refreshChatMeta(); $('waDocCount').textContent = words(docEl.value) + ' words';
+    setMsg('Sample loaded — press Check it.');
+  });
+
+  /* ---------- results ---------- */
+  function chatLine(q) {
+    return 'Chat, ' + q.date + ' ' + q.time + ', ' + q.sender + ': "' + q.text + '"';
+  }
+  function agreedLine(f) {
+    var s = chatLine(f.chat);
+    if (f.acceptedBy) s += ' · Accepted by ' + f.acceptedBy.sender + ' at ' + f.acceptedBy.time + ': "' + f.acceptedBy.text + '"';
+    return s;
+  }
+  function copyText(t, btn) {
+    var done = function () { if (btn) { var old = btn.textContent; btn.textContent = 'Copied ✓'; setTimeout(function () { btn.textContent = old; }, 1600); } };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, done);
+    else done();
+  }
+
+  function renderResults(r) {
+    state.lastResult = r;
+    var box = $('waResults'); box.hidden = false;
+    var highs = r.flags.filter(function (f) { return f.confidence === 'High'; });
+    var lows = r.flags.filter(function (f) { return f.confidence === 'Low'; });
+    $('waResultsTitle').textContent = r.flags.length === 0
+      ? 'No mismatches found'
+      : highs.length + (highs.length === 1 ? ' mismatch' : ' mismatches') + (lows.length ? ' · ' + lows.length + ' worth a look' : '');
+    // match box (G1)
+    var mb = $('waMatchBox'); mb.innerHTML = '';
+    if (r.matches.length) {
+      var m = r.matches[0];
+      var div = document.createElement('div'); div.className = 'matchBox';
+      var line = document.createElement('p'); line.className = 'matchLine';
+      line.textContent = '✓ Your invoice matches what was agreed';
+      div.appendChild(line);
+      var sub = document.createElement('p'); sub.className = 'matchSub';
+      sub.textContent = agreedLine({ chat: m.chat, acceptedBy: m.acceptedBy });
+      div.appendChild(sub);
+      if (m.assumedCurrency) {
+        var an = document.createElement('p'); an.className = 'assumeLine';
+        an.textContent = 'Chat amount had no currency; assumed ' + m.assumedCurrency;
+        div.appendChild(an);
+      }
+      var rb = document.createElement('button'); rb.type = 'button'; rb.className = 'toolBtn'; rb.textContent = 'Write a payment reminder';
+      rb.addEventListener('click', function () { showReminder(m); });
+      div.appendChild(rb);
+      mb.appendChild(div);
+    }
+    // cards
+    var wrap = $('waCards'); wrap.innerHTML = '';
+    r.flags.forEach(function (f) {
+      var card = document.createElement('article');
+      card.className = 'flag ' + (f.confidence === 'High' ? 'high' : 'low');
+      var head = document.createElement('div'); head.className = 'flagHead';
+      var sev = document.createElement('span'); sev.className = 'sev ' + (f.confidence === 'High' ? 'sevHigh' : 'sevLow');
+      sev.textContent = f.confidence === 'High' ? 'Mismatch' : 'Worth a look';
+      head.appendChild(sev);
+      var what = document.createElement('span'); what.className = 'what';
+      what.textContent = f.type === 'amount' ? 'Amount differs' : f.type === 'date' ? 'Date differs' : f.type === 'quantity' ? 'Quantity differs' : f.type === 'included' ? 'Included vs extra' : 'Name differs';
+      head.appendChild(what);
+      card.appendChild(head);
+      var doc = document.createElement('p'); doc.className = 'vsRow';
+      doc.innerHTML = '<span class="vsLabel">Your document says</span> ' + esc(f.docText);
+      card.appendChild(doc);
+      if (f.chat) {
+        var ag = document.createElement('p'); ag.className = 'vsRow meetingLine';
+        ag.innerHTML = '<span class="vsLabel">The chat agreed</span> ' + esc(agreedLine(f));
+        card.appendChild(ag);
+      }
+      if (f.reason) {
+        var rs = document.createElement('p'); rs.className = 'reasonLine'; rs.textContent = f.reason;
+        card.appendChild(rs);
+      }
+      if (f.assumedCurrency) {
+        var an2 = document.createElement('p'); an2.className = 'assumeLine';
+        an2.textContent = 'Chat amount had no currency; assumed ' + f.assumedCurrency;
+        card.appendChild(an2);
+      }
+      var acts = document.createElement('div'); acts.className = 'flagActions';
+      if (f.fix) {
+        var cf = document.createElement('button'); cf.type = 'button'; cf.className = 'miniBtn'; cf.textContent = 'Copy fix';
+        cf.addEventListener('click', function () { copyText(f.fix, cf); });
+        acts.appendChild(cf);
+      }
+      var nm = document.createElement('button'); nm.type = 'button'; nm.className = 'miniBtn ghost'; nm.textContent = 'Not a mismatch';
+      nm.addEventListener('click', function () { card.remove(); });
+      acts.appendChild(nm);
+      var ww = document.createElement('button'); ww.type = 'button'; ww.className = 'miniBtn ghost'; ww.textContent = 'Was this wrong?';
+      ww.addEventListener('click', function () {
+        gc('wa_flag_wrong/' + f.type); ww.textContent = 'Thanks — noted'; ww.disabled = true;
+      });
+      acts.appendChild(ww);
+      card.appendChild(acts);
+      wrap.appendChild(card);
+    });
+    $('waReminder').innerHTML = '';
+    buildLockinPanel(r);
+    box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  $('waCheckBtn').addEventListener('click', function () {
+    setMsg('');
+    var chatText = chatEl.value, docText = docEl.value;
+    if (!chatText.trim() || !docText.trim()) { setMsg('Add the chat and the invoice, quote or message first.'); return; }
+    if (!state.parsed) refreshChatMeta();
+    var r = W.check(chatText, docText, { parsed: state.parsed, client: state.client, dateOrder: state.dateOrder || undefined });
+    if (!r.ok) {
+      if (r.error === 'tooLong') { setMsg('That chat is very long — export a shorter date range and try again.'); return; }
+      setMsg("This doesn't look like a WhatsApp chat export"); return;
+    }
+    gc('wa_check_run');
+    if (state.sampleUsed) { gc('wa_sample_used'); state.sampleUsed = false; }
+    var seen = {};
+    r.flags.forEach(function (f) { if (!seen[f.type]) { seen[f.type] = 1; gc('wa_catch_found/' + f.type); } });
+    state.checkedOnce = true;
+    renderResults(r);
+    maybeOfferInstall();
+  });
+
+  /* ---------- proof PDF (B7) ---------- */
+  function buildPrint(r) {
+    var pr = $('printReport');
+    if (!pr) return;
+    var html = '<h1>WhatsApp check — proof</h1>';
+    if (!r.flags.length) html += '<p>No mismatches found.</p>';
+    r.flags.forEach(function (f) {
+      html += '<div class="prFlag"><h2>' + esc(f.type) + (f.confidence === 'Low' ? ' (worth a look)' : '') + '</h2>' +
+        '<p>Your document says: ' + esc(f.docText) + '</p>' +
+        (f.chat ? '<p>' + esc(agreedLine(f)) + '</p>' : '') +
+        (f.reason ? '<p>' + esc(f.reason) + '</p>' : '') + '</div>';
+    });
+    html += '<p class="prFoot">Made on your device with proofaro.ai/check. This is a reading aid, not a legal certification.</p>';
+    pr.innerHTML = html;
+  }
+  var proofBtn = $('waProofBtn');
+  if (proofBtn) proofBtn.addEventListener('click', function () {
+    if (!state.lastResult) return;
+    buildPrint(state.lastResult);
+    gc('wa_proof_pdf');
+    window.print();
+  });
+
+  /* ---------- Lock it in (L1) ---------- */
+  function lockinLangOptions(sel) {
+    sel.innerHTML = '';
+    W.LOCKIN_LANGS.forEach(function (l) {
+      var o = document.createElement('option');
+      o.value = l.id; o.textContent = l.live ? l.label : l.label + ' (coming soon)';
+      o.disabled = !l.live;
+      sel.appendChild(o);
+    });
+  }
+  function lockinBlock(getData) {
+    var wrap = document.createElement('div'); wrap.className = 'lockinBlock';
+    var intro = document.createElement('p'); intro.className = 'lockinIntro'; intro.textContent = W.LOCKIN_INTRO;
+    wrap.appendChild(intro);
+    var row = document.createElement('div'); row.className = 'lockinRow';
+    var langSel = document.createElement('select'); langSel.setAttribute('aria-label', 'Message language');
+    lockinLangOptions(langSel);
+    row.appendChild(langSel);
+    wrap.appendChild(row);
+    var ta = document.createElement('textarea'); ta.className = 'lockinText'; ta.rows = 7; ta.setAttribute('aria-label', 'Your confirmation message');
+    wrap.appendChild(ta);
+    var acts = document.createElement('div'); acts.className = 'flagActions';
+    var gen = document.createElement('button'); gen.type = 'button'; gen.className = 'toolBtn'; gen.textContent = 'Write the message';
+    var cp = document.createElement('button'); cp.type = 'button'; cp.className = 'miniBtn'; cp.textContent = 'Copy';
+    var wa = document.createElement('button'); wa.type = 'button'; wa.className = 'miniBtn'; wa.textContent = 'Open WhatsApp';
+    if (!isTouch()) wa.hidden = true; // desktop: Copy only (LC5)
+    function generate() {
+      var d = getData();
+      ta.value = W.buildLockin(langSel.value, d);
+    }
+    gen.addEventListener('click', generate);
+    langSel.addEventListener('change', function () { if (ta.value) generate(); });
+    cp.addEventListener('click', function () { if (!ta.value) generate(); copyText(ta.value, cp); gc('wa_lockin_created'); });
+    wa.addEventListener('click', function () {
+      if (!ta.value) generate();
+      gc('wa_lockin_created');
+      window.location.href = 'whatsapp://send?text=' + encodeURIComponent(ta.value);
+    });
+    acts.appendChild(gen); acts.appendChild(cp); acts.appendChild(wa);
+    wrap.appendChild(acts);
+    wrap.generate = generate;
+    return wrap;
+  }
+  function buildLockinPanel(r) {
+    var host = $('waLockin'); host.innerHTML = '';
+    var btn = $('waLockinBtn');
+    var items = r.agreements.map(function (a, i) {
+      return { idx: i, kind: a.kind, item: a.item || a.kind, display: a.display, state: a.state,
+        dateDisplay: a.kind === 'date' ? a.display : null };
+    });
+    function show() {
+      host.innerHTML = '';
+      var h = document.createElement('h3'); h.textContent = 'Lock it in'; host.appendChild(h);
+      var list = document.createElement('div'); list.className = 'lockinList';
+      var checks = [];
+      items.forEach(function (it) {
+        var row = document.createElement('label'); row.className = 'lockinItem';
+        var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = true;
+        var name = document.createElement('input'); name.type = 'text'; name.value = it.item; name.className = 'lockinItemName';
+        var val = document.createElement('input'); val.type = 'text'; val.value = it.display; val.className = 'lockinItemValue';
+        var st = document.createElement('span'); st.className = 'lockinState'; st.textContent = it.state;
+        row.appendChild(cb); row.appendChild(name); row.appendChild(val); row.appendChild(st);
+        list.appendChild(row);
+        checks.push({ cb: cb, name: name, val: val, kind: it.kind });
+      });
+      host.appendChild(list);
+      var nameRow = document.createElement('div'); nameRow.className = 'lockinRow';
+      var nameInput = document.createElement('input'); nameInput.type = 'text'; nameInput.placeholder = "Client's first name"; nameInput.className = 'lockinClientName';
+      var acceptedByName = '';
+      r.agreements.forEach(function (a) { if (!acceptedByName && a.acceptedBy) acceptedByName = firstName(a.acceptedBy.sender); });
+      if (state.client) nameInput.value = firstName(state.client);
+      else if (acceptedByName) nameInput.value = acceptedByName;
+      nameRow.appendChild(nameInput); host.appendChild(nameRow);
+      var block = lockinBlock(function () {
+        var picked = checks.filter(function (c) { return c.cb.checked; });
+        var dateAgr = items.filter(function (it) { return it.kind === 'date'; })[0];
+        return {
+          name: nameInput.value.trim(),
+          items: picked.filter(function (c) { return c.kind !== 'date'; }).map(function (c) { return { item: c.name.value, value: c.val.value }; }),
+          date: dateAgr ? dateAgr.display : ''
+        };
+      });
+      host.appendChild(block);
+      block.generate();
+      host.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    if (btn) btn.onclick = show;
+  }
+
+  /* ---------- Get paid (G1) ---------- */
+  function showReminder(m) {
+    var host = $('waReminder'); host.innerHTML = '';
+    var h = document.createElement('h3'); h.textContent = 'Payment reminder'; host.appendChild(h);
+    var toneRow = document.createElement('div'); toneRow.className = 'lockinRow';
+    var toneSel = document.createElement('select'); toneSel.setAttribute('aria-label', 'Tone');
+    toneSel.innerHTML = '<option value="friendly">Friendly</option><option value="firm">Firm</option>';
+    toneRow.appendChild(toneSel); host.appendChild(toneRow);
+    var ta = document.createElement('textarea'); ta.className = 'lockinText'; ta.rows = 6; ta.setAttribute('aria-label', 'Your payment reminder');
+    host.appendChild(ta);
+    var clientName = state.client ? firstName(state.client) : (m.acceptedBy ? firstName(m.acceptedBy.sender) : '');
+    function generate() {
+      ta.value = W.buildReminder(toneSel.value, {
+        name: clientName, amount: m.display,
+        date: m.chat.date, time: m.chat.time, quote: m.chat.text
+      });
+    }
+    toneSel.addEventListener('change', generate);
+    var acts = document.createElement('div'); acts.className = 'flagActions';
+    var cp = document.createElement('button'); cp.type = 'button'; cp.className = 'miniBtn'; cp.textContent = 'Copy';
+    cp.addEventListener('click', function () { copyText(ta.value, cp); gc('wa_reminder_created/' + toneSel.value); });
+    var wa = document.createElement('button'); wa.type = 'button'; wa.className = 'miniBtn'; wa.textContent = 'Open WhatsApp';
+    if (!isTouch()) wa.hidden = true;
+    wa.addEventListener('click', function () {
+      gc('wa_reminder_created/' + toneSel.value);
+      window.location.href = 'whatsapp://send?text=' + encodeURIComponent(ta.value);
+    });
+    var dp = document.createElement('button'); dp.type = 'button'; dp.className = 'miniBtn'; dp.textContent = 'Download proof (PDF)';
+    dp.addEventListener('click', function () { if (state.lastResult) { buildPrint(state.lastResult); gc('wa_proof_pdf'); window.print(); } });
+    acts.appendChild(cp); acts.appendChild(wa); acts.appendChild(dp);
+    host.appendChild(acts);
+    generate();
+    host.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  /* ---------- Lock in a deal tab (standalone page) ---------- */
+  var dealHost = $('dealPanel');
+  if (dealHost) {
+    var block = lockinBlock(function () {
+      var items = [];
+      dealHost.querySelectorAll('.dealRow').forEach(function (row) {
+        var item = row.querySelector('.dealItem').value.trim(), value = row.querySelector('.dealValue').value.trim();
+        if (item || value) items.push({ item: item, value: value });
+      });
+      var extra = $('dealExtra').value.trim();
+      if (extra) items.push({ item: 'Included / extra', value: extra });
+      return { name: $('dealName').value.trim(), items: items, date: $('dealDate').value.trim() };
+    });
+    dealHost.appendChild(block);
+  }
+
+  /* ---------- PWA: service worker, share target, install offer (S1) ---------- */
+  var deferredInstall = null;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferredInstall = e; });
+  window.addEventListener('appinstalled', function () { gc('wa_installed'); hideInstallOffer(); });
+  function hideInstallOffer() { var o = $('waInstallOffer'); if (o) o.hidden = true; }
+  function maybeOfferInstall() {
+    var offer = $('waInstallOffer');
+    if (!offer || !deferredInstall) return;
+    if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return;
+    try { if (localStorage.getItem('proofaroWaInstallDismissed')) return; } catch (e) {}
+    offer.hidden = false;
+    var add = $('waInstallAdd'), no = $('waInstallNo');
+    if (add) add.onclick = function () {
+      hideInstallOffer();
+      deferredInstall.prompt();
+      deferredInstall.userChoice.then(function (c) { if (c.outcome === 'accepted') gc('wa_installed'); deferredInstall = null; });
+    };
+    if (no) no.onclick = function () {
+      hideInstallOffer();
+      try { localStorage.setItem('proofaroWaInstallDismissed', '1'); } catch (e) {}
+    };
+  }
+  if (window.WA_STANDALONE) {
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+    // a chat shared in from WhatsApp arrives via the service worker's cache
+    if (new URLSearchParams(location.search).has('shared') && 'caches' in window) {
+      caches.open('proofaro-share').then(function (cache) {
+        return cache.match('/shared-chat').then(function (res) {
+          if (res) {
+            var name = res.headers.get('X-Filename') || 'chat.txt';
+            return res.arrayBuffer().then(function (buf) {
+              return W.readChatFile(name, new Uint8Array(buf)).then(function (r) {
+                if (r.ok) { chatEl.value = r.text; refreshChatMeta(); gc('wa_shared_in'); setMsg('Chat loaded from WhatsApp — add your invoice and check it.'); }
+                return cache.delete('/shared-chat');
+              });
+            });
+          }
+          return cache.match('/shared-text').then(function (tres) {
+            if (tres) return tres.text().then(function (t) {
+              chatEl.value = t; refreshChatMeta(); gc('wa_shared_in');
+              return cache.delete('/shared-text');
+            });
+          });
+        });
+      }).catch(function () {});
+    }
+  }
+})();
