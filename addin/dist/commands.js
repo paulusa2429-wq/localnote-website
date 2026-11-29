@@ -141,7 +141,8 @@ ${stripQuotedHistory(snapshot.bodyText)}`);
       ...sender ? { sender } : {},
       ...opts?.final ? { final: true } : {},
       ...opts?.mode ? { mode: opts.mode } : {},
-      ...quotedHistory.length ? { quotedHistory } : {}
+      ...quotedHistory.length ? { quotedHistory } : {},
+      ...snapshot.threadId ? { threadId: snapshot.threadId } : {}
     };
   }
   var isResult = (v) => {
@@ -288,6 +289,19 @@ ${stripQuotedHistory(snapshot.bodyText)}`);
     const rec = m.record;
     return `\u2713 This email matches ${rec ? rec.title : m.title} \xB7 ${shortDate(rec ? rec.date : m.date)}`;
   }
+  function quietMatchLine(result) {
+    const m = result.matchedMeeting;
+    if (!m) return null;
+    return `\u2713 Checked against ${m.title}`;
+  }
+  function recordWhyLine(result, display) {
+    const m = result.matchedMeeting;
+    if (!m) return null;
+    const rec = m.record;
+    if (rec && rec.kind !== "meeting") return `Why this record? It's newer than your call on ${shortDate(m.date)}.`;
+    if (display === "detailed") return `Why this record? It's the call this email matched, on ${shortDate(m.date)}.`;
+    return null;
+  }
   var UNCHECKED_SEND_LINE = "Proofaro wasn't running, so this email wasn't checked.";
   function uncheckedSendNotice(decision) {
     return decision.allow && decision.reason === "bridge-unavailable" ? UNCHECKED_SEND_LINE : null;
@@ -364,6 +378,14 @@ ${stripQuotedHistory(snapshot.bodyText)}`);
     whyPromptState = null;
     whySnapshot = null;
     switcherRequested = false;
+    /** v4 Calm mode: the display mode the app last handed us ('detailed' until it says otherwise) */
+    displayMode = "detailed";
+    /** v4 Calm mode, C2: in Quiet, the Low cards stay hidden until the person opens the link */
+    showLow = false;
+    /** v4 Precision, PR5: the cards whose "Was this wrong?" the person already tapped, for this draft */
+    flagged = /* @__PURE__ */ new Set();
+    /** v4 Calm mode, C2: how the standing "Why?" prompt was earned */
+    whyVia = null;
     /** the last snapshot any public method saw — dismiss() carries no snapshot, but its "Why?" needs the recipients */
     lastSnapshot = null;
     lastFingerprint = null;
@@ -386,6 +408,9 @@ ${stripQuotedHistory(snapshot.bodyText)}`);
         this.resolved = /* @__PURE__ */ new Set();
         this.updated = /* @__PURE__ */ new Map();
         this.overrideFor = null;
+        this.showLow = false;
+        this.flagged = /* @__PURE__ */ new Set();
+        this.whyVia = null;
       }
       if (audienceKey !== this.lastAudienceKey) {
         this.lastAudienceKey = audienceKey;
@@ -406,6 +431,7 @@ ${stripQuotedHistory(snapshot.bodyText)}`);
       });
       if (outcome.kind === "ok") {
         this.entry = { fingerprint: fingerprintOf(snapshot), result: outcome.result, at: this.now(), mode: opts?.mode ?? "send" };
+        this.displayMode = outcome.result.display ?? "detailed";
         this.lastFailure = null;
         this.deps.clearUncheckedSend?.();
         this.deps.clearNotConnectedSend?.();
@@ -437,21 +463,74 @@ ${stripQuotedHistory(snapshot.bodyText)}`);
       this.dismissed = /* @__PURE__ */ new Set();
       this.resolved = /* @__PURE__ */ new Set();
       this.updated = /* @__PURE__ */ new Map();
-      return this.runCheck(snapshot, PRECOMPUTE_TIMEOUT_MS);
+      const outcome = await this.runCheck(snapshot, PRECOMPUTE_TIMEOUT_MS);
+      if (snapshot.threadId) await this.postThreadLock(snapshot.threadId, meetingId);
+      return outcome;
     }
     /** "Not a mismatch": this card stops counting against the send — and earns the W4 "Why?" prompt */
     dismiss(index) {
       this.dismissed.add(index);
       this.persistClearance();
-      this.noteWhy(index);
+      this.noteWhy(index, "not-a-mismatch");
     }
     /** W4: remember the override context — the checked meeting and the card it was about */
-    noteWhy(cardIndex) {
+    noteWhy(cardIndex, via) {
       const entry = this.entry;
       const meetingId = entry?.result.matchedMeeting?.id;
       if (!entry || !meetingId || !entry.result.mismatches[cardIndex]) return;
       this.whyPromptState = { meetingId, cardIndex };
+      this.whyVia = via;
       this.whySnapshot = this.lastSnapshot;
+    }
+    /** v4 Calm mode, C2: open the "{k} to look at" link — the Low cards show */
+    revealLow() {
+      this.showLow = true;
+    }
+    /** POST /thread-lock through the same token plumbing; true only when the app saved it */
+    async postThreadLock(threadId, meetingId) {
+      const res = await postBridge({
+        fetchImpl: this.deps.fetchImpl,
+        token: this.deps.token(),
+        url: `${bridgeBaseOf(this.deps.url)}/thread-lock`,
+        body: { threadId, meetingId },
+        timeoutMs: PRECOMPUTE_TIMEOUT_MS
+      });
+      return !("kind" in res) && res.status === 200;
+    }
+    /**
+     * PR2: the person's "✓ Yes" to the thread question — lock this thread to the
+     * meeting the check proposed. The result's thread state follows at once, so
+     * the panel swaps the question for the locked line without a re-check.
+     */
+    async acceptThread() {
+      const entry = this.entry;
+      const threadId = this.lastSnapshot?.threadId;
+      const meetingId = entry?.result.thread?.meetingId;
+      if (!entry || !threadId || !meetingId || entry.result.thread?.state !== "ask") return false;
+      const ok = await this.postThreadLock(threadId, meetingId);
+      if (ok) entry.result.thread = { state: "locked", meetingId };
+      return ok;
+    }
+    /**
+     * PR5: one tap on a card's "Was this wrong?" — counted by the app as the
+     * (flag type, condition) pair, never content. True when the app counted it;
+     * the card then reads "Thanks — noted."
+     */
+    async flagWrong(index) {
+      const entry = this.entry;
+      const m = entry?.result.mismatches[index];
+      if (!entry || !m || this.flagged.has(index)) return false;
+      const type = m.flagType ?? (m.type === "date" ? "date" : m.type === "amount" ? "amount" : "promise");
+      const res = await postBridge({
+        fetchImpl: this.deps.fetchImpl,
+        token: this.deps.token(),
+        url: `${bridgeBaseOf(this.deps.url)}/flag-wrong`,
+        body: { type, condition: m.condition ?? "certain" },
+        timeoutMs: PRECOMPUTE_TIMEOUT_MS
+      });
+      if ("kind" in res || res.status !== 200) return false;
+      this.flagged.add(index);
+      return true;
     }
     /** "Fix it" applied: this card is settled */
     markResolved(index) {
@@ -508,7 +587,7 @@ ${stripQuotedHistory(snapshot.bodyText)}`);
       if (entry) {
         const updatedIdx = new Set(this.updated.keys());
         const firstActive = entry.result.mismatches.findIndex((_, i) => !this.dismissed.has(i) && !this.resolved.has(i) && !updatedIdx.has(i));
-        if (firstActive >= 0) this.noteWhy(firstActive);
+        if (firstActive >= 0) this.noteWhy(firstActive, "send-anyway");
       }
     }
     /* — V4: one-click pairing, from the needs-pairing view — */
@@ -702,7 +781,12 @@ ${stripQuotedHistory(snapshot.bodyText)}`);
           updateable: !update && m.draftValue != null && m.meetingValue != null && (m.meetingId ? m.meetingId : result.matchedMeeting?.id) != null,
           update: update ? { oldValue: update.oldValue, newValue: update.newValue } : null,
           correction: m.correction ?? null,
-          record: m.record ?? null
+          record: m.record ?? null,
+          item: m.item ?? null,
+          lowReason: m.lowReason ?? null,
+          flagType: m.flagType ?? null,
+          condition: m.condition ?? null,
+          flagged: this.flagged.has(i)
         };
       });
     }
@@ -738,8 +822,16 @@ ${stripQuotedHistory(snapshot.bodyText)}`);
         pairLine: pairOutcomeLine(this.pairKind),
         justPaired: this.justPaired,
         practice: this.practiceModel(!!this.deps.token()),
-        whyPrompt: this.whyPromptState,
-        openSwitcher: this.switcherRequested
+        // C2: in Quiet the "Why?" prompt shows only after a Send anyway; in
+        // Detailed it also follows a "Not a mismatch"
+        whyPrompt: this.displayMode === "detailed" || this.whyVia === "send-anyway" ? this.whyPromptState : null,
+        openSwitcher: this.switcherRequested,
+        display: this.displayMode,
+        lowHidden: 0,
+        recordLine: null,
+        threadLocked: false,
+        threadAsk: null,
+        whyVia: this.whyVia
       };
       if (!this.deps.token()) return { state: "needs-pairing", ...empty, notes, ...tail };
       const entry = this.entry && this.entry.fingerprint === fingerprint ? this.entry : null;
@@ -767,9 +859,12 @@ ${stripQuotedHistory(snapshot.bodyText)}`);
       }));
       if (!result.matchedMeeting) {
         if (result.mismatches.length) {
-          const docCards = this.cardsFor(result, { dismissed: this.dismissed, resolved: this.resolved, updated: this.updated });
+          const allDocCards = this.cardsFor(result, { dismissed: this.dismissed, resolved: this.resolved, updated: this.updated });
           const docHigh = activeHighMismatches(result, this.dismissed, this.resolved, updatedIdx).length;
           const docLow = activeMismatches(result, this.dismissed, this.resolved, updatedIdx).filter((m) => confidenceOf(m) === "low").length;
+          const display2 = result.display ?? this.displayMode;
+          const docLowHidden = display2 === "quiet" && !this.showLow ? allDocCards.filter((c) => c.state === "open" && c.confidence === "low").length : 0;
+          const docCards = docLowHidden ? allDocCards.filter((c) => !(c.state === "open" && c.confidence === "low")) : allDocCards;
           return {
             state: docHigh ? "mismatches" : "clean",
             ...empty,
@@ -779,7 +874,9 @@ ${stripQuotedHistory(snapshot.bodyText)}`);
             lowCount: docLow,
             statusLine: entry.mode === "sent" ? sentStatusLine(result, docCards, docHigh) : null,
             notes,
-            ...tail
+            ...tail,
+            display: display2,
+            lowHidden: docLowHidden
           };
         }
         return {
@@ -790,21 +887,29 @@ ${stripQuotedHistory(snapshot.bodyText)}`);
           ...tail
         };
       }
-      const cards = this.cardsFor(result, { dismissed: this.dismissed, resolved: this.resolved, updated: this.updated });
+      const allCards = this.cardsFor(result, { dismissed: this.dismissed, resolved: this.resolved, updated: this.updated });
       const activeHigh = activeHighMismatches(result, this.dismissed, this.resolved, updatedIdx).length;
       const activeLow = activeMismatches(result, this.dismissed, this.resolved, updatedIdx).filter((m) => confidenceOf(m) === "low").length;
+      const display = result.display ?? this.displayMode;
+      const lowHidden = display === "quiet" && !this.showLow ? allCards.filter((c) => c.state === "open" && c.confidence === "low").length : 0;
+      const cards = lowHidden ? allCards.filter((c) => !(c.state === "open" && c.confidence === "low")) : allCards;
       return {
         state: activeHigh ? "mismatches" : "clean",
         meeting: result.matchedMeeting,
         header: checkedAgainstLine(result),
         alsoPossible: alsoPossibleLine(result),
-        statusLine: entry.mode === "sent" ? sentStatusLine(result, cards, activeHigh) : checkedStatusLine(result, activeHigh, activeLow),
+        statusLine: entry.mode === "sent" ? sentStatusLine(result, cards, activeHigh) : display === "quiet" ? activeHigh ? null : quietMatchLine(result) : checkedStatusLine(result, activeHigh, activeLow),
         candidates,
         cards,
         activeCount: activeHigh,
         lowCount: activeLow,
         notes,
-        ...tail
+        ...tail,
+        display,
+        lowHidden,
+        recordLine: recordWhyLine(result, display),
+        threadLocked: result.thread?.state === "locked",
+        threadAsk: result.thread?.state === "ask" && result.matchedMeeting ? { meetingId: result.thread.meetingId, title: result.matchedMeeting.title, date: result.matchedMeeting.date } : null
       };
     }
   };
@@ -928,12 +1033,19 @@ ${stripQuotedHistory(snapshot.bodyText)}`);
       if (typeof email === "string" && email.trim()) sender = email.trim();
     } catch {
     }
+    let threadId;
+    try {
+      const cid = item.conversationId;
+      if (typeof cid === "string" && cid.trim()) threadId = cid.trim();
+    } catch {
+    }
     return {
       bodyText,
       recipients: [...to, ...cc],
       subject,
       hasAttachments: Array.isArray(item.attachments) ? item.attachments.length > 0 : false,
-      ...sender ? { sender } : {}
+      ...sender ? { sender } : {},
+      ...threadId ? { threadId } : {}
     };
   }
   function completeSendEvent(event, decision) {
