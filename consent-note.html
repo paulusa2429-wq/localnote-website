@@ -129,6 +129,11 @@ textarea.ck:focus{outline:3px solid #b277ef;outline-offset:1px}
 <option value="standard">Standard</option>
 <option value="short">Short</option>
 </select></label>
+<label class="fld" id="cnGenderWrap" hidden>The note says
+<select id="cnGender">
+<option value="m">कर रहा हूँ (masculine)</option>
+<option value="f">कर रही हूँ (feminine)</option>
+</select></label>
 <label class="fld chk"><input type="checkbox" id="cnLink" checked> Include link</label>
 </div>
 <textarea id="cnText" rows="5" aria-label="Your consent note"></textarea>
@@ -140,7 +145,7 @@ textarea.ck:focus{outline:3px solid #b277ef;outline-offset:1px}
 <strong>Google Meet:</strong> send it in the chat panel.</p>
 <p class="legalLine">This helps you tell people you're recording. Laws differ by place, and some require everyone's agreement. You're responsible for getting it.</p>
 <div class="ctaResults">
-<p>Proofaro does this for you when recording starts, and keeps a private consent log on your computer.</p>
+<p>The Proofaro app puts this note one tap away when you start recording — copy it from the recording banner, the note header or the tray — and keeps a private consent log on your computer.</p>
 <button class="btn" type="button" data-open="invite">Request an invite</button>
 </div>
 <p class="smallLink">In a meeting where someone else is recording? <a href="private.html">Read what that means for you</a>.</p>
@@ -148,6 +153,7 @@ textarea.ck:focus{outline:3px solid #b277ef;outline-offset:1px}
 <style>
 .controls{display:flex;flex-wrap:wrap;gap:14px;align-items:end;margin:6px 0 12px}
 .fld{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:var(--muted)}
+.fld[hidden]{display:none}
 .fld select{font:inherit;font-size:15px;font-weight:400;color:var(--ink);padding:9px 10px;border:1px solid #cfc6dd;border-radius:10px;background:#fff}
 .fld.chk{flex-direction:row;align-items:center;font-size:14.5px;color:var(--ink);padding-bottom:10px}
 .fld.chk input{width:17px;height:17px;accent-color:var(--brand)}
@@ -165,14 +171,21 @@ textarea.ck:focus{outline:3px solid #b277ef;outline-offset:1px}
  var lang=document.getElementById('cnLang'),len=document.getElementById('cnLen'),link=document.getElementById('cnLink'),
      text=document.getElementById('cnText'),warn=document.getElementById('cnWarn'),copy=document.getElementById('cnCopy'),
      copied=document.getElementById('cnCopied');
+ var gender=document.getElementById('cnGender'),genderWrap=document.getElementById('cnGenderWrap');
  var SHORT={en:'en',es:'es',hi:'hi','pt-BR':'pt',fr:'fr',de:'de'};
  function rebuild(){
-  text.value=T.build(lang.value,len.value,link.checked,'consent-web');
+  var v=T.build(lang.value,len.value,link.checked,'consent-web');
+  /* Hindi's canonical note is written with the masculine रहा हूँ; the
+     feminine रही हूँ is a runtime choice here only — the shared texts
+     file (mirrored by the app) is not changed. */
+  if(lang.value==='hi'&&gender.value==='f')v=v.split('रहा हूँ').join('रही हूँ');
+  text.value=v;
+  genderWrap.hidden=lang.value!=='hi';
   checkWarn();
  }
  function checkWarn(){warn.hidden=T.saysRecording(text.value,lang.value)}
  text.addEventListener('input',checkWarn);
- [lang,len,link].forEach(function(el){el.addEventListener('change',rebuild)});
+ [lang,len,link,gender].forEach(function(el){el.addEventListener('change',rebuild)});
  copy.addEventListener('click',function(){
   var done=function(){copied.hidden=false;setTimeout(function(){copied.hidden=true},3000);
    if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:'events/consent_web_copied/'+SHORT[lang.value],event:true})};
