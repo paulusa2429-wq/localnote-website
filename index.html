@@ -111,10 +111,11 @@ textarea.ck::placeholder{color:#6A5D80;opacity:1;font-style:italic}
 .privacyLine svg{flex:none}
 .learnMore{display:inline-block;margin-top:10px;color:#642DF4;font-weight:700;font-size:15.5px;text-decoration:none}
 .learnMore:hover{text-decoration:underline}
-.hero{min-height:calc(100vh - 64px);min-height:calc(100svh - 64px);justify-content:center;padding-bottom:28px}
+.hero{min-height:min(calc(100vh - 64px),820px);min-height:min(calc(100svh - 64px),820px);justify-content:center;padding-bottom:28px}
 .hero .learnMore{margin-top:14px;animation:pfNudge 1.6s ease-in-out 1.2s 6}
 @keyframes pfNudge{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
 @media (prefers-reduced-motion:reduce){.hero .learnMore{animation:none}}
+@media (max-width:900px){.hero textarea{min-height:110px}}
 /* results (adapted from the /check result cards) */
 .heroResultsHead{font-size:21px;margin:22px 0 4px;letter-spacing:-.01em}
 .heroResultsSummary{font-size:15px;color:#3d3652;margin:0 0 6px}
