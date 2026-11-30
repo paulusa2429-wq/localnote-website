@@ -1,1 +1,27 @@
-{"background_color":"#ffffff","description":"Check what was agreed against what gets written. Runs in your browser.","display":"standalone","icons":[{"sizes":"192x192","src":"/assets/icon-192.png","type":"image/png"},{"sizes":"512x512","src":"/assets/icon-512.png","type":"image/png"}],"name":"Proofaro","scope":"/","short_name":"Proofaro","start_url":"/","theme_color":"#642DF4"}
+{
+  "name": "Proofaro — check chat",
+  "short_name": "Proofaro",
+  "description": "Check your invoice against the WhatsApp chat. Runs in your browser.",
+  "start_url": "/whatsapp-check",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#642DF4",
+  "icons": [
+    { "src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ],
+  "share_target": {
+    "action": "/share-target",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url",
+      "files": [
+        { "name": "chat", "accept": [".txt", ".zip", "text/plain", "application/zip"] }
+      ]
+    }
+  }
+}
