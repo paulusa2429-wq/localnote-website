@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Proofaro — new home preview</title>
+<script>
+/* Owner preview: pin this browser to the new home page (A/B arm "b"),
+   then go to the real home page. The A/B test itself is untouched —
+   this only sets the same localStorage entry the router would. */
+try { localStorage.setItem('pf_ab', JSON.stringify({ p: 1, v: 'b' })); } catch (e) {}
+location.replace('/');
+</script>
+</head>
+<body>Opening the new home page…</body>
+</html>
