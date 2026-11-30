@@ -43,6 +43,7 @@ body{margin:0;font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;co
 a{color:#642DF4}
 /* headlines: heavy serif display face matching the final design (Playfair Display, self-hosted) */
 .heroHeadA h1,.heroHeadB h1,.secHead,.fcard h3,.toolCard h3,.ctaBand h2{font-family:'Playfair Display',Georgia,'Times New Roman',serif}
+h1,h2,.heroHeadB h1{font-variant-numeric:lining-nums}
 button{font:inherit;cursor:pointer}
 button:focus-visible,a:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #b277ef;outline-offset:3px}
 .container{max-width:1240px;margin:0 auto;padding:0 22px}
@@ -59,7 +60,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,summary:focus-visibl
 .toolsLink:hover{text-decoration:underline}
 .btn{display:inline-block;border:none;border-radius:14px;background:linear-gradient(135deg,#862cf3,#5215ac);color:#fff;font-weight:750;padding:12px 20px;font-size:15px;text-decoration:none;box-shadow:0 7px 14px #682bc333;white-space:nowrap;cursor:pointer}
 .btn:hover{color:#fff}
-.btn.big{font-size:clamp(16px,1.32vw,19px);padding:clamp(11px,1.11vw,16px) clamp(38px,4vw,58px)}
+.btn.big{font-size:clamp(16px,1.32vw,19px);padding:clamp(11px,1.11vw,16px) clamp(38px,4vw,58px);background:#6B2FE3;box-shadow:0 4px 10px rgba(104,43,195,.18)}
 /* ---------- hero ---------- */
 .hero{padding:24px 22px 22px;text-align:center;display:flex;flex-direction:column}
 .heroHeadA{display:none}
@@ -70,16 +71,16 @@ html[data-hero="a"] .heroHeadB{display:none}
 @media(min-width:1024px){.heroHeadA h1{white-space:nowrap}}
 @media(max-width:1023px){.heroHeadA h1{font-size:clamp(32px,5.2vw,48px)}}
 .heroHeadB{position:relative;width:100%;max-width:1260px;margin:0 auto;padding:4px 108px 0}
-.heroHeadB h1{font-size:clamp(38px,5.7vw,82px);line-height:1.04;letter-spacing:-.015em;font-weight:800;margin:0 0 10px}
-.heroHeadB .amt{background:#EFE7FF;border-radius:10px;padding:0 14px;white-space:nowrap;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.heroHeadB h1{font-size:clamp(38px,5.1vw,74px);line-height:1.14;letter-spacing:-.015em;font-weight:800;margin:0 0 10px}
+.heroHeadB .amt{background:#EFE7FF;border-radius:14px;padding:.04em .14em .06em;display:inline-block;line-height:1;margin:.06em 0;white-space:nowrap;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .heroHeadB .amt:first-of-type{position:relative;z-index:0}
 .heroHeadB .sub{font-size:clamp(19px,2.05vw,29px);line-height:1.4;color:#3d3652;font-weight:500;margin:0}
 .obj{position:absolute;z-index:1}
-.objLock{left:0;top:0;width:clamp(150px,14.2vw,204px);height:clamp(150px,14.2vw,204px)}
-.objCheck{right:0;top:24px;width:clamp(150px,14.5vw,210px);height:clamp(150px,14.5vw,210px)}
+.objLock{left:24px;top:40px;width:clamp(110px,9.2vw,132px);height:clamp(110px,9.2vw,132px)}
+.objCheck{right:24px;top:56px;width:clamp(110px,9.2vw,132px);height:clamp(110px,9.2vw,132px)}
 .spark{position:absolute;color:#892af5;z-index:1}
-.sparkLock{left:-13px;top:-8px}
-.sparkCheck{right:-13px;top:12px}
+.sparkLock{left:6px;top:26px}
+.sparkCheck{right:6px;left:auto;top:42px}
 @media(max-width:1023px){.heroHeadB{padding:4px 84px 0}.objLock{width:128px;height:128px;top:4px}.objCheck{width:118px;height:118px;top:22px}.sparkLock{left:-11px;top:-4px}.sparkCheck{right:-11px;top:10px}}
 @media(max-width:699px){.heroHeadB{padding:4px 76px 0}.objLock{width:84px;height:84px}.objCheck{width:80px;height:80px}.spark{display:none}}
 @media(max-width:389px){.obj,.spark{display:none}.heroHeadB{padding:4px 0 0}}
@@ -110,6 +111,10 @@ textarea.ck::placeholder{color:#6A5D80;opacity:1;font-style:italic}
 .privacyLine svg{flex:none}
 .learnMore{display:inline-block;margin-top:10px;color:#642DF4;font-weight:700;font-size:15.5px;text-decoration:none}
 .learnMore:hover{text-decoration:underline}
+.hero{min-height:calc(100vh - 64px);min-height:calc(100svh - 64px);justify-content:center;padding-bottom:28px}
+.hero .learnMore{margin-top:14px;animation:pfNudge 1.6s ease-in-out 1.2s 6}
+@keyframes pfNudge{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){.hero .learnMore{animation:none}}
 /* results (adapted from the /check result cards) */
 .heroResultsHead{font-size:21px;margin:22px 0 4px;letter-spacing:-.01em}
 .heroResultsSummary{font-size:15px;color:#3d3652;margin:0 0 6px}
@@ -602,7 +607,7 @@ var saidEl=document.getElementById('saidBox'),wroteEl=document.getElementById('w
 saidEmpty=document.getElementById('saidEmpty'),wroteEmpty=document.getElementById('wroteEmpty'),
 checkBtn=document.getElementById('checkBtn'),results=document.getElementById('heroResults'),
 follow=document.getElementById('heroFollow'),tag=document.getElementById('heroTag');
-var HERO_SAMPLE={said:"Maya: Let's do 4,800 dollars for the logo, delivered by Dec 12.",wrote:"Hi Maya, confirming 4,000 dollars for the logo, delivered by Dec 19."};
+var HERO_SAMPLE={said:"[00:12:47] Maya: Let's do 4,800 dollars for the logo, delivered by Dec 12.",wrote:"Hi Maya, confirming 4,000 dollars for the logo, delivered by Dec 19."};
 var shown=false,checking=false,lastFlags=[];
 function gc(name){try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:'events/'+name+'/'+V,title:name,event:true});}catch(e){}}
 (function(){var tries=0;var iv=setInterval(function(){tries++;if(window.goatcounter&&window.goatcounter.count){clearInterval(iv);gc('hero_view');}else if(tries>40)clearInterval(iv);},150);})();
@@ -612,6 +617,7 @@ function marked(text,span,cls){
  return esc(text.slice(0,span[0]))+'<mark class="'+cls+'">'+esc(text.slice(span[0],span[1]))+'</mark>'+esc(text.slice(span[1]));
 }
 var TYPE_LABEL={Amount:'Amount',Date:'Date or deadline',Name:'Owner or name',Quantity:'Quantity or scope',Promise:'Promise',Direction:'Direction'};
+function fmtTs(t){return String(t||'').replace(/^00:/,'');}
 function isHigh(f){return f.confidence==='High'||f.negotiated||f.capped}
 function cardHTML(f,idx,low){
  var top='<p class="flagTop">'+TYPE_LABEL[f.type]+(f.beta?'<span class="betaTag">Beta</span>':'')+(low?'<span class="worthTag">Worth a look</span>':'')+'</p>';
@@ -624,15 +630,15 @@ function cardHTML(f,idx,low){
  if(f.negotiated){
   lines+='<p class="flagLine"><span class="flagLabel">This was negotiated — check the final number</span></p>';
   (f.sequence||[]).forEach(function(st){
-   lines+='<p class="flagLine seqStep"><b>'+esc(st.text)+'</b>'+(st.timestamp?' <span class="ts">('+esc(st.timestamp)+')</span>':'')+' <span class="seqSent">'+esc(st.sentence)+'</span></p>';
+   lines+='<p class="flagLine seqStep"><b>'+esc(st.text)+'</b>'+(st.timestamp?' <span class="ts">· '+esc(fmtTs(st.timestamp))+'</span>':'')+' <span class="seqSent">'+esc(st.sentence)+'</span></p>';
   });
  }else if(f.superseded){
-  lines+='<p class="flagLine"><span class="flagLabel">What was said:</span> changed later in the meeting — final was '+esc(f.meetingFactText||'')+(f.timestamp?' <span class="ts">('+esc(f.timestamp)+')</span>':'')+'</p>';
+  lines+='<p class="flagLine"><span class="flagLabel">What was said:</span> changed later in the meeting — final was '+esc(f.meetingFactText||'')+(f.timestamp?' <span class="ts">· '+esc(fmtTs(f.timestamp))+'</span>':'')+'</p>';
  }else if(f.uncertain&&f.earlierSentence){
-  lines+='<p class="flagLine"><span class="flagLabel">Earlier in the meeting:</span> '+marked(f.earlierSentence,f.earlierSpan,'mkM')+(f.earlierTimestamp?' <span class="ts">('+esc(f.earlierTimestamp)+')</span>':'')+'</p>';
-  lines+='<p class="flagLine"><span class="flagLabel">Later in the meeting:</span> '+marked(f.meetingSentence,f.meetingSpan,'mkM')+(f.timestamp?' <span class="ts">('+esc(f.timestamp)+')</span>':'')+'</p>';
+  lines+='<p class="flagLine"><span class="flagLabel">Earlier in the meeting:</span> '+marked(f.earlierSentence,f.earlierSpan,'mkM')+(f.earlierTimestamp?' <span class="ts">· '+esc(fmtTs(f.earlierTimestamp))+'</span>':'')+'</p>';
+  lines+='<p class="flagLine"><span class="flagLabel">Later in the meeting:</span> '+marked(f.meetingSentence,f.meetingSpan,'mkM')+(f.timestamp?' <span class="ts">· '+esc(fmtTs(f.timestamp))+'</span>':'')+'</p>';
  }else if(f.meetingSentence){
-  lines+='<p class="flagLine"><span class="flagLabel">What was said:</span> '+marked(f.meetingSentence,f.meetingSpan,'mkM')+(f.timestamp?' <span class="ts">('+esc(f.timestamp)+')</span>':'')+'</p>';
+  lines+='<p class="flagLine"><span class="flagLabel">What was said:</span> '+marked(f.meetingSentence,f.meetingSpan,'mkM')+(f.timestamp?' <span class="ts">· '+esc(fmtTs(f.timestamp))+'</span>':'')+'</p>';
  }else if(!f.dropped){
   lines+='<p class="flagLine"><span class="flagLabel">What was said:</span> nothing in the meeting record mentions this.</p>';
  }
@@ -698,6 +704,7 @@ function runCheck(){
 checkBtn.addEventListener('click',runCheck);
 [saidEl,wroteEl].forEach(function(el){el.addEventListener('keydown',function(e){if((e.metaKey||e.ctrlKey)&&e.key==='Enter'){e.preventDefault();runCheck();}});});
 document.getElementById('learnMoreLink').addEventListener('click',function(){gc('hero_learn_more');});
+addEventListener('scroll',function stop(){var l=document.getElementById('learnMoreLink');if(l)l.style.animation='none';removeEventListener('scroll',stop);},{passive:true});
 document.getElementById('moreToolsLink').addEventListener('click',function(){gc('hero_more_tools');});
 results.addEventListener('click',function(e){
  var cp=e.target.closest('[data-copy]');if(!cp)return;
