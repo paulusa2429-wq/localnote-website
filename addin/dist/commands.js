@@ -122,13 +122,13 @@
     return (h >>> 0).toString(16);
   }
   function fingerprintOf(snapshot) {
-    const recipients = [...snapshot.recipients].map((r) => r.trim().toLowerCase()).sort().join("|");
+    const recipients = [...snapshot.recipients, ...snapshot.ccRecipients ?? []].map((r) => r.trim().toLowerCase()).sort().join("|");
     return hashText(`${recipients}
 ${snapshot.subject.trim()}
 ${stripQuotedHistory(snapshot.bodyText)}`);
   }
   function audienceKeyOf(snapshot) {
-    return hashText([...snapshot.recipients].map((r) => r.trim().toLowerCase()).sort().join("|"));
+    return hashText([...snapshot.recipients, ...snapshot.ccRecipients ?? []].map((r) => r.trim().toLowerCase()).sort().join("|"));
   }
   function inputFor(snapshot, meetingId, opts) {
     const sender = snapshot.sender?.trim();
@@ -136,6 +136,7 @@ ${stripQuotedHistory(snapshot.bodyText)}`);
     return {
       draftText: stripQuotedHistory(snapshot.bodyText),
       recipients: snapshot.recipients,
+      ...snapshot.ccRecipients?.length ? { ccRecipients: snapshot.ccRecipients } : {},
       subject: snapshot.subject,
       ...meetingId ? { meetingId } : {},
       ...sender ? { sender } : {},
@@ -350,7 +351,7 @@ ${stripQuotedHistory(snapshot.bodyText)}`);
     if (withoutDetail.length <= SEND_MESSAGE_LIMIT) return withoutDetail;
     return clip(withoutDetail, SEND_MESSAGE_LIMIT);
   }
-  var confidenceOf = (m) => m.confidence ?? "high";
+  var confidenceOf = (m) => m.confidence ?? "low";
   function activeMismatches(result, dismissed, resolved, updated) {
     return result.mismatches.filter((_, i) => !dismissed.has(i) && !resolved.has(i) && !(updated?.has(i) ?? false));
   }
@@ -1079,7 +1080,8 @@ ${stripQuotedHistory(snapshot.bodyText)}`);
     }
     return {
       bodyText,
-      recipients: [...to, ...cc],
+      recipients: to,
+      ccRecipients: cc,
       subject,
       hasAttachments: Array.isArray(item.attachments) ? item.attachments.length > 0 : false,
       ...sender ? { sender } : {},

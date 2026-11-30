@@ -122,13 +122,13 @@
     return (h >>> 0).toString(16);
   }
   function fingerprintOf(snapshot2) {
-    const recipients = [...snapshot2.recipients].map((r) => r.trim().toLowerCase()).sort().join("|");
+    const recipients = [...snapshot2.recipients, ...snapshot2.ccRecipients ?? []].map((r) => r.trim().toLowerCase()).sort().join("|");
     return hashText(`${recipients}
 ${snapshot2.subject.trim()}
 ${stripQuotedHistory(snapshot2.bodyText)}`);
   }
   function audienceKeyOf(snapshot2) {
-    return hashText([...snapshot2.recipients].map((r) => r.trim().toLowerCase()).sort().join("|"));
+    return hashText([...snapshot2.recipients, ...snapshot2.ccRecipients ?? []].map((r) => r.trim().toLowerCase()).sort().join("|"));
   }
   function inputFor(snapshot2, meetingId, opts) {
     const sender = snapshot2.sender?.trim();
@@ -136,6 +136,7 @@ ${stripQuotedHistory(snapshot2.bodyText)}`);
     return {
       draftText: stripQuotedHistory(snapshot2.bodyText),
       recipients: snapshot2.recipients,
+      ...snapshot2.ccRecipients?.length ? { ccRecipients: snapshot2.ccRecipients } : {},
       subject: snapshot2.subject,
       ...meetingId ? { meetingId } : {},
       ...sender ? { sender } : {},
@@ -377,7 +378,7 @@ ${stripQuotedHistory(snapshot2.bodyText)}`);
     if (withoutDetail.length <= SEND_MESSAGE_LIMIT) return withoutDetail;
     return clip(withoutDetail, SEND_MESSAGE_LIMIT);
   }
-  var confidenceOf = (m) => m.confidence ?? "high";
+  var confidenceOf = (m) => m.confidence ?? "low";
   function activeMismatches(result, dismissed, resolved, updated) {
     return result.mismatches.filter((_, i) => !dismissed.has(i) && !resolved.has(i) && !(updated?.has(i) ?? false));
   }
@@ -1166,7 +1167,8 @@ ${stripQuotedHistory(snapshot2.bodyText)}`);
     }
     return {
       bodyText,
-      recipients: [...to, ...cc],
+      recipients: to,
+      ccRecipients: cc,
       subject,
       hasAttachments: Array.isArray(item.attachments) ? item.attachments.length > 0 : false,
       ...sender ? { sender } : {},
@@ -1244,11 +1246,13 @@ ${stripQuotedHistory(snapshot2.bodyText)}`);
       const item = readItemView();
       if (!item.body) return null;
       const bodyText = await getText((cb) => item.body.getAsync(Office.CoercionType.Text, cb));
-      const recipients = [...item.to ?? [], ...item.cc ?? []].map(formatRecipient);
+      const recipients = (item.to ?? []).map(formatRecipient);
+      const ccRecipients = (item.cc ?? []).map(formatRecipient);
       const own = ownEmailAddress();
       return {
         bodyText,
         recipients,
+        ccRecipients,
         subject: typeof item.subject === "string" ? item.subject : "",
         hasAttachments: false,
         ...own ? { sender: own } : {}
