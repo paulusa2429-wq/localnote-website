@@ -31,7 +31,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Proofaro","url":"https://proofaro.ai/","logo":"https://proofaro.ai/assets/official_proofaro_logo.png"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Proofaro","url":"https://proofaro.ai/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Proofaro","url":"https://proofaro.ai/","applicationCategory":"BusinessApplication","operatingSystem":"macOS, Windows, Linux","description":"Proofaro is a private, offline AI meeting assistant that catches changed commitments, verifies original evidence, and prepares follow-ups after setup.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD","description":"Free during invite-only early access"}}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is Proofaro free?","acceptedAnswer":{"@type":"Answer","text":"The app is free during early access. After that it will be a paid plan, and we'll tell you the price before you're ever charged. The free tools on this site stay free."}},{"@type":"Question","name":"Does it work offline?","acceptedAnswer":{"@type":"Answer","text":"Yes — after a one-time setup download. The app and its AI models are downloaded once during setup; after that, recording, transcription, summaries and checks run on your computer with no internet at all, airplane mode included. Nothing about a meeting needs a connection."}},{"@type":"Question","name":"What can it check today?","acceptedAnswer":{"@type":"Answer","text":"Amounts, dates, counts, names and promises. Paste a meeting transcript and the email, proposal or SOW you are about to send, and Proofaro flags where the two disagree, with the exact quote from the meeting. For negotiated numbers it shows the sequence, so you can check the final value yourself."}},{"@type":"Question","name":"What are the system requirements?","acceptedAnswer":{"@type":"Answer","text":"Proofaro runs on Mac today — Apple silicon, macOS 14.4 or newer, with at least 8 GB of memory. Windows and Linux versions are coming. Setup includes a one-time download of the app and its AI models, and if your computer is too slow, Proofaro tells you during setup."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is Proofaro free?","acceptedAnswer":{"@type":"Answer","text":"The app is free during early access. After that it will be a paid plan, and we'll tell you the price before you're ever charged. The free tools on this site stay free."}},{"@type":"Question","name":"Does a bot join my meeting?","acceptedAnswer":{"@type":"Answer","text":"No. Proofaro records on your own computer. Nothing joins the call, and nobody sees a \"notetaker\" participant."}},{"@type":"Question","name":"How does the check before I hit Send work?","acceptedAnswer":{"@type":"Answer","text":"It's in beta today. Proofaro's Outlook add-in and Gmail extension compare your email with your meetings from the last 30 days with the same people. If a price, date or promise doesn't match, it shows you the exact quote and time. You can fix it in one click or send anyway."}},{"@type":"Question","name":"What if it flags something that's actually fine?","acceptedAnswer":{"@type":"Answer","text":"Tap \"Not a mismatch\" and it stops flagging it. The check (in beta) only stops a send when the mismatch is clear, and you can always send anyway."}},{"@type":"Question","name":"Can I bring my meetings from Otter, Fireflies or Granola?","acceptedAnswer":{"@type":"Answer","text":"Yes. Import transcripts from Otter, Fireflies, Granola, Zoom, Teams and Google Meet, and they're checked the same way."}},{"@type":"Question","name":"Does it work offline?","acceptedAnswer":{"@type":"Answer","text":"Yes — after a one-time setup download. The app and its AI models are downloaded once during setup; after that, recording, transcription, summaries and checks run on your computer with no internet at all, airplane mode included. Nothing about a meeting needs a connection."}},{"@type":"Question","name":"Do I need to tell people I'm recording?","acceptedAnswer":{"@type":"Answer","text":"Yes. Laws differ by place, and some require everyone's agreement. Proofaro helps with a ready-to-paste note for the meeting chat and keeps a private consent log on your computer."}},{"@type":"Question","name":"What can it check today?","acceptedAnswer":{"@type":"Answer","text":"Amounts, dates, counts, names and promises. Paste a meeting transcript and the email, proposal or SOW you are about to send, and Proofaro flags where the two disagree, with the exact quote from the meeting. For negotiated numbers it shows the sequence, so you can check the final value yourself."}}]}</script>
 <style>
 @font-face{font-family:Inter;src:url(assets/fonts/inter-latin-400.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:Inter;src:url(assets/fonts/inter-latin-600.woff2) format("woff2");font-weight:600;font-display:swap}
@@ -460,17 +460,34 @@ main>section.band:last-of-type{margin-bottom:26px}
           <p>The app is free during early access. After that it will be a paid plan, and we&rsquo;ll tell you the price before you&rsquo;re ever charged. The free tools on this site stay free.</p>
         </details>
         <details>
+          <summary>Does a bot join my meeting?</summary>
+          <p>No. Proofaro records on your own computer. Nothing joins the call, and nobody sees a &ldquo;notetaker&rdquo; participant.</p>
+        </details>
+        <details>
+          <summary>How does the check before I hit Send work?</summary>
+          <p>It&rsquo;s in beta today. Proofaro&rsquo;s Outlook add-in and Gmail extension compare your email with your meetings from the last 30 days with the same people. If a price, date or promise doesn&rsquo;t match, it shows you the exact quote and time. You can fix it in one click or send anyway.</p>
+        </details>
+        <details>
+          <summary>What if it flags something that&rsquo;s actually fine?</summary>
+          <p>Tap &ldquo;Not a mismatch&rdquo; and it stops flagging it. The check (in beta) only stops a send when the mismatch is clear, and you can always send anyway.</p>
+        </details>
+        <details>
+          <summary>Can I bring my meetings from Otter, Fireflies or Granola?</summary>
+          <p>Yes. Import transcripts from Otter, Fireflies, Granola, Zoom, Teams and Google Meet, and they&rsquo;re checked the same way.</p>
+        </details>
+        <details>
           <summary>Does it work offline?</summary>
           <p>Yes &mdash; after a one-time setup download. The app and its AI models are downloaded once during setup; after that, recording, transcription, summaries and checks run on your computer with no internet at all, airplane mode included. Nothing about a meeting needs a connection.</p>
+        </details>
+        <details>
+          <summary>Do I need to tell people I&rsquo;m recording?</summary>
+          <p>Yes. Laws differ by place, and some require everyone&rsquo;s agreement. Proofaro helps with a ready-to-paste note for the meeting chat and keeps a private consent log on your computer.</p>
         </details>
         <details>
           <summary>What can it check today?</summary>
           <p>Amounts, dates, counts, names and promises. Paste a meeting transcript and the email, proposal or SOW you are about to send, and Proofaro flags where the two disagree, with the exact quote from the meeting. For negotiated numbers it shows the sequence, so you can check the final value yourself.</p>
         </details>
-        <details id="sysreq">
-          <summary>What are the system requirements?</summary>
-          <p>Proofaro runs on Mac today &mdash; Apple silicon, macOS 14.4 or newer, with at least 8 GB of memory. Windows and Linux versions are coming. Setup includes a one-time download of the app and its AI models, and if your computer is too slow, Proofaro tells you during setup.</p>
-        </details>
+        <p style="margin:14px 0 0"><a href="faq.html">See all questions &rarr;</a></p>
       </div>
     </div>
   </div>
@@ -490,6 +507,7 @@ main>section.band:last-of-type{margin-bottom:26px}
     <a class="brand" href="/"><img src="assets/lockup-300.png" alt="Proofaro"/></a>
     <nav class="footLinks" aria-label="Proofaro">
       <a href="tools.html">Free tools</a>
+      <a href="faq.html">FAQ</a>
       <a href="security.html">Security</a>
       <a href="private.html">Our approach</a>
       <a href="private.html">How we keep it private</a>
