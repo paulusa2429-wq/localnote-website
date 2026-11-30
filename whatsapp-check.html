@@ -157,6 +157,42 @@ textarea.ck:focus{outline:3px solid #b277ef;outline-offset:1px}
 </section>
 </div>
 <style>
+/* Restored 2026-11-30: the WhatsApp tool's layout rules (tokens, cards, grid, buttons,
+   result flags) were lost before the Nov 29 re-publish; rebuilt to the site's design system. */
+:root{--brand:#642DF4;--brand2:#5215AC;--muted:#5B4A86;--ink:#1A0A35;--line:#E6D7F0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}
+.cardHead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 10px}
+.cardHead label{font-weight:700;font-size:15px}
+.uploadBtn{color:var(--brand2);font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.uploadBtn:hover{text-decoration:underline}
+.card textarea{width:100%;border:1px solid #d8c7ed;border-radius:14px;padding:14px;font:inherit;font-size:14.5px;line-height:1.55;background:#fff;color:var(--ink);resize:vertical;min-height:230px;box-sizing:border-box}
+.metaRow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;font-size:13px;color:var(--muted)}
+.sampleRow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0 12px}
+.sampleBtn{background:#fff;border:1.5px solid var(--brand);color:var(--brand2);border-radius:999px;padding:10px 18px;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer}
+.sampleNote{color:var(--muted);font-size:14px}
+.checkBtn{background:var(--brand);color:#fff;border:0;border-radius:12px;padding:14px 34px;font:inherit;font-size:16px;font-weight:800;cursor:pointer}
+.checkBtn:disabled{opacity:.55;cursor:default}
+.msg{font-size:14.5px;font-weight:600;margin:10px 0 0;min-height:20px}
+.resultsHead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:26px 0 12px}
+.resultsHead h2{margin:0}
+.resultActions{display:flex;gap:8px;flex-wrap:wrap}
+.toolBtn{background:#fff;border:1.5px solid var(--brand);color:var(--brand2);border-radius:999px;padding:8px 14px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+.miniBtn{background:var(--brand);color:#fff;border:1.5px solid var(--brand);border-radius:999px;padding:7px 13px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.miniBtn.ghost{background:#fff;color:var(--brand2);border-color:#cfc6dd}
+.flagActions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.flag{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 12px}
+.flag.high{border-color:#F0B9B9}
+.flagHead{display:flex;align-items:center;gap:10px;margin:0 0 8px}
+.sev{font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:3px 9px;border-radius:999px}
+.sevHigh{background:#FDECEC;color:#B3261E}
+.sevLow{background:#FFF4D6;color:#8A5A00}
+.what{font-weight:800;font-size:15.5px}
+.vsRow{margin:4px 0;font-size:14.5px;line-height:1.5}
+.vsLabel{font-weight:700;color:var(--brand2)}
+</style>
+<style>
 .helpLink{background:none;border:0;color:var(--brand2);font:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:0}
 .exportHelp{border:1px dashed #cfc6dd;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14px;color:var(--muted)}
 .exportHelp p{margin:4px 0}
