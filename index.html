@@ -96,7 +96,7 @@ textarea.ck{width:100%;border:1px solid #d8c7ed;border-radius:14px;padding:14px;
 textarea.ck:focus{outline:3px solid #b277ef;outline-offset:1px}
 textarea.ck::placeholder{color:#6A5D80;opacity:1;font-style:italic}
 .emptyNote{color:#8f1d12;font-size:13.5px;font-weight:650;margin:7px 0 0}
-.actionsRow{display:flex;gap:16px;margin:18px 0 4px;flex-wrap:wrap;align-items:center}
+.actionsRow{display:flex;gap:16px;margin:18px 0 4px;flex-wrap:wrap;align-items:center;justify-content:center}
 .exampleLink{background:none;border:none;padding:4px 2px;color:#642DF4;cursor:pointer;font:inherit;font-weight:800;font-size:15.5px}
 .exampleLink:hover{text-decoration:underline}
 @keyframes glowPulse{0%{box-shadow:0 0 0 0 rgba(134,44,243,.45)}100%{box-shadow:0 0 0 16px rgba(134,44,243,0)}}
@@ -140,6 +140,8 @@ textarea.ck::placeholder{color:#6A5D80;opacity:1;font-style:italic}
 .section{padding:58px 0}
 .sectionDiv{border-top:1px solid #eee7f4}
 .band{background:#FAF6FF}
+section.band{margin:0 22px;border-radius:28px}
+main>section.band:last-of-type{margin-bottom:26px}
 .secGrid{display:grid;grid-template-columns:.85fr 2fr;gap:34px;align-items:start}
 .secHead{font-size:34px;line-height:1.16;letter-spacing:-.01em;font-weight:800;margin:0 0 10px}
 .secLine{font-size:15.5px;line-height:1.6;color:#3d3652;margin:0}
@@ -184,6 +186,8 @@ textarea.ck::placeholder{color:#6A5D80;opacity:1;font-style:italic}
 .faq details[open ] summary::after{transform:rotate(225deg)}
 .faq details p{margin:12px 0 0;font-size:15px;line-height:1.65;color:#3d3652}
 .ctaBand{text-align:center;padding:100px 22px}
+.ctaHead{position:relative;display:inline-block}
+.ctaSpark{left:-46px;top:-22px}
 .ctaBand h2{font-size:33px;letter-spacing:-.01em;font-weight:800;margin:0 0 10px}
 .ctaBand p{font-size:16px;color:#3d3652;margin:0 0 22px}
 .footWrap{border-top:1px solid #eee7f4;padding:26px 0 30px}
@@ -234,6 +238,10 @@ textarea.ck::placeholder{color:#6A5D80;opacity:1;font-style:italic}
  #checkBtn{background:#fff;color:#5b21b6;border:1.5px solid #d9c7f5;box-shadow:none}
  #checkBtn.ready{background:linear-gradient(135deg,#862cf3,#5215ac);color:#fff;border-color:transparent;box-shadow:0 7px 14px #682bc333}
  .actionsRow .exampleLink{display:none}
+ .actionsRow{justify-content:flex-start}
+ section.band{margin:0 12px;border-radius:20px}
+ main>section.band:last-of-type{margin-bottom:18px}
+ .ctaSpark{left:-37px;top:-17px;width:26px;height:26px}
  .steps{grid-template-columns:1fr;gap:18px}
  .steps::before{display:none}
  .cards3{grid-template-columns:1fr}
@@ -340,7 +348,7 @@ textarea.ck::placeholder{color:#6A5D80;opacity:1;font-style:italic}
 <section class="section band" id="private">
   <div class="container">
     <div class="privGrid">
-      <svg class="privArt" viewBox="0 0 220 172" fill="none" aria-hidden="true"><g stroke="#892AF5" stroke-width="5" stroke-linecap="round"><path d="M12 30l5-9M27 14v11M42 20l-6 8"/></g><g transform="rotate(-3 116 96)"><rect x="50" y="34" width="134" height="92" rx="11" fill="#EFE7FF" stroke="#642DF4" stroke-width="5.5"/><rect x="62" y="46" width="110" height="68" rx="6" fill="#fff"/><path d="M102 84v-7a14 14 0 0 1 28 0v7" stroke="#642DF4" stroke-width="6" stroke-linecap="round"/><rect x="98" y="82" width="36" height="29" rx="8" fill="#C8AFFA" stroke="#642DF4" stroke-width="5"/><circle cx="116" cy="93" r="3.4" fill="#3D1A78"/><rect x="114.5" y="95" width="3" height="7" rx="1.5" fill="#3D1A78"/><path d="M40 130h152l13 18a8 8 0 0 1-7 12H34a8 8 0 0 1-7-12z" fill="#E4D9F7" stroke="#642DF4" stroke-width="5.5" stroke-linejoin="round"/></g></svg>
+      <svg class="privArt" viewBox="0 0 220 172" fill="none" aria-hidden="true"><defs><linearGradient id="privScr" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#C4ADFB"/><stop offset=".55" stop-color="#A37FF8"/><stop offset="1" stop-color="#9161F5"/></linearGradient><linearGradient id="privDeck" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A78BFA"/><stop offset="1" stop-color="#7C4DFF"/></linearGradient></defs><ellipse cx="134" cy="168" rx="86" ry="3.5" fill="#642DF4" opacity=".10"/><path d="M54 148l150-12 12 13-148 11z" fill="url(#privDeck)"/><path d="M68 160l148-11v7l-148 11z" fill="#5B21B6"/><path d="M70 46l128-14 6 102-138 12z" fill="#5B21B6"/><path d="M81 55l107-12 5 82-116 11z" fill="url(#privScr)"/><path d="M123 82v-7a13.5 12.5 0 0 1 27 0v7" stroke="#4C1D95" stroke-width="7.5" stroke-linecap="round"/><rect x="111" y="80" width="51" height="38" rx="10" fill="#4C1D95"/><circle cx="136" cy="94" r="4.2" fill="#D3BFFC"/><rect x="133.8" y="96" width="4.4" height="10" rx="2.2" fill="#D3BFFC"/><g stroke="#892AF5" stroke-width="5" stroke-linecap="round"><path d="M42 32l-7-12M56 26l1-13M29 43l-12-6"/></g></svg>
       <div>
         <h2 class="secHead">Private by design.</h2>
         <p class="secLine">Works offline after setup. Your meetings never leave your computer.</p>
@@ -450,7 +458,7 @@ textarea.ck::placeholder{color:#6A5D80;opacity:1;font-style:italic}
 
 <section class="band">
   <div class="ctaBand">
-    <h2>Try Proofaro during early access.</h2>
+    <div class="ctaHead"><svg class="spark ctaSpark" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4.5 13.5L2.5 4M12 11.5V1.5M19.5 13.5L21.5 4"/></svg><h2>Try Proofaro during early access.</h2></div>
     <p>Free during early access. Paid plans come later, and you&rsquo;ll hear about them before anything changes.</p>
     <button type="button" class="btn big" data-open="invite">Request invite</button>
   </div>
