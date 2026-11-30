@@ -167,7 +167,7 @@ textarea.ck:focus{outline:3px solid #b277ef;outline-offset:1px}
 .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}
 .cardHead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 10px}
 .cardHead label{font-weight:700;font-size:15px}
-.uploadBtn{color:var(--brand2);font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.uploadBtn{display:inline-block;color:var(--brand2);font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap;border:1.5px solid var(--brand);border-radius:999px;padding:6px 13px;background:#fff}
 .uploadBtn:hover{text-decoration:underline}
 .card textarea{width:100%;border:1px solid #d8c7ed;border-radius:14px;padding:14px;font:inherit;font-size:14.5px;line-height:1.55;background:#fff;color:var(--ink);resize:vertical;min-height:230px;box-sizing:border-box}
 .metaRow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;font-size:13px;color:var(--muted)}
@@ -371,7 +371,7 @@ window.goatcounter = {
 <script>document.querySelectorAll("[data-back]")</script><script>window.WA_STANDALONE=true;</script>
 <script src="assets/whatsapp.js?v=aca8f38"></script>
 <script src="assets/whatsapp-ui.js?v=3e56cf8"></script>
-<script>(function(){var c=document.getElementById("tabCheck"),d=document.getElementById("tabDeal"),p=document.getElementById("waPanel"),dp=document.getElementById("dealPanel");function set(deal){c.setAttribute("aria-pressed",String(!deal));d.setAttribute("aria-pressed",String(deal));p.hidden=deal;dp.hidden=!deal;}c.addEventListener("click",function(){set(false)});d.addEventListener("click",function(){set(true)});})();</script>
+<script>(function(){var c=document.getElementById("tabCheck"),d=document.getElementById("tabDeal"),p=document.getElementById("waPanel"),dp=document.getElementById("dealPanel"),lede=document.querySelector(".lede");var ledeCheck=lede?lede.textContent:"";var ledeDeal="No chat to upload here. Fill in what you agreed before the work starts, and Proofaro writes the message for you \u2014 so the deal is in writing before anyone begins.";function set(deal){c.setAttribute("aria-pressed",String(!deal));d.setAttribute("aria-pressed",String(deal));p.hidden=deal;dp.hidden=!deal;if(lede)lede.textContent=deal?ledeDeal:ledeCheck;}c.addEventListener("click",function(){set(false)});d.addEventListener("click",function(){set(true)});})();</script>
 <style>/* mobile header: CTA cluster (Free tools + Invite + platform pill) wrapped rows, header grows to fit */
 @media(max-width:560px){.nav,.navin{height:auto!important;min-height:0}.navCta{flex-direction:row!important;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px 8px}}</style>
 <style>/* mobile: dialogs become full-screen sheets — no edge gaps, nothing floating above, bottom line reachable */
