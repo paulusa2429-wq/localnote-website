@@ -847,11 +847,15 @@
   function buildLockin(lang, data) {
     var name = data.name ? ' ' + data.name : '';
     var list = (data.items || []).map(function (it) { return '\u2022 ' + it.item + ': ' + it.value; }).join('\n');
+    var inc = (data.included || '').trim();
+    var incLine = inc ? (/[.!?]$/.test(inc) ? inc : inc + '.') : '';
     if (lang === 'hinglish') {
       return 'Hi' + name + ', jo humne decide kiya woh confirm kar raha/rahi hoon:\n' + list + '.' +
+        (incLine ? ' ' + incLine : '') +
         (data.date ? ' ' + data.date + ' tak kaam complete.' : '') + ' Please OK reply kar dijiye. Thanks!';
     }
     return 'Hi' + name + ', just confirming what we agreed:\n' + list +
+      (incLine ? '\n' + incLine : '') +
       (data.date ? '\nFinish by ' + data.date + '.' : '') + ' Please reply OK to confirm. Thanks!';
   }
   function shortenQuote(text, max) {

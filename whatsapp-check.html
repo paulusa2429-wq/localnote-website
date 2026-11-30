@@ -108,6 +108,7 @@ textarea.ck:focus{outline:3px solid #b277ef;outline-offset:1px}
 
 <style>.toolsLink{font-size:13.5px;font-weight:700;color:#5215ac;text-decoration:none;white-space:nowrap}.toolsLink:hover{text-decoration:underline}</style>
 <style>.brand .brandIcon{display:none}@media(max-width:560px){.brand .brandFull{display:none}.brand .brandIcon{display:block;width:34px;height:34px}.navCta{flex-direction:row;align-items:center}}</style>
+<style>.toolsLink{background:#F2E7FF;padding:8px 14px;border-radius:999px}.toolsLink:hover{background:#E9D9FF}</style>
 </head>
 <body>
 <header class="nav"><div class="navin"><a class="brand" href="/"><img class="brandFull" src="assets/lockup-300.png" alt="Proofaro"/><img class="brandIcon" src="assets/mark.png" alt="" aria-hidden="true"/></a><div class="navCta"><a class="toolsLink" href="tools.html">Free tools</a><button class="btn" data-open="invite">Request Invite →</button></div></div></header>
@@ -117,10 +118,6 @@ textarea.ck:focus{outline:3px solid #b277ef;outline-offset:1px}
 <p class="eyebrow">Free tool</p>
 <h1>Check your invoice against the WhatsApp chat — free</h1>
 <p class="lede">Upload a WhatsApp chat export and your invoice or quote. Proofaro flags any price, date or quantity that doesn't match what you agreed, with the exact message. Runs in your browser.</p>
-<div class="modeTabs" role="group" aria-label="Check a chat or lock in a deal">
-<button type="button" id="tabCheck" aria-pressed="true">Check a chat</button>
-<button type="button" id="tabDeal" aria-pressed="false">Lock in a deal</button>
-</div>
 <div id="waInstallOffer" hidden>
 <p><strong>Add to home screen to check chats straight from WhatsApp.</strong></p>
 <div class="flagActions"><button class="toolBtn" id="waInstallAdd" type="button">Add to home screen</button><button class="miniBtn ghost" id="waInstallNo" type="button">Not now</button></div>
@@ -149,7 +146,7 @@ textarea.ck:focus{outline:3px solid #b277ef;outline-offset:1px}
 <p class="msg" id="waMsg" role="status"></p>
 <p class="privacyLine">Your chat never leaves this browser. Want proof? Open the Network tab and watch.</p>
 <section id="waResults" hidden>
-<div class="resultsHead"><h2 id="waResultsTitle"></h2><div class="resultActions"><button class="toolBtn" id="waProofBtn" type="button">Download proof (PDF)</button><button class="toolBtn" id="waLockinBtn" type="button">Lock it in</button></div></div>
+<div class="resultsHead"><h2 id="waResultsTitle"></h2><div class="resultActions"><button class="toolBtn" id="waProofBtn" type="button">Download proof (PDF)</button></div></div>
 <div id="waMatchBox"></div>
 <div id="waCards"></div>
 <div id="waLockin"></div>
@@ -157,6 +154,25 @@ textarea.ck:focus{outline:3px solid #b277ef;outline-offset:1px}
 <div class="ctaResults"><h3>Checking by hand is the slow way.</h3><p>Proofaro does this automatically for your calls, privately on your computer.</p><button class="btn" type="button" data-open="invite">Request an invite</button></div>
 </section>
 </div>
+<section id="confirm-deal" hidden>
+<h2>Confirm a deal on WhatsApp</h2>
+<p class="dealSub">Get the client's OK in writing before you start.</p>
+<div class="dealForm">
+<label for="dealName">Client's first name</label>
+<input id="dealName" type="text" autocomplete="off">
+<label>What was agreed — item and value</label>
+<div class="dealRow"><input class="dealItem" type="text" placeholder="Item — e.g. Kitchen renovation"><input class="dealValue" type="text" placeholder="Value — e.g. ₹40,000"></div>
+<button type="button" id="dealAddItem" class="dealAdd">+ Add item</button>
+<label for="dealExtra">Included / extra <span class="opt">(optional)</span></label>
+<input id="dealExtra" type="text" placeholder="e.g. Tiles included, delivery extra">
+<label for="dealDate">Finish date <span class="opt">(optional)</span></label>
+<input id="dealDate" type="text" placeholder="e.g. 15 Dec">
+<label for="dealLang">Message language</label>
+<select id="dealLang"><option value="en">English</option><option value="hinglish">Hinglish</option></select>
+<div class="dealBubble" id="dealPreview" aria-live="polite"></div>
+<div class="flagActions"><button type="button" class="toolBtn" id="dealCopy">Copy</button><button type="button" class="miniBtn" id="dealWA">Open WhatsApp</button></div>
+</div>
+</section>
 <style>
 /* Restored 2026-11-30: the WhatsApp tool's layout rules (tokens, cards, grid, buttons,
    result flags) were lost before the Nov 29 re-publish; rebuilt to the site's design system. */
@@ -180,6 +196,15 @@ textarea.ck:focus{outline:3px solid #b277ef;outline-offset:1px}
 .resultsHead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:26px 0 12px}
 .resultsHead h2{margin:0}
 .resultActions{display:flex;gap:8px;flex-wrap:wrap}
+#confirm-deal{margin:26px 0 8px}
+#confirm-deal h2{margin:0 0 4px}
+.dealSub{color:var(--muted);margin:0 0 8px;font-size:16px}
+.dealAdd{background:none;border:none;color:var(--brand2);font-weight:700;font-size:14.5px;cursor:pointer;padding:4px 0}
+.dealForm .opt{color:var(--muted);font-weight:500}
+.dealForm select{width:100%;box-sizing:border-box;font:inherit;font-size:14.5px;padding:9px 10px;border:1px solid #cfc6dd;border-radius:10px;background:#fff}
+.dealBubble{background:#E9F7E4;border-radius:14px;border-top-left-radius:4px;padding:13px 15px;font-size:15px;line-height:1.55;white-space:pre-wrap;color:#17301B;margin-top:14px}
+.dealLineWrap{margin:18px 0 4px}
+.dealOpenLink{background:none;border:none;color:var(--brand2);font-weight:750;font-size:16px;cursor:pointer;padding:0;text-decoration:underline}
 .toolBtn{background:#fff;border:1.5px solid var(--brand);color:var(--brand2);border-radius:999px;padding:8px 14px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
 .miniBtn{background:var(--brand);color:#fff;border:1.5px solid var(--brand);border-radius:999px;padding:7px 13px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .miniBtn.ghost{background:#fff;color:var(--brand2);border-color:#cfc6dd}
@@ -231,22 +256,6 @@ textarea.ck:focus{outline:3px solid #b277ef;outline-offset:1px}
 #waInstallOffer{border:1.5px solid var(--brand);background:#f6f1ff;border-radius:16px;padding:16px 18px;margin:16px 0}
 </style>
 
-<div id="dealPanel" hidden>
-<div class="dealForm">
-<label for="dealName">Client's first name</label>
-<input id="dealName" type="text" autocomplete="off">
-<label>What was agreed — item and value (up to 5)</label>
-<div class="dealRow"><input class="dealItem" type="text" placeholder="Item — e.g. Kitchen renovation"><input class="dealValue" type="text" placeholder="Value — e.g. ₹40,000"></div>
-<div class="dealRow"><input class="dealItem" type="text" placeholder="Item"><input class="dealValue" type="text" placeholder="Value"></div>
-<div class="dealRow"><input class="dealItem" type="text" placeholder="Item"><input class="dealValue" type="text" placeholder="Value"></div>
-<div class="dealRow"><input class="dealItem" type="text" placeholder="Item"><input class="dealValue" type="text" placeholder="Value"></div>
-<div class="dealRow"><input class="dealItem" type="text" placeholder="Item"><input class="dealValue" type="text" placeholder="Value"></div>
-<label for="dealExtra">Included / extra</label>
-<input id="dealExtra" type="text" placeholder="e.g. Tiles included, delivery extra">
-<label for="dealDate">Finish date</label>
-<input id="dealDate" type="text" placeholder="e.g. 15 Dec">
-</div>
-</div>
 <h2>Questions people ask</h2><div class="faq">
 <h3>How does the WhatsApp check work?</h3><p>Upload the chat export and your invoice or quote. A value counts as agreed only when one person stated it in the chat and the other person accepted it — with an "ok", a "done", a 👍, or the equivalent in Hinglish, Spanish or Portuguese. Every flag shows the exact chat message it rests on, and who accepted it.</p>
 <h3>How do I export my chat?</h3><p>Android: Open the chat → ⋮ → More → Export chat → Without media → save to Files or Drive. iPhone: Open the chat → tap the name at the top → Export Chat → Without Media → Save to Files. Then upload the file here — on this page it never leaves your browser.</p>
@@ -369,9 +378,9 @@ window.goatcounter = {
 </script>
 <script data-goatcounter="https://proofaro.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script>document.querySelectorAll("[data-back]")</script><script>window.WA_STANDALONE=true;</script>
-<script src="assets/whatsapp.js?v=aca8f38"></script>
-<script src="assets/whatsapp-ui.js?v=59a2323"></script>
-<script>(function(){var c=document.getElementById("tabCheck"),d=document.getElementById("tabDeal"),p=document.getElementById("waPanel"),dp=document.getElementById("dealPanel"),lede=document.querySelector(".lede"),h1=document.querySelector("h1");var ledeCheck=lede?lede.textContent:"";var h1Check=h1?h1.textContent:"";var h1Deal="Lock in the deal before work starts \u2014 free";var ledeDeal="No chat to upload here. Fill in what you agreed before the work starts, and Proofaro writes the message for you \u2014 so the deal is in writing before anyone begins.";function set(deal){c.setAttribute("aria-pressed",String(!deal));d.setAttribute("aria-pressed",String(deal));p.hidden=deal;dp.hidden=!deal;if(lede)lede.textContent=deal?ledeDeal:ledeCheck;if(h1)h1.textContent=deal?h1Deal:h1Check;}c.addEventListener("click",function(){set(false)});d.addEventListener("click",function(){set(true)});})();</script>
+<script src="assets/whatsapp.js?v=be23e6d"></script>
+<script src="assets/whatsapp-ui.js?v=d70304c"></script>
+
 <style>/* mobile header: CTA cluster (Free tools + Invite + platform pill) wrapped rows, header grows to fit */
 @media(max-width:560px){.nav,.navin{height:auto!important;min-height:0}.navCta{flex-direction:row!important;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px 8px}}</style>
 <style>/* mobile: dialogs become full-screen sheets — no edge gaps, nothing floating above, bottom line reachable */

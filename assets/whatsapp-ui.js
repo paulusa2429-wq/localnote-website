@@ -194,6 +194,16 @@
       card.appendChild(acts);
       wrap.appendChild(card);
     });
+    var dealSecEl = $('confirm-deal');
+    if (dealSecEl && !$('dealOpenLine')) {
+      var dl = document.createElement('p'); dl.className = 'dealLineWrap';
+      var db = document.createElement('button'); db.type = 'button'; db.id = 'dealOpenLine'; db.className = 'dealOpenLink';
+      db.textContent = 'Next time, confirm the deal before you start \u2192';
+      db.addEventListener('click', function () { openDeal('results'); });
+      dl.appendChild(db);
+      var ctaEl = box.querySelector('.ctaResults');
+      if (ctaEl) box.insertBefore(dl, ctaEl); else box.appendChild(dl);
+    }
     $('waReminder').innerHTML = '';
     buildLockinPanel(r);
     box.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -324,11 +334,10 @@
         var pickedItems = picked.filter(function (c) { return c.kind !== 'date'; }).map(function (c) { return { item: c.name.value, value: c.val.value }; });
         /* the Included / extra line this form asks for must land in the
            message it writes — never silently dropped */
-        var extra = extraInput.value.trim();
-        if (extra) pickedItems.push({ item: 'Included / extra', value: extra });
         return {
           name: nameInput.value.trim(),
           items: pickedItems,
+          included: extraInput.value.trim(),
           date: dateAgr ? dateAgr.display : ''
         };
       });
@@ -374,20 +383,48 @@
     host.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  /* ---------- Lock in a deal tab (standalone page) ---------- */
-  var dealHost = $('dealPanel');
-  if (dealHost) {
-    var block = lockinBlock(function () {
+  /* ---------- Confirm a deal on WhatsApp (standalone form) ---------- */
+  var dealSec = $('confirm-deal');
+  var dealOpenedOnce = false;
+  function openDeal(source) {
+    if (!dealSec) return;
+    dealSec.hidden = false;
+    if (!dealOpenedOnce) {
+      dealOpenedOnce = true;
+      var evName = 'deal_opened/' + (source || 'results'), evSent = false;
+      var fireEv = function () { if (!evSent && window.goatcounter && window.goatcounter.count) { evSent = true; gc(evName); } };
+      fireEv(); setTimeout(fireEv, 1500); /* count.js loads async; an init-time open must not lose its event */
+    }
+    dealSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  if (dealSec) {
+    var dealLang = $('dealLang'), dealPrev = $('dealPreview');
+    function dealData() {
       var items = [];
-      dealHost.querySelectorAll('.dealRow').forEach(function (row) {
+      dealSec.querySelectorAll('.dealRow').forEach(function (row) {
         var item = row.querySelector('.dealItem').value.trim(), value = row.querySelector('.dealValue').value.trim();
         if (item || value) items.push({ item: item, value: value });
       });
-      var extra = $('dealExtra').value.trim();
-      if (extra) items.push({ item: 'Included / extra', value: extra });
-      return { name: $('dealName').value.trim(), items: items, date: $('dealDate').value.trim() };
+      return { name: $('dealName').value.trim(), items: items, included: $('dealExtra').value.trim(), date: $('dealDate').value.trim() };
+    }
+    function dealRender() { dealPrev.textContent = W.buildLockin(dealLang.value, dealData()); }
+    dealSec.addEventListener('input', dealRender);
+    dealLang.addEventListener('change', dealRender);
+    var addBtn = $('dealAddItem');
+    addBtn.addEventListener('click', function () {
+      if (dealSec.querySelectorAll('.dealRow').length >= 5) return;
+      var row = document.createElement('div'); row.className = 'dealRow';
+      var i1 = document.createElement('input'); i1.className = 'dealItem'; i1.type = 'text'; i1.placeholder = 'Item';
+      var i2 = document.createElement('input'); i2.className = 'dealValue'; i2.type = 'text'; i2.placeholder = 'Value';
+      row.appendChild(i1); row.appendChild(i2);
+      addBtn.parentNode.insertBefore(row, addBtn);
+      if (dealSec.querySelectorAll('.dealRow').length >= 5) addBtn.hidden = true;
+      i1.focus();
     });
-    dealHost.appendChild(block);
+    $('dealCopy').addEventListener('click', function () { copyText(dealPrev.textContent, $('dealCopy')); gc('deal_message_copied'); });
+    $('dealWA').addEventListener('click', function () { gc('deal_whatsapp_opened'); window.open('https://wa.me/?text=' + encodeURIComponent(dealPrev.textContent), '_blank'); });
+    dealRender();
+    if (window.location.hash === '#confirm-deal') openDeal('tools');
   }
 
   /* ---------- PWA: service worker, share target, install offer (S1) ---------- */

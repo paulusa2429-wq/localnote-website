@@ -105,6 +105,7 @@ textarea.ck:focus{outline:3px solid #b277ef;outline-offset:1px}
 .runsOn .rsep{color:#8354FF;font-weight:700}@media(max-width:560px){.navCta{gap:10px}.runsOn{font-size:12px;padding:3px 9px}}/* Mobile header breathing room (JP 2026-11-23): real gaps, nothing clipped or off-edge */@media(max-width:560px){.navCta{gap:7px}.brand{flex:0 1 auto;min-width:0}.brand img{width:min(36vw,132px);max-width:100%}}@media(max-width:380px){.navin{padding:0 16px}.runsOn{font-size:12px;padding:3px 8px}}</style>
 <style>.toolsLink{font-size:13.5px;font-weight:700;color:#5215ac;text-decoration:none;white-space:nowrap}.toolsLink:hover{text-decoration:underline}</style>
 <style>.brand .brandIcon{display:none}@media(max-width:560px){.brand .brandFull{display:none}.brand .brandIcon{display:block;width:34px;height:34px}.navCta{flex-direction:row;align-items:center}}</style>
+<style>.toolsLink{background:#F2E7FF;padding:8px 14px;border-radius:999px}.toolsLink:hover{background:#E9D9FF}</style>
 </head>
 <body>
 <header class="nav"><div class="navin"><a class="brand" href="/"><img class="brandFull" src="assets/lockup-300.png" alt="Proofaro"/><img class="brandIcon" src="assets/mark.png" alt="" aria-hidden="true"/></a><div class="navCta"><a class="toolsLink" href="tools.html">Free tools</a><button class="btn" data-open="invite">Request Invite →</button></div></div></header>
@@ -130,11 +131,12 @@ textarea.ck:focus{outline:3px solid #b277ef;outline-offset:1px}
 </style>
 <script>
 /* One card per LIVE tool — a card appears only after that tool passes its
-   blind test. Order: Meeting checker · WhatsApp check · Consent note ·
+   blind test. Order: Meeting checker · WhatsApp check · Confirm a deal · Consent note ·
    Check your AI notes (not built yet — never listed). */
 var TOOLS=[
  {id:'meeting-checker',live:true,href:'check.html',q:'Did my email match the call?',line:'Paste the transcript and your email, proposal or SOW.'},
  {id:'whatsapp-check',live:true,href:'whatsapp-check.html',q:'Does my invoice match the WhatsApp chat?',line:'Upload the chat export and your invoice or quote.'},
+ {id:'confirm-deal',live:true,href:'whatsapp-check.html#confirm-deal',q:'Confirm a deal on WhatsApp',line:"Get the client's OK in writing before you start."},
  {id:'consent-note',live:true,href:'consent-note.html',q:"How do I tell people I'm recording?",line:'Get a short, honest note to paste into the meeting chat.'}
 ];
 (function(){
