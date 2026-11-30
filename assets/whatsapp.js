@@ -223,11 +223,52 @@
     var diffB = lb.filter(function (t) { return la.indexOf(t) < 0; });
     return !(diffA.length && diffB.length);
   }
+  var SINGULAR_EXCEPTIONS = { shelves: 'shelf', halves: 'half' };
   function singular(w) {
+    if (SINGULAR_EXCEPTIONS[w]) return SINGULAR_EXCEPTIONS[w];
     if (/(ches|shes|xes|sses)$/.test(w)) return w.replace(/es$/, '');
     if (/ies$/.test(w)) return w.replace(/ies$/, 'y');
     if (/s$/.test(w) && !/ss$/.test(w)) return w.replace(/s$/, '');
     return w;
+  }
+
+  /* ---------------- quantity vocabulary ----------------
+     Quantities are counted in whatever unit the job uses, so the vocabulary
+     has two layers:
+     (1) QTY_NAMED — the units freelancers actually invoice, by category:
+         fit-out & trades (lights, fans, switches, sockets, panels, taps,
+         cabinets…), events & catering (chairs, guests, plates…), furniture,
+         deliverables (pages, logos, prints…), time (days, hours, weeks…).
+     (2) A generic "<number> <plural noun>" pass for anything the list
+         misses, admitted by countableNoun(): the noun must not be a
+         currency word, a dimension, an occurrence word ("3 times") or an
+         abstract noun, and the number must not belong to an amount.
+         A quantity only ever flags when the chat and the document name the
+         SAME unit, so a stray generic noun costs at most a row in the
+         agreements list — never a false High on its own. */
+  var QTY_NAMED_RE = 'chairs?|seats?|tiles?|boxes?|units?|items?|guests?|rooms?|days?|people|persons?|pcs|pieces?|hours?|weeks?|months?|nights?|tables?|doors?|windows?' +
+    '|lights?|fans?|switches?|sockets?|outlets?|panels?|points?|fixtures?|bulbs?|lamps?' +
+    '|taps?|sinks?|toilets?|showers?|cabinets?|shelves|shelf|wardrobes?|curtains?|blinds?' +
+    '|plates?|glasses?|cups?|bottles?|beds?|sofas?|desks?|stools?|benches?' +
+    '|cameras?|speakers?|machines?|pages?|photos?|videos?|logos?|banners?|posters?|prints?|tickets?';
+  var QTY_NAMED_SET = {};
+  QTY_NAMED_RE.split('|').forEach(function (alt) {
+    QTY_NAMED_SET[singular(alt.replace('?', ''))] = 1;
+    QTY_NAMED_SET[singular(alt.replace('?', '') + 's')] = 1;
+  });
+  var NOT_COUNTABLE = { time: 1, way: 1, side: 1, type: 1, kind: 1, thing: 1, star: 1, minute: 1, second: 1, year: 1,
+    rupee: 1, dollar: 1, pound: 1, euro: 1, dirham: 1, cent: 1, paisa: 1, buck: 1,
+    mile: 1, meter: 1, metre: 1, inch: 1, gram: 1, litre: 1, liter: 1, yard: 1, acre: 1, percent: 1,
+    option: 1, idea: 1, question: 1, reason: 1, problem: 1, issue: 1, step: 1, level: 1, part: 1, case: 1,
+    start: 1, end: 1 };
+  /* a raw plural word -> its singular unit, or null when a number in front
+     of it is not counting invoice items */
+  function countableNoun(word) {
+    var w = String(word || '').toLowerCase();
+    if (!/^[a-z]{2,}s$/.test(w)) return null;
+    var s = singular(w);
+    if (NOT_COUNTABLE[s] || QTY_NAMED_SET[s]) return null;
+    return s;
   }
 
   var CURR_RE = '(\u20B9|Rs\\.?|INR|\\$|USD|\u00A3|GBP|\u20AC|EUR|AED|R\\$|BRL|rupees|dollars|pounds|euros|dirhams)';
@@ -332,17 +373,42 @@
       facts.push({ kind: 'date', day: parseInt(m[1], 10), month: parseInt(m[2], 10), role: dateRole(clause),
         raw: m[0], clause: clause, tokens: contentTokens(clause) });
     }
-    re = /(\d[\d,]*)\s*(?:x\s*)?(chairs?|seats?|tiles?|boxes?|units?|items?|guests?|rooms?|days?|people|persons?|pcs|pieces?|hours?|weeks?|months?|nights?|tables?|doors?|windows?)\b/gi;
+    var qtySpans = [];
+    re = new RegExp('(\\d[\\d,]*)\\s*(?:x\\s*)?(' + QTY_NAMED_RE + ')\\b', 'gi');
     while ((m = re.exec(clause))) {
       var unit = singular(m[2].toLowerCase());
+      qtySpans.push([m.index, m.index + m[0].length]);
       facts.push({ kind: 'quantity', value: parseNum(m[1]), unit: unit, item: unit, raw: m[0], clause: clause, tokens: [unit] });
     }
     /* word numbers count too: "ten chairs" is a quantity promise */
-    re = /\b((?:(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|one|two|three|four|five|six|seven|eight|nine)[\s-]+){1,3}?)(chairs?|seats?|tiles?|boxes?|units?|items?|guests?|rooms?|days?|people|persons?|pcs|pieces?|hours?|weeks?|months?|nights?|tables?|doors?|windows?)\b/gi;
+    re = new RegExp('\\b((?:(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|one|two|three|four|five|six|seven|eight|nine)[\\s-]+){1,3}?)(' + QTY_NAMED_RE + ')\\b', 'gi');
     while ((m = re.exec(clause))) {
       var wq = wordsToNumber(m[1]); if (wq == null) continue;
       var wunit = singular(m[2].toLowerCase());
+      qtySpans.push([m.index, m.index + m[0].length]);
       facts.push({ kind: 'quantity', value: wq, unit: wunit, item: wunit, raw: m[0], clause: clause, tokens: [wunit] });
+    }
+    /* generic pass: "<number> <plural noun>" for units the named list
+       misses ("10 spotlights", "six wardrobes" is named — "10 cushions").
+       The number must not belong to an amount, and the noun must pass
+       countableNoun(); a span the named passes already claimed is left
+       alone. */
+    function qtySpanFree(s0, s1) {
+      return !amtSpans.some(function (sp) { return s0 < sp[1] && sp[0] < s1; }) &&
+        !qtySpans.some(function (sp) { return s0 < sp[1] && sp[0] < s1; });
+    }
+    re = /(\d[\d,]*)\s*(?:x\s*)?([a-z]{2,}s)\b/gi;
+    while ((m = re.exec(clause))) {
+      var gunit = countableNoun(m[2]);
+      if (gunit == null || !qtySpanFree(m.index, m.index + m[0].length)) continue;
+      facts.push({ kind: 'quantity', value: parseNum(m[1]), unit: gunit, item: gunit, raw: m[0], clause: clause, tokens: [gunit] });
+    }
+    re = /\b((?:(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|one|two|three|four|five|six|seven|eight|nine)[\s-]+){1,3}?)([a-z]{2,}s)\b/gi;
+    while ((m = re.exec(clause))) {
+      var gv = wordsToNumber(m[1]); if (gv == null) continue;
+      var gwunit = countableNoun(m[2]);
+      if (gwunit == null || !qtySpanFree(m.index, m.index + m[0].length)) continue;
+      facts.push({ kind: 'quantity', value: gv, unit: gwunit, item: gwunit, raw: m[0], clause: clause, tokens: [gwunit] });
     }
     var incPats = [
       { re: /\b([a-z][a-z ]{1,30}?)\s+(?:is\s+)?included\b/i, inc: true },
@@ -554,9 +620,11 @@
       var qm = line.match(/^\s*([A-Za-z][A-Za-z ]{2,40}?)\s*(?:[:\-\u2013\u2014]|\.{2,})\s*(\d{1,3}(?:,\d{3})+|\d+)\s*$/) ||
         line.match(/^\s*([A-Za-z][A-Za-z ]{2,40}?)\s+(\d{1,3}(?:,\d{3})+|\d+)\s*$/);
       if (qm) {
-        var unitWord = singular(qm[1].trim().toLowerCase().split(/\s+/).pop());
-        var UNITS = { chair: 1, seat: 1, tile: 1, box: 1, unit: 1, item: 1, guest: 1, room: 1, day: 1, people: 1, piece: 1, hour: 1, week: 1, month: 1, night: 1, table: 1, door: 1, window: 1 };
-        if (UNITS[unitWord] && !facts.some(function (f) { return f.clause === line.trim() && f.kind === 'quantity'; })) {
+        var rawUnit = qm[1].trim().toLowerCase().split(/\s+/).pop();
+        var unitWord = singular(rawUnit);
+        /* a label line ("Lights: 12", "Ceiling fans — 6") is a quantity when
+           its last word is a named unit or any countable plural noun */
+        if ((QTY_NAMED_SET[unitWord] || countableNoun(rawUnit)) && !facts.some(function (f) { return f.clause === line.trim() && f.kind === 'quantity'; })) {
           facts.push({ kind: 'quantity', value: parseNum(qm[2]), unit: unitWord, item: unitWord, tokens: [unitWord], itemTokens: [unitWord], raw: qm[0].trim(), clause: line.trim() });
         }
       }
