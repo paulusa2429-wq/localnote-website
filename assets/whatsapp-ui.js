@@ -245,9 +245,9 @@
   function lockinLangOptions(sel) {
     sel.innerHTML = '';
     W.LOCKIN_LANGS.forEach(function (l) {
+      if (!l.live) return; /* pending languages are not shown at all (JP: no "coming soon" anywhere) */
       var o = document.createElement('option');
-      o.value = l.id; o.textContent = l.live ? l.label : l.label + ' (coming soon)';
-      o.disabled = !l.live;
+      o.value = l.id; o.textContent = l.label;
       sel.appendChild(o);
     });
   }
