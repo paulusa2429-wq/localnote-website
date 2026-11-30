@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Meeting checker — Catch What Changed — Proofaro</title>
+<meta name="description" content="What was agreed in the meeting and what the document says are different. Proofaro compares quotes and contracts against the meeting record — with proof."/>
+<link rel="icon" type="image/png" href="assets/favicon.png"/>
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png"/>
+<meta name="theme-color" content="#642DF4"/>
+<link rel="canonical" href="https://proofaro.ai/meeting-checker.html"/>
+<meta property="og:title" content="Meeting checker — Catch What Changed — Proofaro"/>
+<meta property="og:description" content="What was agreed in the meeting and what the document says are different. Proofaro compares quotes and contracts against the meeting record — with proof."/>
+<meta property="og:type" content="website"/>
+<meta property="og:url" content="https://proofaro.ai/meeting-checker.html"/>
+<meta property="og:image" content="https://proofaro.ai/assets/og-share-centered.jpg"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
+<meta property="og:image:type" content="image/jpeg"/>
+<meta property="og:image:alt" content="Proofaro — your private, offline AI work assistant"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="Meeting checker — Catch What Changed — Proofaro"/>
+<meta name="twitter:description" content="What was agreed in the meeting and what the document says are different. Proofaro compares quotes and contracts against the meeting record — with proof."/>
+<meta name="twitter:image" content="https://proofaro.ai/assets/og-share-centered.jpg"/>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Proofaro","item":"https://proofaro.ai/"},{"@type":"ListItem","position":2,"name":"Meeting checker","item":"https://proofaro.ai/meeting-checker.html"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How can I check if meeting notes match what was said?","acceptedAnswer":{"@type":"Answer","text":"Bring the document that followed the meeting — the quote, proposal, contract or follow-up draft — to Proofaro. It compares the document against the record of the meeting itself: numbers, dates, prices and promises, each difference flagged with the exact words spoken."}},{"@type":"Question","name":"What happens when a quote changes after the call?","acceptedAnswer":{"@type":"Answer","text":"The change is caught when the quote is checked: the new figure is shown beside the figure that was agreed, with the original words as evidence. The catch is filed in your morning brief with a response draft prepared for your review — never sent without your approval — so it can be settled while the document is still easy to correct."}},{"@type":"Question","name":"Does Proofaro keep the original words as proof?","acceptedAnswer":{"@type":"Answer","text":"Yes. The recording and transcript stay on your computer, and every flag points at the exact spoken words, which you can read and play back. If a disagreement turns serious, you can export a self-verifying evidence pack (optional — turn it on in Settings) that the other side can check for tampering — built from your record, not your memory of it."}},{"@type":"Question","name":"Does the check work offline?","acceptedAnswer":{"@type":"Answer","text":"Yes. The comparison runs on your computer, like the recording and the transcription. Proofaro works offline after a one-time setup download, and no server receives your meetings or your documents."}}]}</script>
+<style>
+@font-face{font-family:Inter;src:url(assets/fonts/inter-latin-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Inter;src:url(assets/fonts/inter-latin-600.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:Inter;src:url(assets/fonts/inter-latin-800.woff2) format("woff2");font-weight:800;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;color:#1A0A35;background:#fff;-webkit-font-smoothing:antialiased}
+a{color:#642DF4}
+.nav{position:sticky;top:0;z-index:15}
+.nav::before{content:"";position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);width:100vw;background:#fff;border-bottom:1px solid #eee7f4;box-shadow:0 8px 28px rgba(80,40,160,.07);z-index:-1}
+.navin{max-width:880px;margin:0 auto;padding:0 22px;height:70px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;text-decoration:none}
+.brand img{width:150px;height:auto;display:block}
+.btn{display:inline-block;border:none;border-radius:14px;background:linear-gradient(135deg,#862cf3,#5215ac);color:#fff;font-weight:750;padding:11px 18px;font-size:14px;text-decoration:none;box-shadow:0 7px 14px #682bc333;white-space:nowrap}
+.btn:hover{color:#fff}
+.wrap{max-width:880px;margin:0 auto;padding:34px 22px 56px}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#892af5;margin:0 0 10px}
+h1{font-size:34px;line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.lede{font-size:17.5px;line-height:1.6;color:#3d3652;margin:0 0 8px}
+h2{font-size:21px;margin:36px 0 9px;letter-spacing:-.01em}
+p,li{font-size:16px;line-height:1.65;color:#2c2a33}
+ul{padding-left:20px;margin:6px 0}
+figure{margin:26px 0}
+figure img{width:100%;height:auto;display:block;border-radius:14px;border:1px solid #e9def7;box-shadow:0 15px 42px rgba(75,25,137,.13)}
+figcaption{font-size:13px;color:#81768d;margin-top:9px}
+table{width:100%;border-collapse:collapse;margin:20px 0;font-size:15px}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid #e9def7;vertical-align:top;line-height:1.5}
+th{font-weight:800;color:#1A0A35}
+td:first-child{font-weight:600;color:#1A0A35;width:34%}
+.yes{color:#5215ac;font-weight:700}
+.note{font-size:13px;color:#81768d;line-height:1.6}
+.cta{margin:42px 0 6px;background:#f7f2ff;border:1px solid #e9def7;border-radius:18px;padding:26px 24px;text-align:center}
+.cta h2{margin:0 0 8px;font-size:22px}
+.cta p{margin:0 0 16px;color:#3d3652}
+.foot{margin-top:44px;padding-top:18px;border-top:1px solid #e9e6f1;font-size:13.5px;color:#5b5964;line-height:2}
+.foot a{margin-right:14px}
+@media(max-width:560px){h1{font-size:28px}.brand img{width:128px}.btn{padding:10px 14px;font-size:13px}}
+.learnGroup{margin:26px 0 12px;text-align:left}.learnHeading{display:inline-flex;align-items:center;margin:0 0 12px;padding:8px 11px;border-radius:999px;background:#f2e7ff;color:#642df4;font-size:11px;font-weight:850;letter-spacing:1.5px;line-height:1;text-transform:uppercase}.learnGrid{display:grid;grid-template-columns:1fr;gap:12px;container-type:inline-size}.learnCard{position:relative;display:flex;flex-direction:row;align-items:center;gap:18px;min-height:78px;padding:16px 20px;border:1px solid #e9def7;border-radius:16px;background:#fff;color:#210b43;box-shadow:0 5px 12px #53148a0a;transition:border-color .18s ease,box-shadow .18s ease}.learnMain{display:flex;flex-direction:row;align-items:center;gap:14px;flex:1 1 auto;min-width:0;color:#210b43;text-decoration:none}.learnVs{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-items:center}.learnPill{display:inline-flex;align-items:center;padding:7px 12px;border:1px solid #e9def7;border-radius:999px;background:#f4eeff;color:#642df4;font-size:12.5px;font-weight:700;line-height:1.2;text-decoration:none;white-space:nowrap;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease,background .18s ease}.learnIcon{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#f4eeff;color:#642df4;font-size:20px;line-height:1;flex:0 0 auto}.learnCopy{display:flex;flex-direction:column;gap:5px;min-width:0}.learnCardTitle{font-size:14.5px;font-weight:800;line-height:1.25;color:#210b43}.learnCardLine{font-size:12.5px;font-weight:500;line-height:1.45;color:#766985}.learnArrow{position:static;flex:0 0 auto;color:#642df4;font-size:18px;line-height:1;transition:transform .18s ease}.learnPill:active{background:#efe4ff}.learnMain:focus-visible,.learnPill:focus-visible{outline:3px solid #a765ec;outline-offset:3px}@media(hover:hover){.learnCard:hover{border-color:#c8affa;box-shadow:0 10px 22px #53148a14}.learnMain:hover .learnArrow{transform:translateX(3px)}.learnPill:hover{transform:translateY(-2px);border-color:#c8affa;background:#efe4ff;box-shadow:0 6px 14px #53148a12}}@container (max-width:980px){.learnCard{flex-direction:column;align-items:stretch;gap:12px}.learnVs{justify-content:flex-start}}@media(max-width:640px){.learnGroup{margin-top:22px}.learnCard{padding:14px 16px;flex-direction:column;align-items:stretch;gap:12px}.learnVs{justify-content:flex-start}}.foot .learnGroup{margin:18px 0 14px;line-height:1.35}.foot .learnCard{margin-right:0}.foot .learnHeading{line-height:1}.backlink{display:inline-block;margin:14px 0 2px;font:600 15px Inter,sans-serif;color:#642DF4;text-decoration:none}.backlink:hover{text-decoration:underline}</style>
+<style>.navCta{display:flex;align-items:center;gap:12px}.runsOn{font-size:12px;font-weight:600;color:#493961;background:#F4EEFF;border:1px solid #e9def7;border-radius:999px;padding:5px 12px;white-space:nowrap;letter-spacing:.01em;line-height:1.2}
+.runsOn .rsep{color:#8354FF;font-weight:700}@media(max-width:560px){.navCta{gap:10px}.runsOn{font-size:12px;padding:3px 9px}}/* Mobile header breathing room (JP 2026-11-23): real gaps, nothing clipped or off-edge */@media(max-width:560px){.navCta{gap:7px}.brand{flex:0 1 auto;min-width:0}.brand img{width:min(36vw,132px);max-width:100%}}@media(max-width:380px){.navin{padding:0 16px}.runsOn{font-size:12px;padding:3px 8px}}</style><style>.toolsLink{font-size:13.5px;font-weight:700;color:#5215ac;text-decoration:none;white-space:nowrap}.toolsLink:hover{text-decoration:underline}</style>
+<style>.brand .brandIcon{display:none}@media(max-width:560px){.brand .brandFull{display:none}.brand .brandIcon{display:block;width:34px;height:34px}.navCta{flex-direction:row;align-items:center}}</style>
+<style>.toolsLink{background:#F2E7FF;padding:8px 14px;border-radius:999px}.toolsLink:hover{background:#E9D9FF}</style>
+</head>
+<body>
+<header class="nav"><div class="navin"><a class="brand" href="/"><img class="brandFull" src="assets/lockup-300.png" alt="Proofaro"/><img class="brandIcon" src="assets/mark.png" alt="" aria-hidden="true"/></a><div class="navCta"><a class="toolsLink" href="tools.html">Free tools</a><button class="btn" data-open="invite">Request Invite →</button></div></div></header>
+<div class="wrap"><a class="backlink" data-back href="/">&larr; Back</a><main>
+
+<p class="eyebrow">The checker</p>
+<h1>What was said vs. what got written</h1>
+<p class="lede">The expensive mistakes hide in the gap between the conversation and the paperwork: a number that changed, a promise that quietly became a charge, a deadline that moved. Proofaro compares the documents that follow a meeting against the meeting record itself — and shows you the difference with the original words as evidence. It is how you check if what got written matches what was said — while the difference is still cheap to fix.</p>
+<figure><img src="assets/shots/31-said-vs-written-amount.webp" width="2200" height="1375" loading="lazy" alt="Proofaro flagging that a meeting agreed $4,000 while the written quote says $4,800, with the original spoken words shown as evidence"/><figcaption>Real app screen · example data</figcaption></figure>
+<h2>A concrete example: when the quote doesn't match what was said</h2>
+<p>On a renewal call, Maya Chen walks Dana Park through the Acme renewal: $4,000 a year for twelve seats, onboarding included, the revised quote to be signed by Friday. Proofaro records the call on Dana's computer — no bot joins, nothing is uploaded.</p>
+<p>The quote arrives two days later. It says $4,800. Onboarding is now a separate line, billed on top, and the signature date has moved from Friday to Monday. Read on its own, it looks unremarkable. Read against the call, it is three changes, none of them announced.</p>
+<p>Dana brings the quote to Proofaro. The check lines it up against the record and flags each difference with the words it came from: the number ($4,000 said, $4,800 written), the promise (onboarding included, now billed separately), the date (Friday, now Monday). Beside each flag sits the exact quote from the call, so every one can be verified in seconds.</p>
+<p>The catch is filed in Dana's morning brief with a response draft prepared. Dana reviews it, sends it, and the corrected quote comes back, before the wrong version hardens into an invoice. It is the gap <a href="sales-calls.html">Proofaro for sales calls</a> is built to close: the quote checked against the call, before it goes out.</p>
+<h2>How the check works, step by step</h2>
+<ul>
+<li><b>Bring the document.</b> Import the file, or let Proofaro check drafts before they go out.</li>
+<li><b>Compared on your computer.</b> Numbers, dates, prices and promises in the document are checked against the words in your meeting record — locally, like everything in Proofaro. It <a href="offline-meeting-notes.html">works offline</a> after a one-time setup download. Nothing about the document or the meeting leaves the machine.</li>
+<li><b>Flagged with evidence.</b> Each difference is shown next to the exact words that were spoken, so you can verify it in seconds instead of re-listening to a call.</li>
+<li><b>A draft, ready.</b> When Proofaro catches a change on an incoming document, it files the catch in your morning queue with a response draft prepared — never sent without your approval.</li>
+<li><b>The verdict, either way.</b> If the document matches the record, the check says that too — and anything the record cannot confirm is marked unconfirmed, never guessed at.</li>
+</ul>
+<h2>It also watches the follow-through</h2>
+<p>The same record powers Proofaro's <a href="commitment-tracking.html">Commitments Ledger</a>: every promise from every meeting, tracked against later meetings and documents, so a changed commitment is caught even when no single document announces it.</p>
+
+<h2>What the check compares</h2>
+<p>The comparison is deliberately narrow, because narrow is what makes it trustworthy. Proofaro lines the document up against the meeting record and compares the things that carry money and obligation: numbers and prices, dates and deadlines, and promises — above all, what was included versus what is now billed separately. Each difference is flagged with the exact spoken words beside it, so the evidence is the record itself, not a summary of it.</p>
+<h2>Documents you can bring</h2>
+<p>If it follows a meeting and commits someone to something, it belongs in the check: the quote or proposal that lands after a sales call, the contract or statement of work after a scoping conversation, the follow-up email that restates what was agreed. Bring the file to Proofaro and the check runs against the meeting it follows. Your own drafts count too — checking a document before it goes out is the cheapest moment to catch the change, while it is still your sentence to fix rather than your client's evidence.</p>
+<h2>What happens after a catch</h2>
+<p>A catch is not an alarm bell; it is a prepared next step. The difference is filed in your morning brief with the original words attached and a response draft ready for your review — the draft is never sent without your approval. Most catches end there: a two-line reply, sent with the quote from the call, before the document hardens into the version everyone later argues about. And when the document does match the call, the check says that too — a clean result you can send on with confidence, instead of the full re-read most people do out of habit, hunting for a difference that is not there.</p>
+
+<h2>Why the record, not a summary</h2>
+<p>Most meeting tools hand you a summary, and a summary is the worst possible witness: it smooths numbers into roundings, drops the condition attached to a promise, and reads with total confidence whether it is right or not. Proofaro's check works from the record itself — the transcript of what was actually said, with the recording kept on your computer — so a flag always points at the moment, not at a paraphrase of it. When the other side says "that is not what we agreed," you are not defending your notes. You are showing the words.</p>
+
+<h2>Honest limits</h2>
+<p>The check is only as good as the record it compares against: a meeting that was not recorded in Proofaro cannot be checked against. It compares what documents carry — numbers, dates, prices and promises. Tone and intent are beyond it, and a rewording that keeps the same meaning is not flagged as a change of fact. Transcription can mishear a word, which is why every flag carries the original quote and the recording beside it: evidence for you to check, not a verdict to trust.</p>
+
+<h2>Questions people ask</h2><div class="faq">
+<h3>How can I check if meeting notes match what was said?</h3><p>Bring the document that followed the meeting — the quote, proposal, contract or follow-up draft — to Proofaro. It compares the document against the record of the meeting itself: numbers, dates, prices and promises, each difference flagged with the exact words spoken.</p>
+<h3>What happens when a quote changes after the call?</h3><p>The change is caught when the quote is checked: the new figure is shown beside the figure that was agreed, with the original words as evidence. The catch is filed in your morning brief with a response draft prepared for your review — never sent without your approval — so it can be settled while the document is still easy to correct.</p>
+<h3>Does Proofaro keep the original words as proof?</h3><p>Yes. The recording and transcript stay on your computer, and every flag points at the exact spoken words, which you can read and play back. If a disagreement turns serious, you can export a self-verifying evidence pack (optional — turn it on in Settings) that the other side can check for tampering — built from your record, not your memory of it.</p>
+<h3>Does the check work offline?</h3><p>Yes. The comparison runs on your computer, like the recording and the transcription. Proofaro works offline after a one-time setup download, and no server receives your meetings or your documents.</p>
+</div>
+
+<div class="cta"><h2>Request early access</h2><p>Proofaro is invite-only while we onboard the first users in small waves. Request an invite and we will write to you at the address you give us.</p><button class="btn" data-open="invite">Request Invite →</button></div>
+
+</main>
+<div class="foot"><section class="learnGroup" aria-labelledby="learn-heading"><h2 class="learnHeading" id="learn-heading">Compare</h2><div class="learnGrid"><div class="learnCard"><a class="learnMain" href="compare.html"><span class="learnIcon" aria-hidden="true">⇄</span><span class="learnCopy"><span class="learnCardTitle">Compare Proofaro</span><span class="learnCardLine">How does Proofaro stack up against the tools you already know?</span></span><span class="learnArrow" aria-hidden="true">→</span></a><nav class="learnVs" aria-label="Compare Proofaro with each tool"><a class="learnPill" href="granola-alternative.html">vs Granola</a><a class="learnPill" href="otter-alternative.html">vs Otter</a><a class="learnPill" href="fireflies-alternative.html">vs Fireflies</a><a class="learnPill" href="fathom-alternative.html">vs Fathom</a><a class="learnPill" href="tldv-alternative.html">vs tl;dv</a></nav></div></div></section><br/><a href="/">Home</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="security.html">Security</a><br/>© 2026 Proofaro. All rights reserved.<br/>Questions? <a href="mailto:support@proofaro.ai">support@proofaro.ai</a></div>
+</div>
+<div class="modal" id="modal" role="presentation"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><div class="dialoghead"><div><span class="sectionLabel" id="dialogEyebrow"></span><h2 id="dialogTitle"></h2></div><button class="close" id="close" aria-label="Close">×</button></div><div id="modalContent"></div></div></div>
+<template id="invite-form-template">
+<p class="inviteIntro">Free during early access. Available by invitation only. Tell us your email and your operating system — and, if you like, what you do.</p>
+<p class="inviteNote"><b>After early access:</b> a permanent Free mode keeps your history readable, searchable and exportable forever — and early users get the lowest price Proofaro ever offers, locked while subscribed.</p>
+<form id="invite-form" method="post">
+<label class="inviteLabel" for="invite-email">Email address</label>
+<input class="formInput" autocomplete="email" id="invite-email" maxlength="254" name="email" placeholder="you@example.com" required type="email"/>
+<label class="inviteLabel" for="invite-role">What do you do? <span class="inviteOpt">(optional — helps us pick your wave)</span></label>
+<select class="formInput" id="invite-role" name="role"><option selected value="">Select what best describes your work</option><option value="Consultant">Consultant</option><option value="Lawyer">Lawyer</option><option value="Account manager">Account manager</option><option value="Project / delivery manager">Project / delivery manager</option><option value="Financial advisor">Financial advisor</option><option value="Founder / operator">Founder / operator</option><option value="Other">Other</option></select>
+<div id="invite-role-other-wrap" hidden>
+<label class="inviteLabel" for="invite-role-other">Tell us what you do</label>
+<input class="formInput" id="invite-role-other" maxlength="120" name="role_other" placeholder="e.g. HR manager, therapist, recruiter…" type="text"/>
+</div>
+<label class="inviteLabel" for="invite-os">Which OS will you use?</label>
+<select class="formInput" id="invite-os" name="operating_system" required><option disabled selected value="">Select your operating system</option><option value="macOS">macOS</option><option value="Windows">Windows</option><option value="Linux">Linux</option></select>
+<label class="inviteLabel" for="invite-mistake">One mistake you keep seeing after meetings? <span class="inviteOpt">(optional)</span></label>
+<textarea class="formInput" id="invite-mistake" maxlength="500" name="common_mistake" placeholder="e.g. The quote never matches what was agreed on the call" rows="2"></textarea>
+<input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0">
+<label class="inviteTerms"><input id="invite-terms" name="terms_accepted" required type="checkbox" value="yes"/><span>I agree to the <a href="terms.html" rel="noopener" target="_blank">Terms</a> and the <a href="privacy.html" rel="noopener" target="_blank">Privacy Policy</a>.</span></label>
+<button class="btn inviteSubmit" type="submit">Request Invite →</button>
+<p class="inviteNote">Free during early access. Paid plans come later, and you'll hear about them before anything changes.</p>
+<p aria-live="polite" class="inviteMessage" id="invite-message" role="status"></p>
+<p class="inviteNote">No account is created and no access is granted until an invitation is approved.</p>
+<p class="inviteNote">Your email is used for your invite request — one acknowledgement email, and your invitation if approved. After that, occasional product updates about Proofaro — unsubscribe any time. Never sold. <a href="privacy.html#invite-requests">How invite requests are handled</a></p>
+<p class="inviteNote"><b>What happens next:</b> you will receive an acknowledgement email. Invitations are sent in small batches after approval — if yours is approved, the invitation arrives at this same address.</p>
+</form>
+</template>
+<style>
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #b277ef;outline-offset:4px}
+.sectionLabel{font-size:10px;color:#7025cb;font-weight:850;text-transform:uppercase;letter-spacing:1.5px}
+.modal{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:#1a0a33b5;padding:20px}
+.modal.open{display:flex}
+.dialog{max-width:900px;width:100%;max-height:87vh;overflow:auto;background:white;border-radius:25px;padding:27px;box-shadow:0 20px 80px #1a0a3355}
+.dialoghead{display:flex;justify-content:space-between;align-items:start;gap:20px;margin-bottom:18px}
+.dialoghead h2{margin:0;font-size:25px}
+.close{border:none;border-radius:10px;background:#f5ecff;color:#631db6;font-size:20px;padding:5px 12px}
+.formInput{border:1px solid #d8c7ed;padding:14px;border-radius:10px;font:inherit;width:100%}
+@media(max-width:560px){.modal{padding:8px;align-items:flex-start;overflow-y:auto}.dialog{max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;padding:15px 15px calc(15px + env(safe-area-inset-bottom,0px))}}
+/* Production invite form, styled to the design's dialog (integration layer) */
+.inviteIntro{color:#655b75;margin:0}
+.inviteLabel{display:block;margin:16px 0 7px;font-weight:750}
+.inviteOpt{color:#8b8095;font-weight:500;font-size:12px}
+.inviteTerms{display:flex;gap:9px;align-items:flex-start;margin:16px 0 4px;font-size:13px;color:#4c415c}
+.inviteTerms input{margin-top:2px;width:16px;height:16px;accent-color:#651bc3;flex:none}
+.inviteTerms a{color:#6121b9;text-decoration:underline}
+.inviteSubmit{margin-top:14px}
+.inviteMessage{min-height:20px;font-size:13px;font-weight:650;color:#5729ad;margin:12px 0 0}
+.inviteNote{font-size:12px;color:#8b8095;margin:8px 0 0;line-height:1.55}
+.inviteNote a{color:#6121b9;text-decoration:underline}
+
+</style>
+<script>window.PROOFARO_INVITE_ENDPOINT="https://formsubmit.co/ajax/df25c6b83a284d12469f08ade02fac2b";</script>
+<script>
+const dialog=document.getElementById('modal'), target=document.getElementById('modalContent');
+function show(type){document.getElementById('dialogTitle').textContent='Request an invitation';document.getElementById('dialogEyebrow').textContent='Free during early access';
+target.innerHTML=document.getElementById('invite-form-template').innerHTML;wireInviteForm();
+dialog.classList.add('open');document.body.style.overflow='hidden';document.getElementById('close').focus()}
+let lastOpener=null;document.querySelectorAll('[data-open]').forEach(n=>n.addEventListener('click',()=>{lastOpener=n;show(n.dataset.open)}));function dialogFocusables(){return [...dialog.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),video[controls],[tabindex]:not([tabindex="-1"])')].filter(el=>el.getClientRects().length>0)}function close(){if(!dialog.classList.contains('open'))return;const v=document.getElementById('productDemoVideo');if(v){v.pause()}dialog.classList.remove('open');target.innerHTML='';document.getElementById('dialogTitle').textContent='';document.getElementById('dialogEyebrow').textContent='';document.body.style.overflow='';if(lastOpener&&document.contains(lastOpener))lastOpener.focus()}document.getElementById('close').onclick=close;dialog.addEventListener('click',e=>{if(e.target===dialog)close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close();else if(e.key==='Tab'&&dialog.classList.contains('open')){const f=dialogFocusables();if(!f.length){e.preventDefault();return}const first=f[0],last=f[f.length-1];if(e.shiftKey){if(document.activeElement===first||!dialog.contains(document.activeElement)){e.preventDefault();last.focus()}}else if(document.activeElement===last||!dialog.contains(document.activeElement)){e.preventDefault();first.focus()}}});
+</script>
+<script>
+/* Production invite submission (FormSubmit ajax endpoint), wired into the design's dialog. */
+function wireInviteForm(){
+ const form=document.getElementById('invite-form');if(!form||form.dataset.wired)return;form.dataset.wired='1';
+ const msg=document.getElementById('invite-message');
+ const gcSubmit=()=>{try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:'events/email_submitted',title:'email_submitted',event:true});}catch(e){}};
+ const roleSel=document.getElementById('invite-role'),otherWrap=document.getElementById('invite-role-other-wrap'),otherInput=document.getElementById('invite-role-other');
+ roleSel.addEventListener('change',()=>{const o=roleSel.value==='Other';otherWrap.hidden=!o;if(o)otherInput.focus();});
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();if(!form.reportValidity())return;
+  if(roleSel.value==='Other'&&!otherInput.value.trim()){msg.textContent='Please tell us what you do \u2014 this is where new segments come from.';otherInput.focus();return;}
+  const termsBox=document.getElementById('invite-terms');if(termsBox&&!termsBox.checked){msg.textContent='Please agree to the Terms and Privacy Policy to continue.';termsBox.focus();return;}
+  const request={email:form.elements.email.value.trim(),operating_system:form.elements.operating_system.value,role:form.elements.role.value,terms_accepted:termsBox&&termsBox.checked?'yes':'',_honey:form.elements['_honey'].value};
+  if(request.role==='Other')request.role_other=otherInput.value.trim();const cm=form.elements.common_mistake.value.trim();if(cm)request.common_mistake=cm;
+  const endpoint=window.PROOFARO_INVITE_ENDPOINT;
+  if(!endpoint){msg.textContent='Preview only: invitation request is not sent. Connect the approved request endpoint before launch.';return;}
+  const submit=form.querySelector('[type=submit]');submit.disabled=true;
+  msg.textContent='Submitting request\u2026';
+  const slowNote=setTimeout(()=>{msg.textContent='Still sending \u2014 the request service is slow today; this can take up to a minute. Please keep this open.';},10000);
+  try{
+   const send=fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(request),keepalive:true});
+   const limit=new Promise(resolve=>setTimeout(()=>resolve(null),25000));
+   const response=await Promise.race([send,limit]);
+   clearTimeout(slowNote);
+   if(response===null){
+    send.then(r=>{if(r&&r.ok){gcSubmit();msg.textContent='Request received. Access is granted only after approval.';form.reset();}}).catch(()=>{});
+    msg.textContent='This is taking longer than usual \u2014 your request is still being confirmed, so we cannot say yet that it reached us. If no acknowledgement email arrives within about 15 minutes, please email invites@proofaro.ai.';
+   }else{
+    if(!response.ok)throw new Error('Request not accepted');
+    gcSubmit();msg.textContent='Request received. Access is granted only after approval.';
+    form.reset();
+   }
+  }catch(err){clearTimeout(slowNote);msg.textContent='Could not submit your request. Please try again, or email invites@proofaro.ai.';}
+  finally{submit.disabled=false;}
+ });
+ const em=document.getElementById('invite-email');if(em)em.focus();
+}
+</script>
+<script>if(location.hash==="#invite"){var _b=document.querySelector("[data-open=\"invite\"]");if(_b)_b.click();}</script>
+<script>
+window.goatcounter = {
+    referrer: function() {
+        return goatcounter.get_query('ref') ||
+            goatcounter.get_query('utm_campaign') ||
+            goatcounter.get_query('utm_source') ||
+            document.referrer
+    },
+}
+</script>
+<script data-goatcounter="https://proofaro.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>document.querySelectorAll("[data-back]").forEach(function(a){a.addEventListener("click",function(e){try{var r=document.referrer;if(window.history.length>1&&r&&new URL(r).origin===location.origin){e.preventDefault();history.back();}}catch(_){}});});</script><style>/* mobile header: CTA cluster (Free tools + Invite + platform pill) wrapped rows, header grows to fit */
+@media(max-width:560px){.nav,.navin{height:auto!important;min-height:0}.navCta{flex-direction:row!important;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px 8px}}</style>
+<style>/* mobile: dialogs become full-screen sheets — no edge gaps, nothing floating above, bottom line reachable */
+@media(max-width:600px){.modal{padding:0}.dialog{width:100%;max-width:100%;height:100%;max-height:none;border-radius:0;box-shadow:none;padding:22px 18px calc(22px + env(safe-area-inset-bottom,0px))}}</style>
+</body>
+</html>
