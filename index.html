@@ -37,12 +37,13 @@
 @font-face{font-family:Inter;src:url(assets/fonts/inter-latin-600.woff2) format("woff2");font-weight:600;font-display:swap}
 @font-face{font-family:Inter;src:url(assets/fonts/inter-latin-800.woff2) format("woff2");font-weight:800;font-display:swap}
 @font-face{font-family:'Playfair Display';src:url(assets/fonts/playfair-latin-var.woff2) format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:'Source Serif 4';src:url(assets/fonts/source-serif-4-latin-900.woff2) format("woff2");font-weight:900;font-display:swap}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;color:#1A0A35;background:#fff;-webkit-font-smoothing:antialiased}
 a{color:#642DF4}
-/* headlines: heavy serif display face matching the final design (Playfair Display, self-hosted) */
-.heroHeadA h1,.heroHeadB h1,.secHead,.fcard h3,.toolCard h3,.ctaBand h2{font-family:'Playfair Display',Georgia,'Times New Roman',serif}
+/* headlines: Source Serif 4 Black (self-hosted, OFL) — one serif across hero and section headings */
+.heroHeadA h1,.heroHeadB h1,.secHead,.fcard h3,.toolCard h3,.ctaBand h2{font-family:'Source Serif 4',Georgia,'Times New Roman',serif}
 h1,h2,.heroHeadB h1{font-variant-numeric:lining-nums}
 button{font:inherit;cursor:pointer}
 button:focus-visible,a:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #b277ef;outline-offset:3px}
@@ -71,7 +72,7 @@ html[data-hero="a"] .heroHeadB{display:none}
 @media(min-width:1024px){.heroHeadA h1{white-space:nowrap}}
 @media(max-width:1023px){.heroHeadA h1{font-size:clamp(32px,5.2vw,48px)}}
 .heroHeadB{position:relative;width:100%;max-width:1260px;margin:0 auto;padding:4px 108px 0}
-.heroHeadB h1{font-size:clamp(38px,5.1vw,74px);line-height:1.14;letter-spacing:-.015em;font-weight:800;margin:0 0 10px}
+.heroHeadB h1{font-family:'Source Serif 4',Georgia,serif;font-size:clamp(38px,5.1vw,74px);line-height:1.14;letter-spacing:-.01em;font-weight:900;margin:0 0 10px}
 .heroHeadB .amt{background:#EFE7FF;border-radius:14px;padding:.04em .14em .06em;display:inline-block;line-height:1;margin:.06em 0;white-space:nowrap;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .heroHeadB .amt:first-of-type{position:relative;z-index:0}
 .heroHeadB .sub{font-size:clamp(19px,2.05vw,29px);line-height:1.4;color:#3d3652;font-weight:500;margin:0}
