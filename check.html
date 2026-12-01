@@ -411,7 +411,7 @@ window.goatcounter = {
 <script data-goatcounter="https://proofaro.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script>document.querySelectorAll("[data-back]").forEach(function(a){a.addEventListener("click",function(e){try{var r=document.referrer;if(window.history.length>1&&r&&new URL(r).origin===location.origin){e.preventDefault();history.back();}}catch(_){}});});</script>
 <script src="assets/whatsapp.js?v=be23e6d"></script>
-<script src="assets/checker.js?v=110c5e6"></script>
+<script src="assets/checker.js?v=464b717"></script>
 <script>
 (function(){
 "use strict";
@@ -428,9 +428,9 @@ function gc(name){try{if(window.goatcounter&&window.goatcounter.count)window.goa
 function words(t){return (String(t||'').trim().match(/\S+/g)||[]).length}
 function updCounts(){
  var tw=words(tEl.value),dw=words(dEl.value);
- tCount.textContent=tw+' words'+(tw>T_LIMIT?' — only the first 40,000 words will be checked':'');
+ tCount.textContent=tw+' words'+(tw>T_LIMIT?' — longer than this free check handles':'');
  tCount.classList.toggle('over',tw>T_LIMIT);
- dCount.textContent=dw+' words'+(dw>D_LIMIT?' — only the first 3,000 words will be checked':'');
+ dCount.textContent=dw+' words'+(dw>D_LIMIT?' — longer than this free check handles':'');
  dCount.classList.toggle('over',dw>D_LIMIT);
 }
 /* A shown verdict belongs to the exact text that produced it. Any edit to
@@ -453,9 +453,9 @@ function marked(text,span,cls){
  if(!span)return esc(text);
  return esc(text.slice(0,span[0]))+'<mark class="'+cls+'">'+esc(text.slice(span[0],span[1]))+'</mark>'+esc(text.slice(span[1]));
 }
-var TYPE_LABEL={Amount:'Amount',Date:'Date or deadline',Name:'Owner or name',Quantity:'Quantity or scope',Promise:'Promise',Direction:'Direction'};
+var TYPE_LABEL={Amount:'Amount',Date:'Date or deadline',Name:'Owner or name',Quantity:'Quantity or scope',Percentage:'Percentage',Currency:'Currency',Promise:'Promise',Direction:'Direction'};
 function cardHTML(f,i){
- var top='<p class="flagTop">'+TYPE_LABEL[f.type]+(f.beta?'<span class="betaTag">Beta</span>':' · '+(f.confidence==='High'?'High confidence':'<span class="confLow">Low confidence</span>'))+'</p>';
+ var top='<p class="flagTop">'+(f.currencyOnly?'Currency':(TYPE_LABEL[f.type]||f.type))+(f.beta?'<span class="betaTag">Beta</span>':' · '+(f.confidence==='High'?'High confidence':'<span class="confLow">Low confidence</span>'))+'</p>';
  var lines='';
  if(f.dropped){
   lines+='<p class="flagLine"><span class="flagLabel">Missing from your draft:</span> this was said in the meeting but never made it into the draft.</p>';
@@ -479,12 +479,21 @@ function cardHTML(f,i){
   lines+='<p class="flagLine"><span class="flagLabel">Meeting said:</span> nothing in the meeting record mentions this.</p>';
  }
  var btns='<div class="flagBtns">';
- if(f.fix)btns+='<button class="smallBtn" type="button" data-copy="'+i+'">Copy fix</button>';
+ if(f.fix&&(f.confidence==='High'||f.negotiated||f.capped))btns+='<button class="smallBtn" type="button" data-copy="'+i+'">Copy fix</button>';
  btns+='<button class="smallBtn" type="button" data-dismiss="'+i+'">Not a mismatch</button>';
  btns+='<button class="smallBtn wrongBtn" type="button" data-wrong="'+i+'">Was this wrong?</button></div>';
  return '<article class="flagCard'+(f.confidence==='Low'?' low':'')+'" data-card="'+i+'">'+top+lines+btns+'</article>';
 }
 function render(res){
+ if(res.stats&&(res.stats.truncatedTranscript||res.stats.truncatedDraft)){
+  // an over-limit input gets the over-limit message, never a verdict:
+  // "No mismatches found" over text that was cut off is false reassurance
+  lastResult=null; visibleCount=0; dismissedFlags=new Set(); wrongFlags=new Set();
+  results.innerHTML='<div class="cleanCard"><p>That’s longer than this free check handles. Try a shorter part.</p></div>';
+  truncNote.innerHTML=''; cta.hidden=true;
+  document.getElementById('printReport').innerHTML='';
+  return;
+ }
  lastResult=res; dismissedFlags=new Set(); wrongFlags=new Set();
  var flags=res.flags,high=flags.filter(function(f){return f.confidence==='High'||f.negotiated||f.capped}),low=flags.filter(function(f){return !(f.confidence==='High'||f.negotiated||f.capped)});
  visibleCount=flags.length;
@@ -497,10 +506,7 @@ function render(res){
   if(low.length)html+='<details class="worthFold"><summary>Worth a look ('+low.length+')</summary>'+low.map(function(f){return cardHTML(f,flags.indexOf(f))}).join('')+'</details>';
  }
  results.innerHTML=html;
- var notes=[];
- if(res.stats.truncatedTranscript)notes.push('Only the first 40,000 words of the transcript were checked.');
- if(res.stats.truncatedDraft)notes.push('Only the first 3,000 words of the draft were checked.');
- truncNote.innerHTML=notes.length?'<div class="truncNote">'+notes.join(' ')+'</div>':'';
+ truncNote.innerHTML='';
  cta.hidden=false;
  buildPrint(res);
 }

@@ -620,7 +620,7 @@ window.goatcounter = {
 }
 </script>
 <script data-goatcounter="https://proofaro.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<script src="assets/checker.js?v=7255b76"></script>
+<script src="assets/checker.js?v=464b717"></script>
 <script>
 /* Hero checker (spec section 5). Reuses the /check engine (window.ProofaroChecker) —
    identical results for the same input; nothing pasted leaves the browser. */
@@ -641,11 +641,11 @@ function marked(text,span,cls){
  if(!span)return esc(text);
  return esc(text.slice(0,span[0]))+'<mark class="'+cls+'">'+esc(text.slice(span[0],span[1]))+'</mark>'+esc(text.slice(span[1]));
 }
-var TYPE_LABEL={Amount:'Amount',Date:'Date or deadline',Name:'Owner or name',Quantity:'Quantity or scope',Promise:'Promise',Direction:'Direction'};
+var TYPE_LABEL={Amount:'Amount',Date:'Date or deadline',Name:'Owner or name',Quantity:'Quantity or scope',Percentage:'Percentage',Currency:'Currency',Promise:'Promise',Direction:'Direction'};
 function fmtTs(t){return String(t||'').replace(/^00:/,'');}
 function isHigh(f){return f.confidence==='High'||f.negotiated||f.capped}
 function cardHTML(f,idx,low){
- var top='<p class="flagTop">'+TYPE_LABEL[f.type]+(f.beta?'<span class="betaTag">Beta</span>':'')+(low?'<span class="worthTag">Worth a look</span>':'')+'</p>';
+ var top='<p class="flagTop">'+(f.currencyOnly?'Currency':(TYPE_LABEL[f.type]||f.type))+(f.beta?'<span class="betaTag">Beta</span>':'')+(low?'<span class="worthTag">Worth a look</span>':'')+'</p>';
  var lines='';
  if(f.dropped){
   lines+='<p class="flagLine"><span class="flagLabel">Missing from your email:</span> this was said in the meeting but never made it into your email.</p>';
@@ -673,6 +673,14 @@ function cardHTML(f,idx,low){
 }
 function render(res){
  shown=true;lastFlags=res.flags;
+ if(res.stats&&(res.stats.truncatedTranscript||res.stats.truncatedDraft)){
+  // an over-limit input gets the over-limit message, never a verdict:
+  // a clean card here would be false reassurance about text never read
+  results.innerHTML='<div class="cleanCard"><p><strong>That’s longer than this free check handles. Try a shorter part.</strong></p></div>';
+  results.hidden=false;follow.hidden=true;if(tag)tag.classList.add('off');
+  results.scrollIntoView({behavior:'smooth',block:'nearest'});
+  return;
+ }
  var flags=res.flags;
  var html='';
  if(!flags.length){
@@ -682,10 +690,6 @@ function render(res){
   flags.forEach(function(f,i){if(isHigh(f))html+=cardHTML(f,i,false);});
   flags.forEach(function(f,i){if(!isHigh(f))html+=cardHTML(f,i,true);});
  }
- var notes=[];
- if(res.stats&&res.stats.truncatedTranscript)notes.push('Only the first 40,000 words of the transcript were checked.');
- if(res.stats&&res.stats.truncatedDraft)notes.push('Only the first 3,000 words of the draft were checked.');
- if(notes.length)html+='<div class="truncNote">'+notes.join(' ')+'</div>';
  results.innerHTML=html;
  results.hidden=false;
  follow.hidden=false;

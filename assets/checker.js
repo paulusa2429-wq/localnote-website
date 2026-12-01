@@ -50,6 +50,10 @@
     else if (w.length > 4 && /ed$/.test(w)) w = w.slice(0, -2);
     else if (w.length > 4 && /ly$/.test(w)) w = w.slice(0, -2);
     else if (w.length > 3 && /s$/.test(w) && !/ss$/.test(w)) w = w.slice(0, -1);
+    // a bare verb and its -ed form must meet: "include" vs "included"
+    // (likewise provide/provided, agree/agreed) — the -ed branch above
+    // already strips to the same root, so drop the silent final e too
+    else if (w.length > 4 && /e$/.test(w)) w = w.slice(0, -1);
     return w;
   }
   function tokens(text) {
@@ -297,11 +301,17 @@
     // lines until the block ends (a blank line, or a line with its own
     // speaker/time). Without this, pasted TXT exports lose their times.
     var pending = null;
+    var pendingTs = null;
     for (var i = 0; i < lines.length; i++) {
       var line = lines[i].trim();
-      if (!line) { pending = null; continue; }
+      if (!line) { pending = null; pendingTs = null; continue; }
       // pasted subtitle text: header / timing / cue-number lines are not sentences
       if (/^WEBVTT/i.test(line) || /^NOTE\b/.test(line) || /^STYLE\b/.test(line) || /^REGION\b/.test(line)) continue;
+      // a subtitle timing line is not a sentence, but its start time belongs
+      // to the cue text that follows — keep it (pasted .vtt/.srt used to lose
+      // every timestamp here, although the upload copy promises they stay)
+      var tlm = line.match(/(\d{1,2}:\d{2}(?::\d{2})?)(?:[.,]\d+)?\s*-->/);
+      if (tlm) { pendingTs = tlm[1]; continue; }
       if (/-->/.test(line) && /\d{1,2}:\d{2}/.test(line)) continue;
       if (/^\d{1,4}$/.test(line) && /-->/.test(text)) continue;
       // a <v Name> voice tag names the speaker (Teams VTT); capture it before
@@ -320,6 +330,24 @@
       // "Speaker 12:04:" style: speaker label that itself carries a time
       if (!ts && speaker && /\d/.test(speaker)) { speaker = null; }
       if (!speaker && vname && !NAME_STOP[vname]) speaker = vname;
+      if (!ts && pendingTs) ts = pendingTs;
+      // Otter paste shape: the speaker's name alone on one line and the
+      // time alone on the next ("Maya Chen" / "0:25") — join the pair into
+      // the pending header so the words after it keep both
+      if (!speaker && !ts) {
+        var nmO = line.match(/^([A-Z][A-Za-z.'-]+(?: [A-Z][A-Za-z.'-]+){0,2})$/);
+        if (nmO && !NAME_STOP[nmO[1]]) {
+          var joinedHead = false;
+          for (var nx2 = i + 1; nx2 < lines.length; nx2++) {
+            var nl2 = lines[nx2].trim();
+            if (!nl2) continue;
+            var ntm2 = nl2.match(/^\[?(\d{1,2}:\d{2}(?::\d{2})?)\]?$/);
+            if (ntm2) { pending = { speaker: nmO[1], ts: ntm2[1] }; i = nx2; joinedHead = true; }
+            break;
+          }
+          if (joinedHead) continue;
+        }
+      }
       var sents = splitSentences(line);
       if (!sents.length) {
         // a bare name+time header line: carry it forward to its text lines
@@ -635,6 +663,11 @@
       if (bv >= 1900 && bv <= 2100 && m[0].indexOf(',') === -1 && m[0].indexOf('.') === -1) continue;
       var bSpan = [m.index, m.index + m[0].length];
       if (usedSpans.some(function (sp) { return bSpan[0] >= sp[0] && bSpan[1] <= sp[1]; })) continue;
+      // an identifier is not an amount: "item number 1800", "order 2400",
+      // "room 1200" name a thing, they do not price it (the digit-counts
+      // branch above guards its own pattern the same way)
+      var bPre = work.slice(Math.max(0, m.index - 20), m.index);
+      if (/(?:item|number|no|sku|line|part|model|ref|invoice|order|ticket|case|phase|step|room|page|chapter|version|floor|suite|unit|level|tier)\s*#?\s*$/i.test(bPre)) continue;
       if (bv >= 1000 || MONEY_CTX.test(s)) facts.money.push({ value: bv, raw: s.slice(bSpan[0], bSpan[1]), span: bSpan });
     }
     // currency + billing period ride along with every money fact
@@ -659,10 +692,17 @@
     }
     // promise markers + inclusion / billed
     facts.promise = /\b(we|i|you|he|she|they)\s*(will|’ll|'ll)\b/i.test(s) || /\bwill\s+(deliver|send|provide|include|complete|finish|ship|give|get|have|be|make|set up|prepare|cover|handle)\b/i.test(s) || /\bincludes?\b|\bincluding\b|\bincluded\b/i.test(s) || /\bfree\b/i.test(s) || /\bguarantee[ds]?\b/i.test(s) || /\bagreed to\b/i.test(s) || /\bwe promise\b/i.test(s);
-    var inc = s.match(/\b(included|includes|including)\b[^.]*?\b(at no extra charge|at no extra cost|free of charge)\b|\b(included|includes|including)\b|no extra charge|at no extra cost/i);
+    // the bare verb counts too: "We include onboarding in the price" is the
+    // same statement as "onboarding is included" — missing it was a missed
+    // catch. A NEGATED include ("does not include", "won't include") is a
+    // billed-side statement, never an inclusion.
+    var negInc = s.match(/\b(?:not|n't|never)\s+includ\w*/i);
+    var inc = negInc ? null : s.match(/\b(included|includes|including|include)\b[^.]*?\b(at no extra charge|at no extra cost|free of charge)\b|\b(included|includes|including|include)\b|no extra charge|at no extra cost/i);
     if (inc) facts.included = { raw: inc[0], span: [inc.index, inc.index + inc[0].length] };
-    var bil = s.match(/billed separately|charged separately|not included|billed as an extra|charged extra|billed on top|charged on top|\bexcluded\b/i);
+    var bil = s.match(/billed separately|charged separately|not included|billed as an extra|charged as an extra|charged extra|billed on top|charged on top|\bexcluded\b|\bextra charge\b/i);
+    if (bil && /^extra charge$/i.test(bil[0]) && /\bno\s*$/i.test(s.slice(0, bil.index))) bil = null; // "no extra charge" is the included side speaking
     if (bil) facts.billed = { raw: bil[0], span: [bil.index, bil.index + bil[0].length] };
+    if (negInc && !facts.billed) facts.billed = { raw: negInc[0], span: [negInc.index, negInc.index + negInc[0].length] };
     // zero / absence facts: "no setup fee", "no charge for onboarding", "onboarding is free"
     var ZF = [
       /\bno\s+([a-z][a-z-]*(?:\s+[a-z][a-z-]*){0,2}?)\s+(?:fees?|charges?|costs?)\b/gi,
@@ -1088,6 +1128,25 @@
       });
     });
 
+    // rate × period derivations: "$2,000 a month for six months" states a
+    // $12,000 total without ever writing it. A draft total equal to
+    // rate × periods is the same money spelled out — never a mismatch —
+    // and a differently-framed draft total for the same rate and span is
+    // measured against the derived total, never against the rate itself
+    // (the fix must never rewrite a correct $12,000 into $2,000).
+    var derivedTotals = [];
+    meeting.forEach(function (ms) {
+      ms.facts.money.forEach(function (f, fi) {
+        if (!f.period || ['month', 'year', 'week', 'quarter'].indexOf(f.period) === -1) return;
+        if (f.history || f.rejected || f.conditional || f.retired || f.example) return;
+        var dm = ms.text.match(new RegExp('\\b(?:for|over)\\s+(a|an|\\d+|' + NUMWORD + ')\\s+' + f.period + 's?\\b', 'i'));
+        if (!dm) return;
+        var n = /^\d+$/.test(dm[1]) ? parseInt(dm[1], 10) : (/^(a|an)$/i.test(dm[1]) ? 1 : wordVal(dm[1]));
+        if (!n || n < 2) return;
+        derivedTotals.push({ total: f.value * n, s: ms, f: f, fi: fi, n: n, unit: f.period });
+      });
+    });
+
     var flags = [];
     function addFlag(f) {
       var FRAG = /^\s*(hundred|thousand|million|billion|dozen)\s*$/i;
@@ -1222,7 +1281,7 @@
         var cDiff = mf.currency && mFact.currency && mf.currency !== mFact.currency;
         var pDiff = mf.period && mFact.period && mf.period !== mFact.period;
         if (cDiff || pDiff) {
-          addFlag({ type: 'Amount', beta: false, confidence: conf, draftIndex: d.index, draftSentence: d.text, draftSpan: fullSpanOf(mf), draftFactText: fullRawOf(d.text, mf), meetingSentence: ms.text, meetingSpan: fullSpanOf(mFact), meetingFactText: fullRawOf(ms.text, mFact), timestamp: ms.timestamp, fix: fixFor(d.text, fullSpanOf(mf), formatLike(fullRawOf(d.text, mf), mFact) + (pDiff ? ' ' + mFact.periodRaw : '')) });
+          addFlag({ type: 'Amount', currencyOnly: !!(cDiff && !pDiff), beta: false, confidence: conf, draftIndex: d.index, draftSentence: d.text, draftSpan: fullSpanOf(mf), draftFactText: fullRawOf(d.text, mf), meetingSentence: ms.text, meetingSpan: fullSpanOf(mFact), meetingFactText: fullRawOf(ms.text, mFact), timestamp: ms.timestamp, fix: fixFor(d.text, fullSpanOf(mf), formatLike(fullRawOf(d.text, mf), mFact) + (pDiff ? ' ' + mFact.periodRaw : '')) });
         }
         return;
       }
@@ -1239,7 +1298,7 @@
         var curDiff = mf.currency && mFact.currency && mf.currency !== mFact.currency;
         if (Math.abs(annD - annM) <= Math.max(annM * 0.01, 12)) {
           if (curDiff) {
-            addFlag({ type: 'Amount', beta: false, confidence: conf, draftIndex: d.index, draftSentence: d.text, draftSpan: fullSpanOf(mf), draftFactText: fullRawOf(d.text, mf), meetingSentence: ms.text, meetingSpan: fullSpanOf(mFact), meetingFactText: fullRawOf(ms.text, mFact), timestamp: ms.timestamp, fix: fixNumFor(d.text, mf.span, mf.raw, convFact) });
+            addFlag({ type: 'Amount', currencyOnly: true, beta: false, confidence: conf, draftIndex: d.index, draftSentence: d.text, draftSpan: fullSpanOf(mf), draftFactText: fullRawOf(d.text, mf), meetingSentence: ms.text, meetingSpan: fullSpanOf(mFact), meetingFactText: fullRawOf(ms.text, mFact), timestamp: ms.timestamp, fix: fixNumFor(d.text, mf.span, mf.raw, convFact) });
           }
           return;
         }
@@ -2220,7 +2279,7 @@
               var aDiff = Math.abs(aggPick.f.value - mf.value) >= 0.005;
               var acDiff = !!(mf.currency && aggPick.f.currency && mf.currency !== aggPick.f.currency);
               var apDiff = !!(mf.period && aggPick.f.period && mf.period !== aggPick.f.period);
-              if (aDiff || acDiff || apDiff) addFlag({ type: 'Amount', beta: false, confidence: aggFacts.length === 1 ? 'High' : 'Low', draftIndex: d.index, draftSentence: d.text, draftSpan: mf.span, draftFactText: mf.raw, meetingSentence: aggPick.s.text, meetingSpan: aggPick.f.span, meetingFactText: aggPick.f.raw, timestamp: aggPick.s.timestamp, fix: fixNumFor(d.text, mf.span, mf.raw, aggPick.f) });
+              if (aDiff || acDiff || apDiff) addFlag({ type: 'Amount', currencyOnly: !!(!aDiff && acDiff && !apDiff), beta: false, confidence: aggFacts.length === 1 ? 'High' : 'Low', draftIndex: d.index, draftSentence: d.text, draftSpan: mf.span, draftFactText: mf.raw, meetingSentence: aggPick.s.text, meetingSpan: aggPick.f.span, meetingFactText: aggPick.f.raw, timestamp: aggPick.s.timestamp, fix: fixNumFor(d.text, mf.span, mf.raw, aggPick.f) });
               return;
             }
             var compFacts = [];
@@ -2233,6 +2292,30 @@
               }
             }
             if (cHit) return;
+          }
+          // rate × period: this draft amount may be the TOTAL for a
+          // stated rate over a stated number of periods. It counts as
+          // that total when the draft frames it as one: total wording,
+          // the duration restated, or the rate itself restated beside it.
+          var der = null;
+          if (!mf.period && derivedTotals.length) {
+            for (var dvi = 0; dvi < derivedTotals.length; dvi++) {
+              var dv = derivedTotals[dvi];
+              if (mf.currency && dv.f.currency && mf.currency !== dv.f.currency) continue;
+              var framedDer = totalFramed(d.text, mf)
+                || new RegExp('\\b(?:for|over)\\s+(a|an|\\d+|' + NUMWORD + ')\\s+' + dv.unit + 's?\\b', 'i').test(d.text)
+                || df.money.some(function (x) { return x !== mf && Math.abs(x.value - dv.f.value) < 0.005 && x.period === dv.f.period; });
+              if (!framedDer) continue;
+              der = dv; break;
+            }
+          }
+          if (der) {
+            matchedMs[der.s.index] = 1; matchedMoneyMs[der.s.index] = 1; accountedMF[der.s.index + ':' + der.fi] = 1;
+            var derOff = Math.abs(mf.value - der.total) > Math.max(0.5, der.total * 0.005);
+            if (derOff && !floorHit(mf)) {
+              addFlag({ type: 'Amount', beta: false, confidence: 'High', draftIndex: d.index, draftSentence: d.text, draftSpan: mf.span, draftFactText: mf.raw, meetingSentence: der.s.text, meetingSpan: fullSpanOf(der.f), meetingFactText: fullRawOf(der.s.text, der.f), timestamp: der.s.timestamp, fix: fixNumFor(d.text, mf.span, mf.raw, { value: der.total, currency: mf.currency || der.f.currency }) });
+            }
+            return;
           }
           // zero / absence: the meeting said this fee does not exist
           var fk = draftFeeKey(d.text, mf.span);
@@ -2324,20 +2407,20 @@
           }
         });
       }
-      // --- percent (reported as Quantity) ---
+      // --- percent (reported as Percentage) ---
       if (df.percent.length) {
         df.percent.forEach(function (pf) {
           // superseded percent: the same item was re-quoted later in
           // the meeting — the chain's operative percent is the truth
           var psup = percentSuperseded(pf, d);
           if (psup) {
-            addFlag({ type: 'Quantity', beta: false, confidence: supConfidence(psup), superseded: true, draftIndex: d.index, draftSentence: d.text, draftSpan: pf.span, draftFactText: pf.raw, meetingSentence: psup.s.text, meetingSpan: psup.f.span, meetingFactText: psup.f.raw, timestamp: psup.s.timestamp, fix: fixNumFor(d.text, pf.span, pf.raw, psup.f) });
+            addFlag({ type: 'Percentage', beta: false, confidence: supConfidence(psup), superseded: true, draftIndex: d.index, draftSentence: d.text, draftSpan: pf.span, draftFactText: pf.raw, meetingSentence: psup.s.text, meetingSpan: psup.f.span, meetingFactText: psup.f.raw, timestamp: psup.s.timestamp, fix: fixNumFor(d.text, pf.span, pf.raw, psup.f) });
             return;
           }
           // uncertain chain (see money): Low flag, both lines shown
           var punc = percentUncertain(pf, d);
           if (punc) {
-            addFlag({ type: 'Quantity', beta: false, confidence: 'Low', uncertain: true, draftIndex: d.index, draftSentence: d.text, draftSpan: pf.span, draftFactText: pf.raw, meetingSentence: punc.offer.s.text, meetingSpan: punc.offer.f.span, meetingFactText: punc.offer.f.raw, timestamp: punc.offer.s.timestamp, earlierSentence: punc.standing.s.text, earlierSpan: punc.standing.f.span, earlierFactText: punc.standing.f.raw, earlierTimestamp: punc.standing.s.timestamp, fix: null });
+            addFlag({ type: 'Percentage', beta: false, confidence: 'Low', uncertain: true, draftIndex: d.index, draftSentence: d.text, draftSpan: pf.span, draftFactText: pf.raw, meetingSentence: punc.offer.s.text, meetingSpan: punc.offer.f.span, meetingFactText: punc.offer.f.raw, timestamp: punc.offer.s.timestamp, earlierSentence: punc.standing.s.text, earlierSpan: punc.standing.f.span, earlierFactText: punc.standing.f.raw, earlierTimestamp: punc.standing.s.timestamp, fix: null });
             return;
           }
           var cands = candsFor('percent', pf.span);
@@ -2355,7 +2438,7 @@
             var pFin = supersededPercent[cands[pci].s.index + ':' + cands[pci].s.facts.percent.indexOf(pm)];
             if (pFin) { pm = pFin.f; pmS = pFin.s; }
             if (Math.abs(pm.value - pf.value) < 0.005) return; // the draft matches the operative value
-            addFlag({ type: 'Quantity', beta: false, confidence: confOf(cands[pci].sc), draftIndex: d.index, draftSentence: d.text, draftSpan: pf.span, draftFactText: pf.raw, meetingSentence: pmS.text, meetingSpan: pm.span, meetingFactText: pm.raw, timestamp: pmS.timestamp, fix: fixNumFor(d.text, pf.span, pf.raw, pm) });
+            addFlag({ type: 'Percentage', beta: false, confidence: confOf(cands[pci].sc), draftIndex: d.index, draftSentence: d.text, draftSpan: pf.span, draftFactText: pf.raw, meetingSentence: pmS.text, meetingSpan: pm.span, meetingFactText: pm.raw, timestamp: pmS.timestamp, fix: fixNumFor(d.text, pf.span, pf.raw, pm) });
             return;
           }
         });
@@ -2618,13 +2701,28 @@
         }
       }
       // --- inclusion flip: said included, draft bills separately (or reverse) ---
+      // The counterpart is an OPPOSITE-polarity sentence about the same
+      // thing. Best sentence score wins, but one shared content word (the
+      // item's own name — "onboarding") also qualifies: a meeting that
+      // states both polarities about different items must pair each draft
+      // line with its own item, and a short draft line must not fall under
+      // the score threshold just because it also carries a price.
       var fc = null;
-      meeting.forEach(function (ms) { if (ms.facts.included || ms.facts.billed) { var sc = score(d, ms); if (!fc || sc > fc.sc) fc = { s: ms, sc: sc }; } });
-      if (fc && fc.sc >= 0.16) {
-        if (fc.s.facts.included && df.billed) {
-          addFlag({ type: 'Promise', beta: true, confidence: 'High', draftIndex: d.index, draftSentence: d.text, draftSpan: df.billed.span, draftFactText: df.billed.raw, meetingSentence: fc.s.text, meetingSpan: fc.s.facts.included.span, meetingFactText: fc.s.facts.included.raw, timestamp: fc.s.timestamp, fix: fixFor(d.text, df.billed.span, fc.s.facts.included.raw) });
-        } else if (fc.s.facts.billed && df.included) {
-          addFlag({ type: 'Promise', beta: true, confidence: 'High', draftIndex: d.index, draftSentence: d.text, draftSpan: df.included.span, draftFactText: df.included.raw, meetingSentence: fc.s.text, meetingSpan: fc.s.facts.billed.span, meetingFactText: fc.s.facts.billed.raw, timestamp: fc.s.timestamp, fix: fixFor(d.text, df.included.span, fc.s.facts.billed.raw) });
+      var FLIP_WORDS = { includ: 1, bill: 1, separate: 1, charg: 1, extra: 1 };
+      meeting.forEach(function (ms) {
+        var opp = df.billed ? ms.facts.included : (df.included ? ms.facts.billed : null);
+        if (!opp) return;
+        var sc = score(d, ms);
+        var shared = false;
+        for (var ftw in d.toks) { if (ms.toks[ftw] && !FLIP_WORDS[ftw]) { shared = true; break; } }
+        if (sc < 0.16 && !shared) return;
+        if (!fc || sc > fc.sc) fc = { s: ms, sc: sc, f: opp };
+      });
+      if (fc) {
+        if (df.billed) {
+          addFlag({ type: 'Promise', beta: true, confidence: 'High', draftIndex: d.index, draftSentence: d.text, draftSpan: df.billed.span, draftFactText: df.billed.raw, meetingSentence: fc.s.text, meetingSpan: fc.f.span, meetingFactText: fc.f.raw, timestamp: fc.s.timestamp, fix: fixFor(d.text, df.billed.span, fc.f.raw) });
+        } else if (df.included) {
+          addFlag({ type: 'Promise', beta: true, confidence: 'High', draftIndex: d.index, draftSentence: d.text, draftSpan: df.included.span, draftFactText: df.included.raw, meetingSentence: fc.s.text, meetingSpan: fc.f.span, meetingFactText: fc.f.raw, timestamp: fc.s.timestamp, fix: fixFor(d.text, df.included.span, fc.f.raw) });
         }
       }
       // --- promise with no source (Beta) ---
@@ -2840,6 +2938,52 @@
       return words.length >= 1 && words.length <= 3 && words.every(function (w) { return TOK[w]; });
     }
 
+    // clarity promotion (JP battery, 2026-11-30): confidence follows how
+    // clear the conflict is — never whether the transcript happened to
+    // carry timestamps, and never how much greeting surrounds the fact.
+    // A Low Amount/Percentage flag is promoted to High when the pairing
+    // is unambiguous: the meeting states exactly one distinct operative
+    // value of that kind, the draft states exactly one fact of that kind,
+    // the two sentences share a topic word, and neither side hedges.
+    // Deliberate Lows are untouched (uncertain chains, superseded
+    // values, dropped facts), a currency-only change stays Low
+    // (jp-18), and the governance caps in finalise() below — negotiated
+    // sequences, question evidence, later mentions — still demote after
+    // this, exactly as they do for any other High.
+    (function promoteClarity() {
+      var HEDGE = /\b(maybe|perhaps|roughly|approximately|approx\.?|might|not sure|check with)\b|\baround\s+(?:the\s+)?\$?\d/i;
+      function distinctVals(kind) {
+        var seen = {}, n = 0;
+        meeting.forEach(function (ms) {
+          (ms.facts[kind] || []).forEach(function (f) {
+            if (f.history || f.rejected || f.conditional || f.retired || f.example) return;
+            var k = kind === 'money' ? f.value + '|' + (f.currency || '') : String(f.value);
+            if (!seen[k]) { seen[k] = 1; n++; }
+          });
+        });
+        return n;
+      }
+      var moneyDistinct = distinctVals('money'), pctDistinct = distinctVals('percent');
+      var draftMoney = 0, draftPct = 0;
+      draft.forEach(function (ds) { draftMoney += ds.facts.money.length; draftPct += ds.facts.percent.length; });
+      flags.forEach(function (fl) {
+        if (fl.confidence !== 'Low' || fl.dropped || fl.uncertain || fl.superseded || fl.negotiated || fl.capped) return;
+        if (fl.type !== 'Amount' && fl.type !== 'Percentage') return;
+        if (fl.currencyOnly) return; // a currency-only change stays Low (jp-18)
+        if (fl.type === 'Amount' && (moneyDistinct !== 1 || draftMoney !== 1)) return;
+        if (fl.type === 'Percentage' && (pctDistinct !== 1 || draftPct !== 1)) return;
+        if (!fl.fix || fl.draftIndex < 0 || !fl.meetingSentence) return;
+        if (HEDGE.test(fl.meetingSentence) || HEDGE.test(fl.draftSentence || '')) return;
+        var dS = draft[fl.draftIndex], mS = null;
+        meeting.forEach(function (ms) { if (ms.text === fl.meetingSentence) mS = ms; });
+        if (!dS || !mS) return;
+        var shared = false;
+        for (var tw in dS.toks) { if (mS.toks[tw]) { shared = true; break; } }
+        if (!shared) return;
+        fl.confidence = 'High';
+      });
+    })();
+
     (function finalise() {
       var suppressed = []; // pass #12 (fix b): dropped flags suppressed by the governance pass below
       var infosByKind = { money: infoMoney, counts: infoCounts, dates: infoDates, percent: infoPercent, terms: infoTerms };
@@ -2863,6 +3007,8 @@
       function kindsFor(fl) {
         if (fl.type === 'Amount') return ['money'];
         if (fl.type === 'Quantity') return ['counts', 'percent'];
+        if (fl.type === 'Percentage') return ['percent'];
+        if (fl.type === 'Currency') return ['money'];
         if (fl.type === 'Date') return ['dates', 'terms'];
         return [];
       }
@@ -3204,6 +3350,26 @@
       if (ca !== cb) return ca - cb;
       return (a.draftIndex < 0 ? 999 : a.draftIndex) - (b.draftIndex < 0 ? 999 : b.draftIndex);
     });
+
+    // the same mismatch is shown once: the same fact pair, reached by
+    // two passes or cited from two mentions, produces one card (the
+    // sort above has already put the strongest copy first)
+    (function dedupeFlags() {
+      var seen = {}, out = [];
+      function normFact(t) {
+        return String(t == null ? '' : t).toLowerCase()
+          .replace(/[$€£₹,\s]+/g, ' ')
+          .replace(/\b(dollars?|usd|euros?|eur|pounds?|gbp|rupees?|inr)\b/g, '')
+          .replace(/\s+/g, ' ').trim();
+      }
+      flags.forEach(function (fl) {
+        var key = fl.type + '|' + normFact(fl.draftFactText) + '|' + normFact(fl.meetingFactText) + '|' + normFact(fl.meetingSentence).slice(0, 80) + '|' + (fl.dropped ? 'd' : '');
+        if (seen[key]) return;
+        seen[key] = 1; out.push(fl);
+      });
+      flags.length = 0;
+      for (var di = 0; di < out.length; di++) flags.push(out[di]);
+    })();
 
     return {
       flags: flags,
