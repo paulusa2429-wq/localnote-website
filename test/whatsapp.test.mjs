@@ -81,8 +81,8 @@ const chat = (lines) => lines.join('\n');
 }
 /* WB15 currencies + shorthand */ {
   const cases = [
-    ['Rs 40,000', 40000, 'INR'], ['₹1,50,000', 150000, 'INR'], ['40k', 40000, null], ['1.5L', 150000, null],
-    ['1.5 lakh', 150000, null], ['2 crore', 20000000, null], ['$500', 500, 'USD'], ['£250', 250, 'GBP'],
+    ['Rs 40,000', 40000, 'INR'], ['₹1,50,000', 150000, 'INR'], ['40k', 40000, null], ['1.5L', 150000, 'INR'],
+    ['1.5 lakh', 150000, 'INR'], ['2 crore', 20000000, 'INR'], ['$500', 500, 'USD'], ['£250', 250, 'GBP'],
     ['€300', 300, 'EUR'], ['AED 900', 900, 'AED'], ['R$ 700', 700, 'BRL'], ['Rs. 999', 999, 'INR']
   ];
   const allOk = cases.every(([txt, v, cur]) => {
