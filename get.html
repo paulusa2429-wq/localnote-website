@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Your Proofaro download</title>
+<title>Your Proofaro invite</title>
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <style>
   :root { --ink:#1A0A35; --muted:#5c5570; --deep:#642DF4; --line:#e6e1f5; --bg:#fbfaff; }
@@ -31,24 +31,20 @@
 <div class="wrap">
   <header><img src="assets/lockup-300.png" alt="Proofaro"></header>
 
-  <h1 id="headline">Your download is starting…</h1>
-  <p id="subline">Thanks for joining Proofaro early access. Your file should begin downloading in a moment — this page sends you to the package for your computer.</p>
+  <h1 id="headline">Your download isn't open yet</h1>
+  <p id="subline">Thanks for joining Proofaro early access. The Mac installer for invited users isn't ready to download from this page yet — when it is, your invite email will link you back here and the download will start.</p>
 
   <div class="card">
-    <p><b>If the download does not start</b>, use the button for your computer:</p>
+    <p><b>While you wait, try Proofaro right now:</b> the free checker runs in your browser. Paste a meeting transcript and your draft email, and it flags changed numbers, dates and promises — with the exact quote.</p>
     <div class="links">
-      <a id="link-mac" href="https://github.com/paulusa2429-wq/proofaro-releases/releases/latest/download/Proofaro-mac-arm64.dmg">Download for macOS (Apple Silicon)</a>
-      <a id="link-win" href="https://github.com/paulusa2429-wq/proofaro-releases/releases/latest/download/Proofaro-windows-x64.exe">Download for Windows</a>
-      <a id="link-linux" href="https://github.com/paulusa2429-wq/proofaro-releases/releases/latest/download/Proofaro-linux-x86_64.AppImage">Download for Linux</a>
+      <a class="primary" href="check.html">Try the free checker</a>
     </div>
-    <p class="small">Opened this on your phone? Open the same link on the computer where you will install Proofaro.</p>
+    <p class="small">No download and no sign-up — it runs entirely in this browser tab.</p>
   </div>
 
-  <div class="card" id="mac-note" hidden>
-    <p><b>Installing on a Mac:</b> open the downloaded file and drag Proofaro into your Applications folder, then launch it from Applications. If your Mac says “Apple could not verify” — that is expected for this early-access build; the welcome email has the one-line fix, or write to <a href="mailto:support@proofaro.ai">support@proofaro.ai</a>.</p>
-  </div>
+  <p class="small">Proofaro runs on Mac today; Windows and Linux are coming, so there are no Windows or Linux installers yet. Opened this on your phone? Your invite link will work on the computer where you install Proofaro.</p>
 
-  <p class="small">This link carries a short code so we can tell that an invited person downloaded the app — it connects to your invite in our own records, as described in our <a href="privacy.html#invite-requests">privacy note</a>. The Proofaro app itself contains no tracking.</p>
+  <p class="small">This link carries a short code so we can tell that an invited person reached this page — it connects to your invite in our own records, as described in our <a href="privacy.html#invite-requests">privacy note</a>. The Proofaro app itself contains no tracking.</p>
 </div>
 
 <script>
@@ -66,35 +62,17 @@ window.goatcounter = {
 (function () {
   var params = new URLSearchParams(location.search);
   var code = (params.get('c') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32);
-  var os = (params.get('os') || '').toLowerCase();
-  var assets = {
-    mac: 'https://github.com/paulusa2429-wq/proofaro-releases/releases/latest/download/Proofaro-mac-arm64.dmg',
-    windows: 'https://github.com/paulusa2429-wq/proofaro-releases/releases/latest/download/Proofaro-windows-x64.exe',
-    linux: 'https://github.com/paulusa2429-wq/proofaro-releases/releases/latest/download/Proofaro-linux-x86_64.AppImage'
-  };
-  var target = assets[os] || null;
 
-  // Count the download against the invite code (or 'direct' when there is no code).
+  // Count the visit against the invite code (or 'direct' when there is no code).
   var path = '/dl/' + (code || 'direct');
   var tries = 0;
   (function count() {
     if (window.goatcounter && window.goatcounter.count) {
-      window.goatcounter.count({ path: path, title: 'Invite download', event: true });
+      window.goatcounter.count({ path: path, title: 'Invite page', event: true });
     } else if (tries++ < 40) {
       setTimeout(count, 100);
     }
   })();
-
-  if (target) {
-    var primary = document.getElementById(os === 'mac' ? 'link-mac' : os === 'windows' ? 'link-win' : 'link-linux');
-    if (primary) primary.classList.add('primary');
-    if (os === 'mac') document.getElementById('mac-note').hidden = false;
-    // Give the count a moment to leave, then start the download.
-    setTimeout(function () { location.href = target; }, 900);
-  } else {
-    document.getElementById('headline').textContent = 'Choose your download';
-    document.getElementById('subline').textContent = 'Pick the package for your computer — Proofaro runs on macOS (Apple Silicon), Windows and Linux.';
-  }
 })();
 </script>
 </body>
