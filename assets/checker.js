@@ -45,6 +45,26 @@
     flushFrac();
     return seen ? tot + cur : null;
   }
+  // Deal-speech compressed amounts: the magnitude words are dropped, so
+  // "eighteen five" is eighteen thousand five hundred (18,500) and
+  // "eighteen fifty" is eighteen hundred fifty (1,850) — the second is the
+  // same arithmetic the spoken-rate branch always used for "two forty"
+  // (240). Only a pure number-word run can compress: no scale word
+  // (hundred/thousand/point/...), a head worth 1-99, and never a bare tens
+  // head — "twenty one" is the standard compound twenty-one, not 21,000.
+  // Returns null when the run is not a compressed form.
+  function compressedVal(rawW) {
+    var toks = rawW.toLowerCase().replace(/-/g, ' ').trim().split(/\s+/);
+    if (toks.length < 2 || toks.length > 3) return null;
+    for (var i = 0; i < toks.length; i++) { if (NUMW[toks[i]] === undefined) return null; }
+    var head = toks.slice(0, -1), tail = toks[toks.length - 1];
+    var headVal = wordVal(head.join(' '));
+    if (headVal === null || headVal < 1 || headVal > 99) return null;
+    if (head.length === 1 && NUMW[head[0]] >= 20) return null; // bare tens head: standard compound
+    if (NUMW[tail] >= 1 && NUMW[tail] <= 9) return headVal * 1000 + NUMW[tail] * 100;
+    if (toks.length === 2 && head.length === 1 && NUMW[head[0]] <= 19 && NUMW[tail] >= 20) return headVal * 100 + NUMW[tail];
+    return null;
+  }
   function stem(w) {
     if (w.length > 5 && /ing$/.test(w)) w = w.slice(0, -3);
     else if (w.length > 4 && /ed$/.test(w)) w = w.slice(0, -2);
@@ -534,11 +554,14 @@
     while ((m = reISO.exec(work))) { var vI = amtValOf(m[0]); if (vI !== null) { facts.money.push({ value: vI, raw: s.slice(m.index, m.index + m[0].length), span: [m.index, m.index + m[0].length] }); mask(m.index, m.index + m[0].length); } }
     work = masked.join('');
     // money: digits + dollars/USD, digits with k suffix
-    var reDK = /\b\d[\d,]*(?:\.\d+)?\s*(?:dollars?|USD|euros?|EUR|pounds?|GBP)\b/gi;
+    var reDK = /\b\d[\d,]*(?:\.\d+)?\s?(?:[kKmM]|bn)?\s*(?:dollars?|USD|euros?|EUR|pounds?|GBP)\b/gi;
     while ((m = reDK.exec(work))) { var v2 = amtValOf(m[0]); if (v2 !== null) { facts.money.push({ value: v2, raw: s.slice(m.index, m.index + m[0].length), span: [m.index, m.index + m[0].length] }); mask(m.index, m.index + m[0].length); } }
     work = masked.join('');
     var reK = /\b\d[\d,]*(?:\.\d+)?[kK]\b/g;
-    while ((m = reK.exec(work))) { var v3 = amtValOf(m[0]); if (v3 !== null && MONEY_CTX.test(s)) { facts.money.push({ value: v3, raw: s.slice(m.index, m.index + m[0].length), span: [m.index, m.index + m[0].length] }); mask(m.index, m.index + m[0].length); } }
+    // a decimal k-form ("18.5k") is unambiguously money shorthand and
+    // needs no sentence context; an integer k-form keeps the context
+    // gate, which is what stops "401k" becoming $401,000
+    while ((m = reK.exec(work))) { var v3 = amtValOf(m[0]); if (v3 !== null && (/\./.test(m[0]) || MONEY_CTX.test(s))) { facts.money.push({ value: v3, raw: s.slice(m.index, m.index + m[0].length), span: [m.index, m.index + m[0].length] }); mask(m.index, m.index + m[0].length); } }
     work = masked.join('');
     // money: digits + "grand" ("20 grand" = $20,000 — the slang unit is
     // unambiguous money, no sentence context needed)
@@ -571,13 +594,14 @@
       if (!/\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|dozen|point)\b/i.test(rawW)) continue;
       var val = wordVal(rawW);
       if (val === null) continue;
+      var cVal = compressedVal(rawW);
       if (!/\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)\b/i.test(rawW)
         && !/(?:^|\s)(a|an)\s$/i.test(work.slice(0, m.index))) continue; // bare fragment: "thousand" with no number attached
       var after = work.slice(m.index + rawW.length, m.index + rawW.length + 30);
       var afterM = after.match(/^\s*(dollars?|USD|euros?|EUR|pounds?|GBP|%|percent|per cent)\b/i);
       if (afterM) {
         var full = [m.index, m.index + rawW.length + afterM[0].length];
-        if (/dollars?|USD|euros?|EUR|pounds?|GBP/i.test(afterM[1])) facts.money.push({ value: val, raw: s.slice(full[0], full[1]), span: full });
+        if (/dollars?|USD|euros?|EUR|pounds?|GBP/i.test(afterM[1])) facts.money.push({ value: cVal !== null ? cVal : val, raw: s.slice(full[0], full[1]), span: full });
         else facts.percent.push({ value: val, raw: s.slice(full[0], full[1]), span: full });
         mask(full[0], full[1]); work = masked.join(''); continue;
       }
@@ -610,9 +634,18 @@
       // without comparison was a false "all clear" waiting to happen.
       var rateM = after.match(/^\s+(?:a|an|per)\s+(night|day|week|month|hour|year|seat|person|guest|head|ticket)\b/i);
       if (rateM) {
-        var rVal = val, toksW = rawW.toLowerCase().replace(/-/g, ' ').trim().split(/\s+/);
-        if (toksW.length === 2 && NUMW[toksW[0]] >= 1 && NUMW[toksW[0]] <= 9 && NUMW[toksW[1]] >= 20 && NUMW[toksW[1]] <= 90) rVal = NUMW[toksW[0]] * 100 + NUMW[toksW[1]];
+        var rVal = cVal !== null ? cVal : val; // compressedVal generalises the [ones][tens] rule above ("two forty" -> 240)
         facts.money.push({ value: rVal, raw: s.slice(m.index, m.index + rawW.length), span: [m.index, m.index + rawW.length] });
+        mask(m.index, m.index + rawW.length); work = masked.join(''); continue;
+      }
+      // compressed spoken money with no unit attached ("the price is
+      // eighteen five") -> money, but only with sentence-level money
+      // context — the same gate the digit-k pass uses. Without it the run
+      // keeps its standard reading and (being < 100) makes no fact, so
+      // "room eighteen five" stays a name, not an amount. The count
+      // branches above have already declined or taken the run by here.
+      if (cVal !== null && MONEY_CTX.test(s)) {
+        facts.money.push({ value: cVal, raw: s.slice(m.index, m.index + rawW.length), span: [m.index, m.index + rawW.length] });
         mask(m.index, m.index + rawW.length); work = masked.join(''); continue;
       }
       // bare spoken number of money-like size ("agreed on eight thousand") -> money
@@ -726,6 +759,9 @@
   }
   function amtValOf(t) {
     t = t.trim().replace(/^(?:EUR|USD|GBP)\s*/i, '');
+    // a trailing currency word comes off first, so a magnitude suffix in
+    // front of it ("18.5k dollars") is seen by the suffix rules below
+    t = t.replace(/\s*(?:dollars?|euros?|pounds?|usd|eur|gbp)\s*$/i, '');
     if (/^[$€£]/.test(t) || /^\d/.test(t)) {
       var mult = 1;
       var wm = t.match(/(thousand|million|billion)\s*$/i);
