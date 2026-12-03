@@ -1,0 +1,144 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Download started — Proofaro</title>
+<meta name="description" content="Your Proofaro download has started. Two steps left: open the .dmg, then drag Proofaro into Applications.">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta name="theme-color" content="#642DF4">
+<link rel="canonical" href="https://proofaro.ai/download/started">
+<meta property="og:title" content="Download started — Proofaro">
+<meta property="og:description" content="Two steps left: open Proofaro.dmg, then drag Proofaro into Applications.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://proofaro.ai/download/started">
+<meta property="og:image" content="https://proofaro.ai/assets/og-share-v2.jpg">
+<style>
+@font-face{font-family:Inter;src:url(/assets/fonts/inter-latin-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Inter;src:url(/assets/fonts/inter-latin-600.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:Inter;src:url(/assets/fonts/inter-latin-800.woff2) format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:'Source Serif 4';src:url(/assets/fonts/source-serif-4-latin-900.woff2) format("woff2");font-weight:900;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;color:#1A0A35;background:#fff;-webkit-font-smoothing:antialiased}
+a{color:#642DF4}
+button:focus-visible,a:focus-visible{outline:3px solid #b277ef;outline-offset:3px}
+.nav{border-bottom:1px solid #eee7f4}
+.navin{max-width:1240px;margin:0 auto;padding:0 22px;height:64px;display:flex;align-items:center}
+.brand{display:flex;align-items:center;text-decoration:none}
+.brand img{width:150px;height:auto;display:block}
+.wrap{max-width:760px;margin:0 auto;padding:56px 22px 30px;text-align:center}
+.tick{width:54px;height:54px;margin:0 auto 16px;border-radius:50%;background:#6B2FE3;color:#fff;display:flex;align-items:center;justify-content:center}
+.tick svg{width:28px;height:28px}
+.eyebrow{font-size:13px;font-weight:800;letter-spacing:.18em;color:#5215ac;margin:0 0 12px}
+h1{font-family:'Source Serif 4',Georgia,'Times New Roman',serif;font-size:clamp(32px,4.6vw,46px);line-height:1.12;font-weight:900;margin:0 0 14px}
+.auto{font-size:17px;line-height:1.55;color:#3d3652;margin:0 auto 38px;max-width:560px}
+.steps{text-align:left;display:flex;flex-direction:column;gap:18px;margin:0 auto 34px;max-width:680px}
+.step{display:flex;gap:20px;align-items:center;background:#FBF9FF;border:1px solid #E4D9F7;border-radius:18px;padding:18px 20px}
+.pic{flex:none;width:218px;height:118px;border-radius:12px;background:#fff;border:1px solid #eee7f4;position:relative;overflow:hidden}
+.stepText h2{font-size:18.5px;margin:0 0 5px;line-height:1.35}
+.stepText p{font-size:15.5px;line-height:1.5;color:#493961;margin:0}
+.num{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#6B2FE3;color:#fff;font-size:14.5px;font-weight:800;margin-right:8px;vertical-align:-7px}
+/* --- picture 1: Downloads folder with Proofaro.dmg --- */
+.folder{position:absolute;left:50%;top:56px;transform:translateX(-50%);width:128px;height:74px;background:#EFE7FF;border:1.5px solid #C9B1F5;border-radius:10px}
+.folder::before{content:"";position:absolute;left:-1.5px;top:-13px;width:52px;height:14px;background:#EFE7FF;border:1.5px solid #C9B1F5;border-bottom:none;border-radius:8px 10px 0 0}
+.dmgChip{position:absolute;left:50%;top:66px;transform:translateX(-50%);display:flex;align-items:center;gap:7px;background:#fff;border:1px solid #E4D9F7;border-radius:9px;padding:5px 10px 5px 6px;font-size:12.5px;font-weight:700;box-shadow:0 4px 10px rgba(80,40,160,.12);white-space:nowrap}
+.dmgChip img{width:20px;height:20px;display:block}
+.dlArrow{position:absolute;left:50%;top:8px;transform:translateX(-50%);color:#6B2FE3;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,7px)}}
+/* --- picture 2: drag Proofaro into Applications --- */
+.dragTile{position:absolute;left:16px;top:24px;width:56px;text-align:center;animation:drag 3.4s ease-in-out infinite;z-index:2}
+.dragTile .tile{width:56px;height:56px;background:#fff;border:1px solid #E4D9F7;border-radius:14px;box-shadow:0 8px 18px rgba(80,40,160,.18);display:flex;align-items:center;justify-content:center}
+.dragTile .tile img{width:36px;height:36px;display:block}
+.dragTile span{display:block;font-size:11px;font-weight:700;margin-top:4px}
+.appFolder{position:absolute;right:14px;top:38px;width:86px;height:56px;background:#EFE7FF;border:1.5px solid #C9B1F5;border-radius:9px}
+.appFolder::before{content:"";position:absolute;left:-1.5px;top:-11px;width:36px;height:12px;background:#EFE7FF;border:1.5px solid #C9B1F5;border-bottom:none;border-radius:7px 9px 0 0}
+.appFolder span{position:absolute;left:0;right:0;top:64px;font-size:11px;font-weight:700;text-align:center;color:#1A0A35}
+.dragPath{position:absolute;left:76px;right:104px;top:52px;border-top:2px dashed #C9B1F5}
+@keyframes drag{0%,12%{transform:translate(0,0)}46%,58%{transform:translate(96px,10px)}92%,100%{transform:translate(0,0)}}
+@media (prefers-reduced-motion:reduce){.dlArrow,.dragTile{animation:none}}
+.trouble{font-size:15.5px;color:#3d3652;margin:0 0 10px}
+.catchLine{font-size:16.5px;font-weight:650;color:#1A0A35;margin:0}
+.foot{border-top:1px solid #eee7f4;margin-top:48px}
+.footIn{max-width:1240px;margin:0 auto;padding:20px 22px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:13.5px;color:#5b5964}
+.foot a{color:#5215ac;text-decoration:none;font-weight:650}
+@media(max-width:640px){.step{flex-direction:column;text-align:center}.stepText{text-align:center}}
+</style>
+</head>
+<body>
+<header class="nav"><div class="navin"><a class="brand" href="/"><img src="/assets/lockup-300.png" alt="Proofaro"></a></div></header>
+<main class="wrap">
+  <div class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></div>
+  <p class="eyebrow">DOWNLOAD STARTED</p>
+  <h1>Thanks for downloading! Two steps left.</h1>
+  <p class="auto">Your download starts automatically. If it didn&rsquo;t, <a id="manualDl" href="https://github.com/paulusa2429-wq/localnote-releases/releases" target="_blank" rel="noopener">download Proofaro manually</a>.</p>
+
+  <div class="steps">
+    <div class="step">
+      <div class="pic" role="img" aria-label="Your Downloads folder with Proofaro.dmg inside">
+        <div class="dlArrow" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13M6 11l6 6 6-6M4 21h16"/></svg></div>
+        <div class="folder" aria-hidden="true"></div>
+        <div class="dmgChip"><img src="/assets/mark.png" alt="">Proofaro.dmg</div>
+      </div>
+      <div class="stepText">
+        <h2><span class="num">1</span>Open Proofaro.dmg</h2>
+        <p>Open <b>Proofaro.dmg</b> from your Downloads folder.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="pic" role="img" aria-label="Dragging the Proofaro app into the Applications folder">
+        <div class="dragPath" aria-hidden="true"></div>
+        <div class="dragTile" aria-hidden="true"><div class="tile"><img src="/assets/mark.png" alt=""></div><span>Proofaro</span></div>
+        <div class="appFolder" aria-hidden="true"><span>Applications</span></div>
+      </div>
+      <div class="stepText">
+        <h2><span class="num">2</span>Drag Proofaro into Applications</h2>
+        <p>Drag Proofaro <b>into Applications</b>, then open it from there. (Opening it straight from the .dmg causes problems.)</p>
+      </div>
+    </div>
+  </div>
+
+  <p class="trouble">Having trouble? <a id="fullDl" href="https://github.com/paulusa2429-wq/localnote-releases/releases" target="_blank" rel="noopener">Download the full installer directly</a>. &middot; Needs macOS 14+ and Apple silicon</p>
+  <p class="catchLine">When Proofaro opens, it shows you a real catch in 30 seconds.</p>
+</main>
+<footer class="foot"><div class="footIn"><span>Proofaro — Catch the mistake before you hit send.</span><span><a href="/privacy.html">Privacy</a> &middot; <a href="/check.html">Free checker</a></span></div></footer>
+
+<script>
+window.goatcounter = {
+    referrer: function() {
+        return goatcounter.get_query('ref') ||
+            goatcounter.get_query('utm_campaign') ||
+            goatcounter.get_query('utm_source') ||
+            document.referrer
+    },
+}
+</script>
+<script data-goatcounter="https://proofaro.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>
+/* Spec §22.2: fire the download_started event with the chip type, and start
+   the download for visitors who arrived from a Download button (the chip
+   query param is set by assets/download.js). The target is the same
+   releases location the buttons use. */
+(function () {
+  var RELEASES = 'https://github.com/paulusa2429-wq/localnote-releases/releases';
+  var chip = 'unknown';
+  try {
+    var q = new URLSearchParams(location.search).get('chip');
+    if (q === 'arm' || q === 'intel' || q === 'unknown') chip = q;
+  } catch (e) {}
+  var arrivedFromButton = /[?&]chip=/.test(location.search);
+  if (arrivedFromButton) {
+    setTimeout(function () {
+      try { window.open(RELEASES, '_blank', 'noopener'); } catch (e) {}
+    }, 700);
+  }
+  var tries = 0;
+  (function fire() {
+    tries++;
+    try {
+      if (window.goatcounter && window.goatcounter.count) {
+        window.goatcounter.count({ path: 'events/download_started/' + chip, title: 'download_started_' + chip, event: true });
+        return;
+      }
+    } catch (e) {}
+    if (tries < 20) setTimeout(fire, 250);
+  })();
+})();
+</script>
+</body></html>
