@@ -4,13 +4,13 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>Pricing — Proofaro</title>
-<meta name="description" content="Proofaro is free during early access — no price has been set yet, and we will tell you the price before you are ever charged. See what early access includes and request an invite."/>
+<meta name="description" content="Simple pricing. Free while we’re in early access: Free stays free forever, and Pro is $15/month or $144/year. Founding members pay $99 for their first year."/>
 <link rel="icon" type="image/png" href="assets/favicon.png"/>
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png"/>
 <meta name="theme-color" content="#642DF4"/>
 <link rel="canonical" href="https://proofaro.ai/pricing.html"/>
 <meta property="og:title" content="Pricing — Proofaro"/>
-<meta property="og:description" content="Proofaro is free during early access — no price has been set yet, and we will tell you the price before you are ever charged. See what early access includes and request an invite."/>
+<meta property="og:description" content="Simple pricing. Free while we’re in early access: Free stays free forever, and Pro is $15/month or $144/year. Founding members pay $99 for their first year."/>
 <meta property="og:type" content="website"/>
 <meta property="og:url" content="https://proofaro.ai/pricing.html"/>
 <meta property="og:image" content="https://proofaro.ai/assets/og-share-v2.jpg"/>
@@ -20,7 +20,7 @@
 <meta property="og:image:alt" content="The call said $4,800. Your draft said $4,000. Proofaro catches it before you hit Send."/>
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:title" content="Pricing — Proofaro"/>
-<meta name="twitter:description" content="Proofaro is free during early access — no price has been set yet, and we will tell you the price before you are ever charged. See what early access includes and request an invite."/>
+<meta name="twitter:description" content="Simple pricing. Free while we’re in early access: Free stays free forever, and Pro is $15/month or $144/year. Founding members pay $99 for their first year."/>
 <meta name="twitter:image" content="https://proofaro.ai/assets/og-share-v2.jpg"/>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Proofaro","item":"https://proofaro.ai/"},{"@type":"ListItem","position":2,"name":"Pricing","item":"https://proofaro.ai/pricing.html"}]}</script>
 <style>
@@ -57,47 +57,82 @@ p,li{font-size:16px;line-height:1.65;color:#2c2a33}
 .faq summary::after{content:"";flex:none;width:10px;height:10px;margin-right:5px;border-right:2.5px solid #642DF4;border-bottom:2.5px solid #642DF4;transform:rotate(45deg);transition:transform .25s ease}
 .faq details[open ] summary::after{transform:rotate(225deg)}
 .faq details p{margin:12px 0 0;font-size:15px;line-height:1.65;color:#3d3652}
+.planGrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:28px 0 6px;align-items:stretch}
+.planCard{border:1px solid #e9def7;border-radius:18px;padding:24px 22px;display:flex;flex-direction:column;background:#fff}
+.planCard.pro{border:2px solid #642DF4;background:#fbf9ff;box-shadow:0 14px 34px rgba(80,40,160,.12)}
+.planName{font-size:20px;margin:0 0 12px;letter-spacing:-.01em}
+.planPrice{font-weight:600;color:#5b5964;font-size:15px}
+.planEa{margin:0 0 10px;color:#3d3652;font-size:15px}
+.planList{margin:0;padding-left:19px}
+.planList li{margin:7px 0;font-size:15.5px}
+.planPayoff{font-size:19px;margin:26px 0 6px;color:#1A0A35}
+.planFounding{font-size:16.5px;margin:0 0 18px}
+.planTeams{margin:14px 0 4px}
+@media(max-width:640px){.planGrid{grid-template-columns:1fr}}
 </style>
 <style>.navCta{display:flex;align-items:center;gap:10px}</style>
 <style>.toolsLink{font-size:13.5px;font-weight:700;color:#5215ac;text-decoration:none;white-space:nowrap}.toolsLink:hover{text-decoration:underline}</style>
 <style>.brand .brandIcon{display:none}@media(max-width:380px){.brand .brandFull{display:none}.brand .brandIcon{display:block;width:34px;height:34px}}@media(max-width:560px){.navCta{flex-direction:row;align-items:center}}.toolsLink{background:#F2E7FF;padding:8px 14px;border-radius:999px}.toolsLink:hover{background:#E9D9FF}</style>
 <style>.footWrap{border-top:1px solid #eee7f4;padding:26px 0 30px}.footIn{max-width:1240px;margin:0 auto;padding:0 22px;display:flex;align-items:center;gap:26px;flex-wrap:wrap}.footIn .brand img{width:132px;height:auto;display:block}.footLinks{display:flex;gap:20px;flex-wrap:wrap;font-size:13.5px;font-weight:600}.footLinks a{color:#3d3652;text-decoration:none}.footLinks a:hover{color:#642DF4;text-decoration:underline}.footSep{width:1px;height:20px;background:#e2d5f7}.footCopy{max-width:1240px;margin:14px auto 0;padding:0 22px;font-size:12.5px;color:#81768d}</style></head>
 <body>
-<header class="nav"><div class="navin"><a class="brand" href="/"><img class="brandFull" src="assets/lockup-300.png" alt="Proofaro"/><img class="brandIcon" src="assets/mark.png" alt="" aria-hidden="true"/></a><div class="navCta"><a class="toolsLink" href="tools.html">Free tools</a><button class="btn" data-open="invite">Request invite</button></div></div></header>
+<header class="nav"><div class="navin"><a class="brand" href="/"><img class="brandFull" src="assets/lockup-300.png" alt="Proofaro"/><img class="brandIcon" src="assets/mark.png" alt="" aria-hidden="true"/></a><div class="navCta"><a class="toolsLink" href="tools.html">Free tools</a><a class="toolsLink" href="pricing.html">Pricing</a><button class="btn" data-open="invite">Request invite</button></div></div></header>
 <div class="wrap"><a class="backlink" data-back href="/">&larr; Back</a><main>
 <p class="eyebrow">Pricing</p>
-<h1>Free during early access</h1>
-<p class="lede">Proofaro is in early access, and early access is free. No price has been set yet — when there is one, we will tell you before you are ever charged. No card is asked for, and nothing is billed in the background.</p>
-
-<h2>What early access includes</h2>
-<p>Everything the app does today, on your own Mac:</p>
-<ul>
-<li><b>Meeting notes without a bot.</b> Proofaro records on your computer — no &ldquo;notetaker&rdquo; joins the call — and writes the transcript and summary there too.</li>
-<li><b>The check before you hit Send</b> (beta). Your Outlook and Gmail drafts are compared with what was actually said, and a changed price, date or promise is flagged with the exact quote.</li>
-<li><b>Catch the mistake before you hit send.</b> Changed commitments, conflicting numbers and missed details, shown with the original evidence.</li>
-<li><b>Ask your meetings.</b> Answers from your own transcripts, with the source line attached.</li>
-<li><b>Fully offline after setup.</b> After a one-time setup download, recording, transcription, summaries and checks run with no internet at all. Your meetings, recordings and transcripts stay on your computer.</li>
+<h1>Simple pricing. Free while we&rsquo;re in early access.</h1>
+<p class="lede">Proofaro runs on your Mac, so we don&rsquo;t charge by the minute or cap your meetings.</p>
+<div class="planGrid">
+<section class="planCard" aria-label="Free plan">
+<h2 class="planName">Free <span class="planPrice">&middot; $0 forever</span></h2>
+<ul class="planList">
+<li>Record calls and in-person meetings (no bot joins)</li>
+<li>Transcripts, summaries and agreements, on your Mac</li>
+<li>Check any draft by hand, unlimited</li>
+<li>Unlimited history, always exportable</li>
+<li>5 automatic catches a month in Outlook or Gmail</li>
 </ul>
-<p>Proofaro runs on a <b>Mac with Apple silicon (M1 or newer)</b>. 16 GB of memory is recommended. Plan on about 3 GB of free disk space: the app is about 187 MB, and its AI models (about 2.8 GB) download once during setup.</p>
-
-<h2>What happens after early access</h2>
-<p>After early access, Proofaro becomes a paid plan. Three promises, in writing:</p>
-<ul>
-<li><b>You hear the price first.</b> We will tell you the price before you are ever charged — no surprise bills, ever.</li>
-<li><b>Your history stays yours.</b> Your notes are always yours to export.</li>
-<li><b>Early users are looked after.</b> Early users get a founding-member discount when paid plans launch.</li>
+</section>
+<section class="planCard pro" aria-label="Pro plan">
+<h2 class="planName">Pro <span class="planPrice">&middot; $15/month, or $144/year ($12/month)</span></h2>
+<p class="planEa"><i>Free during early access</i></p>
+<ul class="planList">
+<li>Everything in Free</li>
+<li><b>Unlimited automatic catches before you hit Send</b></li>
+<li>Follow-up drafts and reminders for promises</li>
+<li>Evidence export with exact quotes and times</li>
+<li>AI answers in Ask</li>
 </ul>
-
-<h2>The free tools stay free</h2>
-<p>The tools on this site — the <a href="check.html">meeting checker</a>, the <a href="whatsapp-check.html">WhatsApp check</a> and the <a href="consent-note.html">recording consent note</a> — are free, run in your browser, and stay free.</p>
-
-<div class="cta"><h2>Request early access</h2><p>Proofaro is invite-only while we onboard the first users in small waves. Request an invite and we will write to you at the address you give us.</p><button class="btn" data-open="invite">Request invite</button><p style="margin:14px 0 0"><a href="check.html">Try the free checker →</a></p></div>
+</section>
+</div>
+<p class="planPayoff"><b>One caught mistake pays for a year.</b></p>
+<p class="planFounding"><b>Founding members:</b> the first 500 Pro users pay <b>$99 for their first year</b>.</p>
+<p><button class="btn" id="pricingInvite" data-open="invite">Request invite</button></p>
+<p class="planTeams"><b>Teams:</b> coming later. <a href="mailto:support@proofaro.ai?subject=Teams" id="pricingTeams">Tell us what your team needs &rarr;</a></p>
+<h2>Questions</h2>
+<div class="faq">
+<details>
+<summary>What&rsquo;s a &ldquo;catch&rdquo;?</summary>
+<p>When Proofaro checks an email automatically and finds something that doesn&rsquo;t match the meeting (an amount, date, count, name or promise). Checks that find nothing don&rsquo;t count, and checking by hand is always free.</p>
+</details>
+<details>
+<summary>Do I need a card to try Pro?</summary>
+<p>No. New users get 30 days of Pro, then move to Free automatically.</p>
+</details>
+<details>
+<summary>What happens to my notes if I stop paying?</summary>
+<p>Nothing. Everything stays on your Mac and stays searchable and exportable.</p>
+</details>
+<details>
+<summary>When does paid start?</summary>
+<p>Not yet. We&rsquo;ll email you at least 30 days before anything changes.</p>
+</details>
+</div>
 </main>
 <div class="foot"><section class="learnGroup" aria-labelledby="learn-heading"><h2 class="learnHeading" id="learn-heading">Compare</h2><div class="learnGrid"><div class="learnCard"><a class="learnMain" href="compare.html"><span class="learnIcon" aria-hidden="true">⇄</span><span class="learnCopy"><span class="learnCardTitle">Compare Proofaro</span><span class="learnCardLine">How does Proofaro stack up against the tools you already know?</span></span><span class="learnArrow" aria-hidden="true">→</span></a><nav class="learnVs" aria-label="Compare Proofaro with each tool"><a class="learnPill" href="granola-alternative.html">vs Granola</a><a class="learnPill" href="otter-alternative.html">vs Otter</a><a class="learnPill" href="fireflies-alternative.html">vs Fireflies</a><a class="learnPill" href="fathom-alternative.html">vs Fathom</a><a class="learnPill" href="tldv-alternative.html">vs tl;dv</a></nav></div></div></section><footer class="footWrap">
   <div class="footIn">
     <a class="brand" href="/"><img src="assets/lockup-300.png" alt="Proofaro"/></a>
     <nav class="footLinks" aria-label="Proofaro">
       <a href="tools.html">Free tools</a>
+      <a href="pricing.html">Pricing</a>
       <a href="faq.html">FAQ</a>
       <a href="private.html">How we keep it private</a>
     </nav>
@@ -114,7 +149,7 @@ p,li{font-size:16px;line-height:1.65;color:#2c2a33}
 <div class="modal" id="modal" role="presentation"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><div class="dialoghead"><div><span class="sectionLabel" id="dialogEyebrow"></span><h2 id="dialogTitle"></h2></div><button class="close" id="close" aria-label="Close">×</button></div><div id="modalContent"></div></div></div>
 <template id="invite-form-template">
 <p class="inviteIntro">Free during early access. Available by invitation only. Tell us your email and your operating system — and, if you like, what you do.</p>
-<p class="inviteNote"><b>After early access:</b> Early users get a founding-member discount when paid plans launch. Your notes are always yours to export.</p>
+<p class="inviteNote"><b>After early access:</b> Free during early access. When paid plans launch, Free stays free and early users get a founding-member price for their first year. Your notes are always yours to export.</p>
 <form id="invite-form" method="post">
 <label class="inviteLabel" for="invite-email">Email address</label>
 <input class="formInput" autocomplete="email" id="invite-email" maxlength="254" name="email" placeholder="you@example.com" required type="email"/>
@@ -129,9 +164,10 @@ p,li{font-size:16px;line-height:1.65;color:#2c2a33}
 <p class="inviteNote" id="invite-os-note" hidden>Mac-only for now. We'll email you when Windows is ready.</p>
 <label class="inviteLabel" for="invite-mistake">One mistake you keep seeing after meetings? <span class="inviteOpt">(optional)</span></label>
 <textarea class="formInput" id="invite-mistake" maxlength="500" name="common_mistake" placeholder="e.g. The quote never matches what was agreed on the call" rows="2"></textarea>
-<label class="inviteLabel" for="invite-worth">If Proofaro catches one wrong number a month, what would it be worth to you? <span class="inviteOpt">(optional)</span></label>
-<select class="formInput" id="invite-worth" name="worth_per_month"><option selected value="">Select an amount</option><option value="$0 per month">$0 per month</option><option value="$10 per month">$10 per month</option><option value="$20 per month">$20 per month</option><option value="$50+ per month">$50+ per month</option></select>
+<span class="inviteLabel" id="invite-worth-label">If Proofaro catches one wrong number a month, what's that worth to you? <span class="inviteOpt">(optional)</span></span>
+<div class="wtpGroup" role="radiogroup" aria-labelledby="invite-worth-label"><label class="wtpOpt"><input type="radio" name="wtp" value="Nothing"> Nothing</label><label class="wtpOpt"><input type="radio" name="wtp" value="$5–10/month"> $5–10/month</label><label class="wtpOpt"><input type="radio" name="wtp" value="$15–20/month"> $15–20/month</label><label class="wtpOpt"><input type="radio" name="wtp" value="$30+/month"> $30+/month</label></div>
 <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0">
+<input type="hidden" name="source" value="direct">
 <label class="inviteTerms"><input id="invite-terms" name="terms_accepted" required type="checkbox" value="yes"/><span>I agree to the <a href="terms.html" rel="noopener" target="_blank">Terms</a> and the <a href="privacy.html" rel="noopener" target="_blank">Privacy Policy</a>.</span></label>
 <button class="btn inviteSubmit" type="submit">Request invite</button>
 <p class="inviteNote">Free during early access. Paid plans come later, and you'll hear about them before anything changes.</p>
@@ -157,6 +193,9 @@ button:focus-visible,a:focus-visible{outline:3px solid #b277ef;outline-offset:4p
 .inviteIntro{color:#655b75;margin:0}
 .inviteLabel{display:block;margin:16px 0 7px;font-weight:750}
 .inviteOpt{color:#8b8095;font-weight:500;font-size:12px}
+.wtpGroup{display:flex;flex-direction:column;gap:7px;margin:2px 0 2px}
+.wtpOpt{display:flex;align-items:center;gap:9px;font-size:14.5px;color:#2c2a33;cursor:pointer;font-weight:500}
+.wtpOpt input{width:16px;height:16px;accent-color:#651bc3;flex:none;margin:0}
 .inviteTerms{display:flex;gap:9px;align-items:flex-start;margin:16px 0 4px;font-size:13px;color:#4c415c}
 .inviteTerms input{margin-top:2px;width:16px;height:16px;accent-color:#651bc3;flex:none}
 .inviteTerms a{color:#6121b9;text-decoration:underline}
@@ -188,13 +227,15 @@ function wireInviteForm(){
  if(osSel&&osNote){osSel.addEventListener('change',()=>{osNote.hidden=!osSel.value||osSel.value==='macOS';});}
  const mkBox=document.getElementById('invite-mistake');
  if(mkBox&&!mkBox.value){let fromChecker=false;try{fromChecker=!!window.__pfCheckerMismatch||sessionStorage.getItem('pf_checker_mismatch')==='1';}catch(e){}if(fromChecker)mkBox.value='Found mismatches in the free checker';}
+ const srcF=form.elements.source;if(srcF){try{if(sessionStorage.getItem('pf_checker_ran')==='1'||sessionStorage.getItem('pf_checker_mismatch')==='1'||window.__pfCheckerMismatch)srcF.value='checker';}catch(e){}}
  form.addEventListener('submit',async e=>{
   e.preventDefault();if(!form.reportValidity())return;
   if(roleSel.value==='Other'&&!otherInput.value.trim()){msg.textContent='Please tell us what you do \u2014 this is where new segments come from.';otherInput.focus();return;}
   const termsBox=document.getElementById('invite-terms');if(termsBox&&!termsBox.checked){msg.textContent='Please agree to the Terms and Privacy Policy to continue.';termsBox.focus();return;}
   const request={email:form.elements.email.value.trim(),operating_system:form.elements.operating_system.value,role:form.elements.role.value,terms_accepted:termsBox&&termsBox.checked?'yes':'',_honey:form.elements['_honey'].value};
   if(request.role==='Other')request.role_other=otherInput.value.trim();const cm=form.elements.common_mistake.value.trim();if(cm)request.common_mistake=cm;
-const wp=form.elements.worth_per_month;if(wp&&wp.value)request.worth_per_month=wp.value;
+const wp=form.elements.wtp;if(wp&&wp.value)request.wtp=wp.value;
+const sf=form.elements.source;if(sf&&sf.value)request.source=sf.value;
   const endpoint=window.PROOFARO_INVITE_ENDPOINT;
   if(!endpoint){msg.textContent='Preview only: invitation request is not sent. Connect the approved request endpoint before launch.';return;}
   const submit=form.querySelector('[type=submit]');submit.disabled=true;
@@ -237,6 +278,13 @@ window.goatcounter = {
 <script>
 function pfOpenHash(){try{var h=location.hash;if(h.length>1){var t=document.querySelector(h);if(t&&t.tagName==='DETAILS')t.open=true}}catch(e){}}
 addEventListener('hashchange',pfOpenHash);pfOpenHash();
+</script>
+<script>
+(function(){function gc(n){try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:'events/'+n,title:n,event:true});}catch(e){}}
+addEventListener('load',function(){gc('pricing_view');});
+var ib=document.getElementById('pricingInvite');if(ib)ib.addEventListener('click',function(){gc('pricing_invite_click');});
+var tb=document.getElementById('pricingTeams');if(tb)tb.addEventListener('click',function(){gc('pricing_teams_click');});
+})();
 </script>
 </body>
 </html>

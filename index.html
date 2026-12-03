@@ -31,7 +31,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Proofaro","url":"https://proofaro.ai/","logo":"https://proofaro.ai/assets/official_proofaro_logo.png"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Proofaro","url":"https://proofaro.ai/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Proofaro","url":"https://proofaro.ai/","applicationCategory":"BusinessApplication","operatingSystem":"macOS","description":"The call said $4,800. Your email says $4,000. Proofaro checks what you write against what was said — privately, on your computer. Free during early access.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD","description":"Free during invite-only early access"}}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is Proofaro free?","acceptedAnswer":{"@type":"Answer","text":"The app is free during early access. After that it will be a paid plan, and we'll tell you the price before you're ever charged. The free tools on this site stay free."}},{"@type":"Question","name":"Does a bot join my meeting?","acceptedAnswer":{"@type":"Answer","text":"No. Proofaro records on your own computer. Nothing joins the call, and nobody sees a \"notetaker\" participant."}},{"@type":"Question","name":"How does the check before I hit Send work?","acceptedAnswer":{"@type":"Answer","text":"It's in beta today. Proofaro's Outlook add-in and Gmail extension compare your email with your meetings from the last 30 days with the same people. If a price, date or promise doesn't match, it shows you the exact quote and time. You can fix it in one click or send anyway."}},{"@type":"Question","name":"What if it flags something that's actually fine?","acceptedAnswer":{"@type":"Answer","text":"Tap \"Not a mismatch\" and it stops flagging it. The check (in beta) only stops a send when the mismatch is clear, and you can always send anyway."}},{"@type":"Question","name":"Can I bring my meetings from Otter, Fireflies or Granola?","acceptedAnswer":{"@type":"Answer","text":"Yes. Import transcripts from Otter, Fireflies, Granola, Zoom, Teams and Google Meet, and they're checked the same way."}},{"@type":"Question","name":"Does it work offline?","acceptedAnswer":{"@type":"Answer","text":"Yes — after a one-time setup download. The app and its AI models are downloaded once during setup; after that, recording, transcription, summaries and checks run on your computer with no internet at all, airplane mode included. Nothing about a meeting needs a connection."}},{"@type":"Question","name":"Do I need to tell people I'm recording?","acceptedAnswer":{"@type":"Answer","text":"Yes. Laws differ by place, and some require everyone's agreement. Proofaro helps with a ready-to-paste note for the meeting chat and keeps a private consent log on your computer."}},{"@type":"Question","name":"What can it check today?","acceptedAnswer":{"@type":"Answer","text":"Amounts, dates, counts, names and promises. Paste a meeting transcript and the email, proposal or SOW you are about to send, and Proofaro flags where the two disagree, with the exact quote from the meeting. For negotiated numbers it shows the sequence, so you can check the final value yourself."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is Proofaro free?","acceptedAnswer":{"@type":"Answer","text":"Yes, during early access. After that, Free stays free forever, and Pro is $15/month (or $144/year). Early users get a founding price for their first year. See pricing →"}},{"@type":"Question","name":"Does a bot join my meeting?","acceptedAnswer":{"@type":"Answer","text":"No. Proofaro records on your own computer. Nothing joins the call, and nobody sees a \"notetaker\" participant."}},{"@type":"Question","name":"How does the check before I hit Send work?","acceptedAnswer":{"@type":"Answer","text":"It's in beta today. Proofaro's Outlook add-in and Gmail extension compare your email with your meetings from the last 30 days with the same people. If a price, date or promise doesn't match, it shows you the exact quote and time. You can fix it in one click or send anyway."}},{"@type":"Question","name":"What if it flags something that's actually fine?","acceptedAnswer":{"@type":"Answer","text":"Tap \"Not a mismatch\" and it stops flagging it. The check (in beta) only stops a send when the mismatch is clear, and you can always send anyway."}},{"@type":"Question","name":"Can I bring my meetings from Otter, Fireflies or Granola?","acceptedAnswer":{"@type":"Answer","text":"Yes. Import transcripts from Otter, Fireflies, Granola, Zoom, Teams and Google Meet, and they're checked the same way."}},{"@type":"Question","name":"Does it work offline?","acceptedAnswer":{"@type":"Answer","text":"Yes — after a one-time setup download. The app and its AI models are downloaded once during setup; after that, recording, transcription, summaries and checks run on your computer with no internet at all, airplane mode included. Nothing about a meeting needs a connection."}},{"@type":"Question","name":"Do I need to tell people I'm recording?","acceptedAnswer":{"@type":"Answer","text":"Yes. Laws differ by place, and some require everyone's agreement. Proofaro helps with a ready-to-paste note for the meeting chat and keeps a private consent log on your computer."}},{"@type":"Question","name":"What can it check today?","acceptedAnswer":{"@type":"Answer","text":"Amounts, dates, counts, names and promises. Paste a meeting transcript and the email, proposal or SOW you are about to send, and Proofaro flags where the two disagree, with the exact quote from the meeting. For negotiated numbers it shows the sequence, so you can check the final value yourself."}}]}</script>
 <style>
 @font-face{font-family:Inter;src:url(assets/fonts/inter-latin-400.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:Inter;src:url(assets/fonts/inter-latin-600.woff2) format("woff2");font-weight:600;font-display:swap}
@@ -219,6 +219,9 @@ main>section.band:last-of-type{margin-bottom:26px}
 .inviteIntro{color:#655b75;margin:0}
 .inviteLabel{display:block;margin:16px 0 7px;font-weight:750}
 .inviteOpt{color:#8b8095;font-weight:500;font-size:12px}
+.wtpGroup{display:flex;flex-direction:column;gap:7px;margin:2px 0 2px}
+.wtpOpt{display:flex;align-items:center;gap:9px;font-size:14.5px;color:#2c2a33;cursor:pointer;font-weight:500}
+.wtpOpt input{width:16px;height:16px;accent-color:#651bc3;flex:none;margin:0}
 .inviteTerms{display:flex;gap:9px;align-items:flex-start;margin:16px 0 4px;font-size:13px;color:#4c415c}
 .inviteTerms input{margin-top:2px;width:16px;height:16px;accent-color:#651bc3;flex:none}
 .inviteTerms a{color:#6121b9;text-decoration:underline}
@@ -275,7 +278,7 @@ main>section.band:last-of-type{margin-bottom:26px}
 <style>.brandGrad{background:linear-gradient(135deg,#862cf3,#5215ac);-webkit-background-clip:text;background-clip:text;color:transparent}</style>
 </head>
 <body>
-<header class="nav"><div class="navin"><a class="brand" href="/"><img class="brandFull" src="assets/lockup-300.png" alt="Proofaro"/><img class="brandIcon" src="assets/mark.png" alt="Proofaro"/></a><div class="navCta"><a class="toolsLink" href="tools.html">Free tools</a><button class="btn" data-open="invite">Request invite</button></div></div></header>
+<header class="nav"><div class="navin"><a class="brand" href="/"><img class="brandFull" src="assets/lockup-300.png" alt="Proofaro"/><img class="brandIcon" src="assets/mark.png" alt="Proofaro"/></a><div class="navCta"><a class="toolsLink" href="tools.html">Free tools</a><a class="toolsLink" href="pricing.html">Pricing</a><button class="btn" data-open="invite">Request invite</button></div></div></header>
 <main>
 <section class="hero">
   <div class="heroHead heroHeadA">
@@ -457,7 +460,7 @@ main>section.band:last-of-type{margin-bottom:26px}
       <div class="faq">
         <details>
           <summary>Is Proofaro free?</summary>
-          <p>The app is free during early access. After that it will be a paid plan, and we&rsquo;ll tell you the price before you&rsquo;re ever charged. The free tools on this site stay free.</p>
+          <p>Yes, during early access. After that, Free stays free forever, and Pro is $15/month (or $144/year). Early users get a founding price for their first year. <a href="pricing.html">See pricing →</a></p>
         </details>
         <details>
           <summary>Does a bot join my meeting?</summary>
@@ -508,6 +511,7 @@ main>section.band:last-of-type{margin-bottom:26px}
     <a class="brand" href="/"><img src="assets/lockup-300.png" alt="Proofaro"/></a>
     <nav class="footLinks" aria-label="Proofaro">
       <a href="tools.html">Free tools</a>
+      <a href="pricing.html">Pricing</a>
       <a href="faq.html">FAQ</a>
       <a href="private.html">How we keep it private</a>
     </nav>
@@ -524,7 +528,7 @@ main>section.band:last-of-type{margin-bottom:26px}
 <div class="modal" id="modal" role="presentation"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><div class="dialoghead"><div><span class="sectionLabel" id="dialogEyebrow"></span><h2 id="dialogTitle"></h2></div><button class="close" id="close" aria-label="Close">&times;</button></div><div id="modalContent"></div></div></div>
 <template id="invite-form-template">
 <p class="inviteIntro">Free during early access. Available by invitation only. Tell us your email and your operating system — and, if you like, what you do.</p>
-<p class="inviteNote"><b>After early access:</b> Early users get a founding-member discount when paid plans launch. Your notes are always yours to export.</p>
+<p class="inviteNote"><b>After early access:</b> Free during early access. When paid plans launch, Free stays free and early users get a founding-member price for their first year. Your notes are always yours to export.</p>
 <form id="invite-form" method="post">
 <label class="inviteLabel" for="invite-email">Email address</label>
 <input class="formInput" autocomplete="email" id="invite-email" maxlength="254" name="email" placeholder="you@example.com" required type="email"/>
@@ -539,9 +543,10 @@ main>section.band:last-of-type{margin-bottom:26px}
 <p class="inviteNote" id="invite-os-note" hidden>Mac-only for now. We'll email you when Windows is ready.</p>
 <label class="inviteLabel" for="invite-mistake">One mistake you keep seeing after meetings? <span class="inviteOpt">(optional)</span></label>
 <textarea class="formInput" id="invite-mistake" maxlength="500" name="common_mistake" placeholder="e.g. The quote never matches what was agreed on the call" rows="2"></textarea>
-<label class="inviteLabel" for="invite-worth">If Proofaro catches one wrong number a month, what would it be worth to you? <span class="inviteOpt">(optional)</span></label>
-<select class="formInput" id="invite-worth" name="worth_per_month"><option selected value="">Select an amount</option><option value="$0 per month">$0 per month</option><option value="$10 per month">$10 per month</option><option value="$20 per month">$20 per month</option><option value="$50+ per month">$50+ per month</option></select>
+<span class="inviteLabel" id="invite-worth-label">If Proofaro catches one wrong number a month, what's that worth to you? <span class="inviteOpt">(optional)</span></span>
+<div class="wtpGroup" role="radiogroup" aria-labelledby="invite-worth-label"><label class="wtpOpt"><input type="radio" name="wtp" value="Nothing"> Nothing</label><label class="wtpOpt"><input type="radio" name="wtp" value="$5–10/month"> $5–10/month</label><label class="wtpOpt"><input type="radio" name="wtp" value="$15–20/month"> $15–20/month</label><label class="wtpOpt"><input type="radio" name="wtp" value="$30+/month"> $30+/month</label></div>
 <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0">
+<input type="hidden" name="source" value="direct">
 <label class="inviteTerms"><input id="invite-terms" name="terms_accepted" required type="checkbox" value="yes"/><span>I agree to the <a href="terms.html" rel="noopener" target="_blank">Terms</a> and the <a href="privacy.html" rel="noopener" target="_blank">Privacy Policy</a>.</span></label>
 <button class="btn inviteSubmit" type="submit">Request invite</button>
 <p class="inviteNote">Free during early access. Paid plans come later, and you'll hear about them before anything changes.</p>
@@ -585,13 +590,15 @@ function wireInviteForm(){
  if(osSel&&osNote){osSel.addEventListener('change',()=>{osNote.hidden=!osSel.value||osSel.value==='macOS';});}
  const mkBox=document.getElementById('invite-mistake');
  if(mkBox&&!mkBox.value){let fromChecker=false;try{fromChecker=!!window.__pfCheckerMismatch||sessionStorage.getItem('pf_checker_mismatch')==='1';}catch(e){}if(fromChecker)mkBox.value='Found mismatches in the free checker';}
+ const srcF=form.elements.source;if(srcF){try{if(sessionStorage.getItem('pf_checker_ran')==='1'||sessionStorage.getItem('pf_checker_mismatch')==='1'||window.__pfCheckerMismatch)srcF.value='checker';}catch(e){}}
  form.addEventListener('submit',async e=>{
   e.preventDefault();if(!form.reportValidity())return;
   if(roleSel.value==='Other'&&!otherInput.value.trim()){msg.textContent='Please tell us what you do — this is where new segments come from.';otherInput.focus();return;}
   const termsBox=document.getElementById('invite-terms');if(termsBox&&!termsBox.checked){msg.textContent='Please agree to the Terms and Privacy Policy to continue.';termsBox.focus();return;}
   const request={email:form.elements.email.value.trim(),operating_system:form.elements.operating_system.value,role:form.elements.role.value,terms_accepted:termsBox&&termsBox.checked?'yes':'',_honey:form.elements['_honey'].value};
   if(request.role==='Other')request.role_other=otherInput.value.trim();const cm=form.elements.common_mistake.value.trim();if(cm)request.common_mistake=cm;
-const wp=form.elements.worth_per_month;if(wp&&wp.value)request.worth_per_month=wp.value;
+const wp=form.elements.wtp;if(wp&&wp.value)request.wtp=wp.value;
+const sf=form.elements.source;if(sf&&sf.value)request.source=sf.value;
   const endpoint=window.PROOFARO_INVITE_ENDPOINT;
   if(!endpoint){msg.textContent='Preview only: invitation request is not sent. Connect the approved request endpoint before launch.';return;}
   const submit=form.querySelector('[type=submit]');submit.disabled=true;
@@ -730,6 +737,7 @@ function runCheck(){
  if(!t||!d){if(!t)saidEl.focus();else wroteEl.focus();return;}
  gc('hero_check_run');
  gc('checker_run');
+ try{sessionStorage.setItem('pf_checker_ran','1');}catch(e){}
  checking=true;checkBtn.disabled=true;
  var old=checkBtn.innerHTML;
  checkBtn.innerHTML='<span class="spin" aria-hidden="true"></span>Checking&hellip;';
