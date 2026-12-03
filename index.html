@@ -206,6 +206,7 @@ main>section.band:last-of-type{margin-bottom:26px}
 .shotsRow figure{margin:0}
 .shotsRow img{width:100%;height:auto;display:block;border-radius:14px;border:1px solid #e9def7;box-shadow:0 15px 42px rgba(75,25,137,.13)}
 .shotsRow figcaption{font-size:13px;color:#81768d;margin-top:9px}
+.videoNote{font-size:13px;color:#81768d;margin-top:9px}
 .shotBtn{display:block;width:100%;padding:0;border:none;background:none;cursor:zoom-in;font:inherit}
 .shotsSmall{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:19px;margin-top:19px}
 .lightbox{position:fixed;inset:0;z-index:40;background:rgba(26,10,51,.93);display:flex;align-items:center;justify-content:center;padding:24px}
@@ -368,10 +369,10 @@ main>section.band:last-of-type{margin-bottom:26px}
       </div>
     </div>
     <div class="shotsRow">
-      <figure class="shotLarge"><button type="button" class="shotBtn" aria-label="View the email check full size"><img src="assets/shots/60-email-warning.webp" width="2200" height="1375" loading="lazy" alt="Proofaro's check of an email to Maya: the email says $4,000 per month, but Maya said $4,800 at 12:47 — her exact words from the call, the three details that do match, and a one-click fix in the draft"/></button><figcaption>Design preview · example data</figcaption></figure>
+      <figure class="shotLarge"><button type="button" class="shotBtn" aria-label="View the email check full size"><img src="assets/shots/60-email-warning.webp" width="2200" height="1375" loading="lazy" alt="Design preview: Proofaro's check of an email to Maya: the email says $4,000 per month, but Maya said $4,800 at 12:47 — her exact words from the call, the three details that do match, and a one-click fix in the draft"/></button><figcaption>Design preview · example data</figcaption></figure>
       <div class="shotsSmall">
-      <figure><button type="button" class="shotBtn" aria-label="View the Agreements screen full size"><img src="assets/shots/15-agreement.webp" width="2200" height="1375" loading="lazy" alt="Proofaro's Agreements screen for the call with Maya: the seven terms taken from the call — $4,800 a month, onboarding included, 25 seats, start on Jan 12, order form by Friday, legal sign-off Jan 8, net 30 — each with the spoken words it came from and a Confirm button"/></button><figcaption>Design preview · example data</figcaption></figure>
-      <figure><button type="button" class="shotBtn" aria-label="View the recording screen full size"><img src="assets/shots/12-recording.webp" width="2200" height="1375" loading="lazy" alt="Proofaro recording the call with Maya on this Mac — the live transcript as Maya agrees 4,800 a month at 12:47, the recording bar, and Pause and Stop controls"/></button><figcaption>Design preview · example data</figcaption></figure>
+      <figure><button type="button" class="shotBtn" aria-label="View the Agreements screen full size"><img src="assets/shots/15-agreement.webp" width="2200" height="1375" loading="lazy" alt="Design preview: Proofaro's Agreements screen for the call with Maya: the seven terms taken from the call — $4,800 a month, onboarding included, 25 seats, start on Jan 12, order form by Friday, legal sign-off Jan 8, net 30 — each with the spoken words it came from and a Confirm button"/></button><figcaption>Design preview · example data</figcaption></figure>
+      <figure><button type="button" class="shotBtn" aria-label="View the recording screen full size"><img src="assets/shots/12-recording.webp" width="2200" height="1375" loading="lazy" alt="Design preview: Proofaro recording the call with Maya on this Mac — the live transcript as Maya agrees 4,800 a month at 12:47, the recording bar, and Pause and Stop controls"/></button><figcaption>Design preview · example data</figcaption></figure>
       </div>
     </div>
   </div>
@@ -386,6 +387,7 @@ main>section.band:last-of-type{margin-bottom:26px}
       </div>
       <div class="videoBox">
         <video controls preload="none" poster="assets/demo-poster-checker.jpg" width="1280" height="720" playsinline><source src="assets/demo-short-v3.mp4" type="video/mp4"/>Your browser does not support embedded videos.</video>
+        <p class="videoNote">Design preview · example data</p>
       </div>
     </div>
   </div>
@@ -588,7 +590,7 @@ function show(type){
  if(type==='demo'){
   document.getElementById('dialogTitle').textContent='The full walkthrough';
   document.getElementById('dialogEyebrow').textContent='Product demo';
-  target.innerHTML='<div class="videoWrap"><video id="productDemoVideo" controls controlsList="nodownload" disablepictureinpicture playsinline preload="metadata" poster="assets/demo-poster-v24.jpg"><source src="assets/demo-walkthrough-v28.mp4" type="video/mp4">Your browser does not support embedded videos.</video></div>';
+  target.innerHTML='<div class="videoWrap"><video id="productDemoVideo" controls controlsList="nodownload" disablepictureinpicture playsinline preload="metadata" poster="assets/demo-poster-v24.jpg"><source src="assets/demo-walkthrough-v28.mp4" type="video/mp4">Your browser does not support embedded videos.</video><p class="videoNote">Design preview · example data</p></div>';
   const dv=document.getElementById('productDemoVideo');if(dv){const dp=dv.play();if(dp&&dp.catch)dp.catch(()=>{})}
  }else{
   document.getElementById('dialogTitle').textContent='Request an invitation';
