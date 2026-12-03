@@ -723,7 +723,7 @@ function render(res){
  var flags=res.flags;
  var html='';
  if(!flags.length){
-  html='<div class="cleanCard"><p><strong>No mismatches found.</strong></p><p>Proofaro does this automatically for every email you send.</p></div>';
+  html='<div class="cleanCard"><p><strong>No mismatches found.</strong></p><p>Proofaro does this automatically for every email you send from Outlook or Gmail.</p></div>';
  }else{
   html='<h2 class="heroResultsHead">'+(flags.length===1?'1 thing doesn&rsquo;t match':flags.length+' things don&rsquo;t match')+'</h2>';
   flags.forEach(function(f,i){if(isHigh(f))html+=cardHTML(f,i,false);});
