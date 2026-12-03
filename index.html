@@ -67,10 +67,8 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,summary:focus-visibl
 .heroHeadA{display:none}
 html[data-hero="a"] .heroHeadA{display:block}
 html[data-hero="a"] .heroHeadB{display:none}
-.heroHeadA h1,.heroHeadA .h1A{font-size:56px;line-height:1.05;letter-spacing:-.015em;font-weight:800;margin:10px 0 14px}
+.heroHeadA h1,.heroHeadA .h1A{font-size:clamp(36px,5vw,56px);line-height:1.05;letter-spacing:-.015em;font-weight:800;margin:0 auto;max-width:900px;text-wrap:balance}
 .heroHeadA .sub{font-size:18px;line-height:1.55;color:#493961;max-width:640px;margin:0 auto}
-@media(min-width:1024px){.heroHeadA h1,.heroHeadA .h1A{white-space:nowrap}}
-@media(max-width:1023px){.heroHeadA h1,.heroHeadA .h1A{font-size:clamp(32px,5.2vw,48px)}}
 .heroHeadB{position:relative;width:100%;max-width:1260px;margin:0 auto;padding:4px 108px 0}
 .heroHeadB h1,.heroHeadB .h1B{font-family:'Source Serif 4',Georgia,serif;font-size:clamp(38px,5.1vw,74px);line-height:1.14;letter-spacing:-.01em;font-weight:900;margin:0 0 10px}
 .heroHeadB .amt{background:#EFE7FF;border-radius:14px;padding:.04em .14em .06em;display:inline-block;line-height:1;margin:.06em 0;white-space:nowrap;-webkit-box-decoration-break:clone;box-decoration-break:clone}
@@ -511,7 +509,6 @@ main>section.band:last-of-type{margin-bottom:26px}
     <nav class="footLinks" aria-label="Proofaro">
       <a href="tools.html">Free tools</a>
       <a href="faq.html">FAQ</a>
-      <a href="private.html">Our approach</a>
       <a href="private.html">How we keep it private</a>
     </nav>
     <span class="footSep" aria-hidden="true"></span>
@@ -539,6 +536,7 @@ main>section.band:last-of-type{margin-bottom:26px}
 </div>
 <label class="inviteLabel" for="invite-os">Which OS will you use?</label>
 <select class="formInput" id="invite-os" name="operating_system" required><option disabled selected value="">Select your operating system</option><option value="macOS">macOS</option><option value="Windows">Windows</option><option value="Linux">Linux</option></select>
+<p class="inviteNote" id="invite-os-note" hidden>Mac-only for now. We'll email you when Windows is ready.</p>
 <label class="inviteLabel" for="invite-mistake">One mistake you keep seeing after meetings? <span class="inviteOpt">(optional)</span></label>
 <textarea class="formInput" id="invite-mistake" maxlength="500" name="common_mistake" placeholder="e.g. The quote never matches what was agreed on the call" rows="2"></textarea>
 <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0">
@@ -565,6 +563,7 @@ function show(type){
   document.getElementById('dialogTitle').textContent='Request an invitation';
   document.getElementById('dialogEyebrow').textContent='Free during early access';
   target.innerHTML=document.getElementById('invite-form-template').innerHTML;wireInviteForm();
+try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:'events/invite_open',title:'invite_open',event:true});}catch(e){}
  }
  dialog.classList.add('open');document.body.style.overflow='hidden';document.getElementById('close').focus();
 }
@@ -579,6 +578,11 @@ function wireInviteForm(){
  const gcSubmit=()=>{try{if(window.goatcounter&&window.goatcounter.count){window.goatcounter.count({path:'events/email_submitted',title:'email_submitted',event:true});window.goatcounter.count({path:'events/invite_request/'+(window.__heroV||'b'),title:'invite_request',event:true});}}catch(e){}};
  const roleSel=document.getElementById('invite-role'),otherWrap=document.getElementById('invite-role-other-wrap'),otherInput=document.getElementById('invite-role-other');
  roleSel.addEventListener('change',()=>{const o=roleSel.value==='Other';otherWrap.hidden=!o;if(o)otherInput.focus();});
+ const gcEv=n=>{try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:'events/'+n,title:n,event:true});}catch(e){}};
+ const osSel=document.getElementById('invite-os'),osNote=document.getElementById('invite-os-note');
+ if(osSel&&osNote){osSel.addEventListener('change',()=>{osNote.hidden=!osSel.value||osSel.value==='macOS';});}
+ const mkBox=document.getElementById('invite-mistake');
+ if(mkBox&&!mkBox.value){let fromChecker=false;try{fromChecker=!!window.__pfCheckerMismatch||sessionStorage.getItem('pf_checker_mismatch')==='1';}catch(e){}if(fromChecker)mkBox.value='Found mismatches in the free checker';}
  form.addEventListener('submit',async e=>{
   e.preventDefault();if(!form.reportValidity())return;
   if(roleSel.value==='Other'&&!otherInput.value.trim()){msg.textContent='Please tell us what you do — this is where new segments come from.';otherInput.focus();return;}
@@ -591,16 +595,17 @@ function wireInviteForm(){
   msg.textContent='Submitting request…';
   const slowNote=setTimeout(()=>{msg.textContent='Still sending — the request service is slow today; this can take up to a minute. Please keep this open.';},10000);
   try{
+   gcEv('invite_submit');
    const send=fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(request),keepalive:true});
    const limit=new Promise(resolve=>setTimeout(()=>resolve(null),25000));
    const response=await Promise.race([send,limit]);
    clearTimeout(slowNote);
    if(response===null){
-    send.then(r=>{if(r&&r.ok){gcSubmit();msg.textContent='Request received. Access is granted only after approval.';form.reset();}}).catch(()=>{});
+    send.then(r=>{if(r&&r.ok){gcSubmit();msg.textContent='You\u2019re on the list. We send invites in small batches; you\u2019ll get an email from invites@proofaro.ai.';form.reset();}}).catch(()=>{});
     msg.textContent='This is taking longer than usual — your request is still being confirmed, so we cannot say yet that it reached us. If no acknowledgement email arrives within about 15 minutes, please email invites@proofaro.ai.';
    }else{
     if(!response.ok)throw new Error('Request not accepted');
-    gcSubmit();msg.textContent='Request received. Access is granted only after approval.';
+    gcSubmit();msg.textContent='You\u2019re on the list. We send invites in small batches; you\u2019ll get an email from invites@proofaro.ai.';
     form.reset();
    }
   }catch(err){clearTimeout(slowNote);msg.textContent='Could not submit your request. Please try again, or email invites@proofaro.ai.';}
@@ -721,12 +726,14 @@ function runCheck(){
  saidEmpty.hidden=!!t;wroteEmpty.hidden=!!d;
  if(!t||!d){if(!t)saidEl.focus();else wroteEl.focus();return;}
  gc('hero_check_run');
+ gc('checker_run');
  checking=true;checkBtn.disabled=true;
  var old=checkBtn.innerHTML;
  checkBtn.innerHTML='<span class="spin" aria-hidden="true"></span>Checking&hellip;';
  setTimeout(function(){
   var res=C.check(saidEl.value,wroteEl.value);
-  if(res.flags.length)gc('hero_catch_found');
+  if(res.flags.length){gc('hero_catch_found');gc('checker_mismatch_found');try{window.__pfCheckerMismatch=true;sessionStorage.setItem('pf_checker_mismatch','1');}catch(e){}}
+  else{try{window.__pfCheckerMismatch=false;sessionStorage.removeItem('pf_checker_mismatch');}catch(e){}}
   render(res);
   checkBtn.disabled=false;checkBtn.innerHTML=old;checking=false;
  },500);

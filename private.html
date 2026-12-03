@@ -131,7 +131,6 @@ textarea.ck:focus{outline:3px solid #b277ef;outline-offset:1px}
     <nav class="footLinks" aria-label="Proofaro">
       <a href="tools.html">Free tools</a>
       <a href="faq.html">FAQ</a>
-      <a href="private.html">Our approach</a>
       <a href="private.html">How we keep it private</a>
     </nav>
     <span class="footSep" aria-hidden="true"></span>
@@ -159,6 +158,7 @@ textarea.ck:focus{outline:3px solid #b277ef;outline-offset:1px}
 </div>
 <label class="inviteLabel" for="invite-os">Which OS will you use?</label>
 <select class="formInput" id="invite-os" name="operating_system" required><option disabled selected value="">Select your operating system</option><option value="macOS">macOS</option><option value="Windows">Windows</option><option value="Linux">Linux</option></select>
+<p class="inviteNote" id="invite-os-note" hidden>Mac-only for now. We'll email you when Windows is ready.</p>
 <label class="inviteLabel" for="invite-mistake">One mistake you keep seeing after meetings? <span class="inviteOpt">(optional)</span></label>
 <textarea class="formInput" id="invite-mistake" maxlength="500" name="common_mistake" placeholder="e.g. The quote never matches what was agreed on the call" rows="2"></textarea>
 <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0">
@@ -201,6 +201,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #b277ef;outline-offset:4p
 const dialog=document.getElementById('modal'), target=document.getElementById('modalContent');
 function show(type){document.getElementById('dialogTitle').textContent='Request an invitation';document.getElementById('dialogEyebrow').textContent='Free during early access';
 target.innerHTML=document.getElementById('invite-form-template').innerHTML;wireInviteForm();
+try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:'events/invite_open',title:'invite_open',event:true});}catch(e){}
 dialog.classList.add('open');document.body.style.overflow='hidden';document.getElementById('close').focus()}
 let lastOpener=null;document.querySelectorAll('[data-open]').forEach(n=>n.addEventListener('click',()=>{lastOpener=n;show(n.dataset.open)}));function dialogFocusables(){return [...dialog.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),video[controls],[tabindex]:not([tabindex="-1"])')].filter(el=>el.getClientRects().length>0)}function close(){if(!dialog.classList.contains('open'))return;const v=document.getElementById('productDemoVideo');if(v){v.pause()}dialog.classList.remove('open');target.innerHTML='';document.getElementById('dialogTitle').textContent='';document.getElementById('dialogEyebrow').textContent='';document.body.style.overflow='';if(lastOpener&&document.contains(lastOpener))lastOpener.focus()}document.getElementById('close').onclick=close;dialog.addEventListener('click',e=>{if(e.target===dialog)close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close();else if(e.key==='Tab'&&dialog.classList.contains('open')){const f=dialogFocusables();if(!f.length){e.preventDefault();return}const first=f[0],last=f[f.length-1];if(e.shiftKey){if(document.activeElement===first||!dialog.contains(document.activeElement)){e.preventDefault();last.focus()}}else if(document.activeElement===last||!dialog.contains(document.activeElement)){e.preventDefault();first.focus()}}});
 </script>
@@ -212,6 +213,11 @@ function wireInviteForm(){
  const gcSubmit=()=>{try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:'events/email_submitted',title:'email_submitted',event:true});}catch(e){}};
  const roleSel=document.getElementById('invite-role'),otherWrap=document.getElementById('invite-role-other-wrap'),otherInput=document.getElementById('invite-role-other');
  roleSel.addEventListener('change',()=>{const o=roleSel.value==='Other';otherWrap.hidden=!o;if(o)otherInput.focus();});
+ const gcEv=n=>{try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:'events/'+n,title:n,event:true});}catch(e){}};
+ const osSel=document.getElementById('invite-os'),osNote=document.getElementById('invite-os-note');
+ if(osSel&&osNote){osSel.addEventListener('change',()=>{osNote.hidden=!osSel.value||osSel.value==='macOS';});}
+ const mkBox=document.getElementById('invite-mistake');
+ if(mkBox&&!mkBox.value){let fromChecker=false;try{fromChecker=!!window.__pfCheckerMismatch||sessionStorage.getItem('pf_checker_mismatch')==='1';}catch(e){}if(fromChecker)mkBox.value='Found mismatches in the free checker';}
  form.addEventListener('submit',async e=>{
   e.preventDefault();if(!form.reportValidity())return;
   if(roleSel.value==='Other'&&!otherInput.value.trim()){msg.textContent='Please tell us what you do \u2014 this is where new segments come from.';otherInput.focus();return;}
@@ -224,16 +230,17 @@ function wireInviteForm(){
   msg.textContent='Submitting request\u2026';
   const slowNote=setTimeout(()=>{msg.textContent='Still sending \u2014 the request service is slow today; this can take up to a minute. Please keep this open.';},10000);
   try{
+   gcEv('invite_submit');
    const send=fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(request),keepalive:true});
    const limit=new Promise(resolve=>setTimeout(()=>resolve(null),25000));
    const response=await Promise.race([send,limit]);
    clearTimeout(slowNote);
    if(response===null){
-    send.then(r=>{if(r&&r.ok){gcSubmit();msg.textContent='Request received. Access is granted only after approval.';form.reset();}}).catch(()=>{});
+    send.then(r=>{if(r&&r.ok){gcSubmit();msg.textContent='You\u2019re on the list. We send invites in small batches; you\u2019ll get an email from invites@proofaro.ai.';form.reset();}}).catch(()=>{});
     msg.textContent='This is taking longer than usual \u2014 your request is still being confirmed, so we cannot say yet that it reached us. If no acknowledgement email arrives within about 15 minutes, please email invites@proofaro.ai.';
    }else{
     if(!response.ok)throw new Error('Request not accepted');
-    gcSubmit();msg.textContent='Request received. Access is granted only after approval.';
+    gcSubmit();msg.textContent='You\u2019re on the list. We send invites in small batches; you\u2019ll get an email from invites@proofaro.ai.';
     form.reset();
    }
   }catch(err){clearTimeout(slowNote);msg.textContent='Could not submit your request. Please try again, or email invites@proofaro.ai.';}

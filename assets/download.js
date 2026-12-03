@@ -1,20 +1,22 @@
-/* Proofaro download flow — redesign spec §22.1.
-   Renders the download CTA into every [data-pf-download] block:
-   - Mac + known chip: "Download for Mac (Apple Silicon)" (or Intel) with the
-     other chip as a small link underneath.
+/* Proofaro download flow — redesign spec §22.1, pre-launch fixes A1/A2/B1.
+   Renders the download CTA into every [data-pf-download] block. Since the
+   invite-only change this script is included ONLY on /download.html (the
+   unlinked, noindex page that goes in invite emails) — never on public pages.
+   - Mac + Apple Silicon: "Download for Mac (Apple Silicon)", a plain link to
+     the direct Proofaro.dmg asset (same tab, no GitHub page in between).
    - Mac + unknown chip: "Download for Mac" — we never claim a chip we could
      not detect.
+   - Mac + Intel: there is no Intel build, so no download link — the visitor
+     sees "Proofaro needs a Mac with Apple silicon (M1 or newer)."
    - Not a Mac: "Proofaro is Mac-only for now. Get notified for Windows" with
      an email field that posts to the same FormSubmit endpoint as the invite
      form (window.PROOFARO_INVITE_ENDPOINT).
-   A click starts the download (the releases page opens in a new tab) and
-   lands the visitor on /download/started (spec §22.2), which fires the
-   GoatCounter download_started event with the chip type.
-   The download target is the existing releases location: the public
-   localnote-releases GitHub repo, the same place the app's update feed uses. */
+   A click starts the download in the same tab (plain <a href> to the .dmg)
+   and ~300 ms later the page navigates to /download/started, which fires the
+   GoatCounter download_started event with the chip type. */
 (function () {
-  var RELEASES = 'https://github.com/paulusa2429-wq/localnote-releases/releases';
-  window.PF_DOWNLOAD_URL = RELEASES;
+  var DMG_URL = 'https://github.com/paulusa2429-wq/localnote-releases/releases/latest/download/Proofaro.dmg';
+  window.PF_DOWNLOAD_URL = DMG_URL;
   var FALLBACK_ENDPOINT = 'https://formsubmit.co/ajax/df25c6b83a284d12469f08ade02fac2b';
 
   var css = [
@@ -91,13 +93,15 @@
   }
 
   function renderMac(el, chip) {
-    var label, altLabel, altChip;
-    if (chip === 'arm') { label = 'Download for Mac (Apple Silicon)'; altLabel = 'Intel Mac? Download here'; altChip = 'intel'; }
-    else if (chip === 'intel') { label = 'Download for Mac (Intel)'; altLabel = 'Apple Silicon? Download here'; altChip = 'arm'; }
-    else { label = 'Download for Mac'; altLabel = 'Intel Mac? Download here'; altChip = 'intel'; }
+    // B1: there is no Intel build (arm64 only), so an Intel Mac gets the
+    // requirement message instead of a download link.
+    if (chip === 'intel') {
+      el.innerHTML = '<p class="pf-dl-note">Proofaro needs a Mac with Apple silicon (M1 or newer).</p>';
+      return;
+    }
+    var label = chip === 'arm' ? 'Download for Mac (Apple Silicon)' : 'Download for Mac';
     el.innerHTML =
-      '<a class="btn big pf-dl-main" href="' + RELEASES + '" data-dl="' + chip + '">' + esc(label) + '</a>' +
-      '<br><a class="pf-dl-alt" href="' + RELEASES + '" data-dl="' + altChip + '">' + esc(altLabel) + '</a>';
+      '<a class="btn big pf-dl-main" href="' + DMG_URL + '" data-dl="' + chip + '">' + esc(label) + '</a>';
   }
 
   function renderNonMac(el, os) {
@@ -149,16 +153,17 @@
     else renderNonMac(el, det.os);
   }
 
-  // A download click: open the releases target in a new tab (the download
-  // source), then land on the started page in this tab.
+  // A download click (A2): the plain <a href> to the .dmg starts the
+  // download in this same tab (no preventDefault, no new tab, no GitHub
+  // page); ~300 ms later this tab navigates to the started page.
   document.addEventListener('click', function (e) {
     var t = e.target;
     var a = t && t.closest ? t.closest('a[data-dl]') : null;
     if (!a) return;
-    e.preventDefault();
     var chip = a.getAttribute('data-dl') || 'unknown';
-    try { window.open(RELEASES, '_blank', 'noopener'); } catch (err) {}
-    location.href = '/download/started?chip=' + encodeURIComponent(chip);
+    setTimeout(function () {
+      location.href = '/download/started?chip=' + encodeURIComponent(chip);
+    }, 300);
   });
 
   function init() {
