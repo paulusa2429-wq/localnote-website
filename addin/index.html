@@ -212,11 +212,11 @@ const sf=form.elements.source;if(sf&&sf.value)request.source=sf.value;
    const response=await Promise.race([send,limit]);
    clearTimeout(slowNote);
    if(response===null){
-    send.then(r=>{if(r&&r.ok){gcSubmit();msg.textContent='You\u2019re on the list. We send invites in small batches; you\u2019ll get an email from invites@proofaro.ai.';form.reset();}}).catch(()=>{});
+    send.then(r=>{if(r&&r.ok){gcSubmit();msg.textContent='You\u2019re on the list. Check your inbox in the next 15 minutes (and your spam folder, just in case).';form.reset();}}).catch(()=>{});
     msg.textContent='This is taking longer than usual \u2014 your request is still being confirmed, so we cannot say yet that it reached us. If no acknowledgement email arrives within about 15 minutes, please email invites@proofaro.ai.';
    }else{
     if(!response.ok)throw new Error('Request not accepted');
-    gcSubmit();msg.textContent='You\u2019re on the list. We send invites in small batches; you\u2019ll get an email from invites@proofaro.ai.';
+    gcSubmit();msg.textContent='You\u2019re on the list. Check your inbox in the next 15 minutes (and your spam folder, just in case).';
     form.reset();
    }
   }catch(err){clearTimeout(slowNote);msg.textContent='Could not submit your request. Please try again, or email invites@proofaro.ai.';}
