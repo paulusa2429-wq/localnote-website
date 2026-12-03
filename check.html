@@ -115,6 +115,7 @@ textarea.ck:focus{outline:3px solid #b277ef;outline-offset:1px}
 
 <p class="eyebrow">Free checker</p>
 <h1>Check your email against the meeting before you hit send.</h1>
+<p class="lede">The free checker works on anything you paste. The Proofaro app does it automatically, for every meeting and every email, on your computer.</p>
 <p class="lede">Paste the transcript and your draft. Proofaro flags changed numbers, dates, names and promises, with the exact quote. Runs in your browser; nothing is uploaded.</p>
 <div class="srcSwitch" role="group" aria-label="Check against a meeting transcript or a WhatsApp chat">
 <button type="button" id="srcMeeting" aria-pressed="true">Meeting transcript</button>
@@ -140,7 +141,7 @@ textarea.ck:focus{outline:3px solid #b277ef;outline-offset:1px}
 </section>
 </div>
 <div class="sampleRow"><button class="sampleBtn" id="waSampleBtn" type="button">See an example</button><span class="sampleNote">A renovation chat — and the invoice that didn't match it.</span></div>
-<button class="checkBtn" id="waCheckBtn" type="button">Check it</button>
+<div class="checkRow"><button class="checkBtn" id="waCheckBtn" type="button">Check it</button><button class="ctaLink appLink" type="button" data-open="invite">Get the app → Request invite</button></div>
 <p class="msg" id="waMsg" role="status"></p>
 <p class="privacyLine">Your chat never leaves this browser. Want proof? Open the Network tab and watch.</p>
 <section id="waResults" hidden>
@@ -171,6 +172,8 @@ textarea.ck:focus{outline:3px solid #b277ef;outline-offset:1px}
 .sampleNote{color:var(--muted);font-size:14px}
 .checkBtn{background:var(--brand);color:#fff;border:0;border-radius:12px;padding:14px 34px;font:inherit;font-size:16px;font-weight:800;cursor:pointer}
 .checkBtn:disabled{opacity:.55;cursor:default}
+.checkRow{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.appLink{font-size:14.5px}
 .msg{font-size:14.5px;font-weight:600;margin:10px 0 0;min-height:20px}
 .resultsHead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:26px 0 12px}
 .resultsHead h2{margin:0}
