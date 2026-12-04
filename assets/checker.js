@@ -164,8 +164,23 @@
     }
     return d.indexOf(',') >= 0 || v >= 10000 ? fmtGrouped(v, /\.\d/.test(d) ? 2 : 0) : String(/\.\d/.test(d) ? v.toFixed(2) : Math.round(v));
   }
-  function fixNumFor(dSent, dSpan, draftRaw, mFact) {
+  function fixNumFor(dSent, dSpan, draftRaw, mFact, dFact) {
     if (!dSpan) return null;
+    // Copy-fix safety (Blocker, 2026-12-03 audit): a suggested fix is
+    // composed from the PARSED meeting value, so it is only offered
+    // when that value is certain and stays in the draft value's own
+    // order of magnitude. An ambiguous parse, or a 10x jump, means
+    // the flag shows both quotes and the user edits by hand — a fix
+    // must never write "4.8" over a correct "4800". A deliberate
+    // period conversion (per month <-> per year) is exempt from the
+    // magnitude rule: there the engine is doing stated arithmetic,
+    // not guessing a parse.
+    if (mFact.ambiguous || (dFact && dFact.ambiguous)) return null;
+    if (dFact && isFinite(dFact.value) && isFinite(mFact.value) && dFact.value > 0 && mFact.value > 0
+      && (dFact.period || null) === (mFact.period || null)) {
+      var ratio = Math.max(dFact.value, mFact.value) / Math.min(dFact.value, mFact.value);
+      if (ratio >= 10) return null;
+    }
     return dSent.slice(0, dSpan[0]) + formatLike(draftRaw, mFact) + dSent.slice(dSpan[1]);
   }
   function fullSpanOf(f) { return f.fullSpan || f.span; }
@@ -218,6 +233,15 @@
     var before = text.slice(Math.max(0, span[0] - 34), span[0]);
     var m3 = before.match(/([a-z][a-z-]*(?:\s+[a-z][a-z-]*){0,2}?)\s+(fees?|charges?)\s*(?:of|:|is|=)?\s*$/i);
     if (m3) { var k3 = feeKey(m3[1]); if (k3) return k3; }
+    // the subject-as-topic forms: "Revisions are $500" (subject + copula)
+    // and "…, revisions $500" (subject after a comma, or at the start).
+    // These keys only ever fire against a fee the other side explicitly
+    // denied or charged, so a loose subject is safe here — and without
+    // them "no fee for revisions" vs "Revisions are $500" stayed silent
+    var m4 = before.match(/([a-z][a-z-]*(?:\s+[a-z][a-z-]*){0,2}?)\s+(?:is|are|was|were|costs?|comes\s+to)\s*$/i);
+    if (m4) { var k4 = feeKey(m4[1]); if (k4) return k4; }
+    var m5 = before.match(/(?:^|,\s*)([a-z][a-z-]*(?:\s+[a-z][a-z-]*){0,2}?)\s*$/i);
+    if (m5) { var k5 = feeKey(m5[1]); if (k5) return k5; }
     return null;
   }
 
@@ -408,14 +432,14 @@
     var facts = [], spans = [];
     function push(raw, start, f) { f.raw = raw; f.span = [start, start + raw.length]; facts.push(f); spans.push(f.span); }
     var m;
-    var re1 = new RegExp('\\b(' + MONTH_RE + ')\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b', 'gi');
-    while ((m = re1.exec(s))) push(m[0], m.index, { month: MONTHS[m[1].toLowerCase()], day: parseInt(m[2], 10) });
-    var re2 = new RegExp('\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?(' + MONTH_RE + ')\\b', 'gi');
-    while ((m = re2.exec(s))) { if (!spans.some(function (sp) { return m.index >= sp[0] && m.index < sp[1]; })) push(m[0], m.index, { month: MONTHS[m[2].toLowerCase()], day: parseInt(m[1], 10) }); }
+    var re1 = new RegExp('\\b(' + MONTH_RE + ')\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:\\s*,?\\s*(\\d{4}))?\\b', 'gi');
+    while ((m = re1.exec(s))) push(m[0], m.index, { month: MONTHS[m[1].toLowerCase()], day: parseInt(m[2], 10), year: m[3] ? parseInt(m[3], 10) : undefined });
+    var re2 = new RegExp('\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?(' + MONTH_RE + ')(?:\\s*,?\\s*(\\d{4}))?\\b', 'gi');
+    while ((m = re2.exec(s))) { if (!spans.some(function (sp) { return m.index >= sp[0] && m.index < sp[1]; })) push(m[0], m.index, { month: MONTHS[m[2].toLowerCase()], day: parseInt(m[1], 10), year: m[3] ? parseInt(m[3], 10) : undefined }); }
     var re3 = /\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/g;
-    while ((m = re3.exec(s))) { var mo = parseInt(m[1], 10), dy = parseInt(m[2], 10); if (mo >= 1 && mo <= 12 && dy >= 1 && dy <= 31) push(m[0], m.index, { month: mo, day: dy }); }
+    while ((m = re3.exec(s))) { var mo = parseInt(m[1], 10), dy = parseInt(m[2], 10); if (mo >= 1 && mo <= 12 && dy >= 1 && dy <= 31) push(m[0], m.index, { month: mo, day: dy, year: m[3] ? (m[3].length === 2 ? 2000 + parseInt(m[3], 10) : parseInt(m[3], 10)) : undefined }); }
     var re4 = /\b(\d{4})-(\d{2})-(\d{2})\b/g;
-    while ((m = re4.exec(s))) push(m[0], m.index, { month: parseInt(m[2], 10), day: parseInt(m[3], 10) });
+    while ((m = re4.exec(s))) push(m[0], m.index, { month: parseInt(m[2], 10), day: parseInt(m[3], 10), year: parseInt(m[1], 10) });
     var re5 = new RegExp('\\b(first|second|third|fourth|last)\\s+week\\s+of\\s+(' + MONTH_RE + ')\\b', 'gi');
     var WK = { first: 1, second: 2, third: 3, fourth: 4, last: 5 };
     while ((m = re5.exec(s))) push(m[0], m.index, { month: MONTHS[m[2].toLowerCase()], week: WK[m[1].toLowerCase()] });
@@ -435,7 +459,7 @@
     // merge neighbouring fragments that describe ONE date (weekday + month/day),
     // never merging two facts that disagree on a shared field
     facts.sort(function (a, b) { return a.span[0] - b.span[0]; });
-    var DFIELDS = ['month', 'day', 'weekday', 'week', 'part'];
+    var DFIELDS = ['month', 'day', 'weekday', 'week', 'part', 'year'];
     var mergedD = [];
     facts.forEach(function (f) {
       var last = mergedD[mergedD.length - 1];
@@ -449,6 +473,9 @@
     return { facts: mergedD, spans: mergedD.map(function (f) { return f.span; }) };
   }
   function dateConflict(a, b) {
+    // a stated year is part of the date's identity: "March 3, 2026"
+    // and "March 3, 2027" are different dates (2026-12-03 audit, H2)
+    if (a.year && b.year && a.year !== b.year) return true;
     if (a.month && b.month && a.month !== b.month) return true;
     if (a.weekday != null && b.weekday != null && a.weekday !== b.weekday) return true;
     if (a.day && b.day && a.day !== b.day) {
@@ -471,7 +498,7 @@
   function dateConsistent(m, d) {
     // a draft date is confirmed when every field the DRAFT asserts is present
     // and equal in the meeting fact (meeting may know more, never less)
-    var fields = ['month', 'day', 'weekday', 'week', 'part'], any = false;
+    var fields = ['month', 'day', 'weekday', 'week', 'part', 'year'], any = false;
     for (var i = 0; i < fields.length; i++) {
       var k = fields[i];
       if (d[k] != null) { any = true; if (m[k] !== d[k]) return false; }
@@ -479,7 +506,7 @@
     return any;
   }
   function sameDate(a, b) {
-    return (a.month || 0) === (b.month || 0) && (a.day || 0) === (b.day || 0) && (a.weekday == null ? null : a.weekday) === (b.weekday == null ? null : b.weekday) && (a.week || 0) === (b.week || 0) && (a.part || '') === (b.part || '');
+    return (a.month || 0) === (b.month || 0) && (a.day || 0) === (b.day || 0) && (a.weekday == null ? null : a.weekday) === (b.weekday == null ? null : b.weekday) && (a.week || 0) === (b.week || 0) && (a.part || '') === (b.part || '') && (a.year == null || b.year == null || a.year === b.year);
   }
 
   /* ---------------- fact extraction ---------------- */
@@ -545,6 +572,38 @@
     while ((m = reCP.exec(work))) wordCountFact(2, m, true);
     work = masked.join('');
     var m;
+    // money: European format — dot-grouped thousands with a currency
+    // marker adjacent: a symbol or ISO code before ("€4.800",
+    // "EUR 4.800"), a symbol after ("4.800 €"), or a currency word
+    // after ("4.800 euros"). The marker is what makes the grouping
+    // reading certain; a bare "4.800" keeps its decimal reading in
+    // the passes below. Optional comma decimals ride along
+    // ("4.800,50 €" = 4800.50, "€4,50" = 4.50). These passes run
+    // FIRST: the $-first and digits+word passes used to read
+    // "4.800 euros" as 4.8, and Copy fix then wrote "4.8 euros"
+    // into a correct draft (Blocker, 2026-12-03 audit).
+    function euGroupedVal(numTxt) { return parseFloat(numTxt.replace(/\./g, '').replace(',', '.')); }
+    function euPush(mm, v) { if (mm.index > 0 && /[\d.]/.test(work.charAt(mm.index - 1))) return; if (isFinite(v) && v > 0) { facts.money.push({ value: v, raw: s.slice(mm.index, mm.index + mm[0].length), span: [mm.index, mm.index + mm[0].length] }); mask(mm.index, mm.index + mm[0].length); } }
+    var reEUp = /(?:[$€£]|\b(?:EUR|USD|GBP))\s?\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?/gi;
+    while ((m = reEUp.exec(work))) euPush(m, euGroupedVal(m[0].replace(/[$€£]/g, '').replace(/^(?:EUR|USD|GBP)/i, '')));
+    work = masked.join('');
+    var reEUs = /\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?\s?(?:[$€£]|\b(?:euros?|dollars?|pounds?|EUR|USD|GBP)\b)/gi;
+    while ((m = reEUs.exec(work))) euPush(m, euGroupedVal(m[0].replace(/[$€£]/g, '').replace(/\s*(?:euros?|dollars?|pounds?|EUR|USD|GBP)$/i, '')));
+    work = masked.join('');
+    // US-style comma grouping with the marker AFTER it ("4,800 €")
+    var reEUc = /\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?\s?(?:[$€£]|\b(?:euros?|dollars?|pounds?|EUR|USD|GBP)\b)/gi;
+    while ((m = reEUc.exec(work))) euPush(m, parseFloat(m[0].replace(/[$€£,]/g, '').replace(/\s*(?:euros?|dollars?|pounds?|EUR|USD|GBP)$/i, '')));
+    work = masked.join('');
+    // plain suffix euro ("50 €", "4,50 €", "4.50 €"): the euro sign
+    // after a bare number is unambiguous money; a comma or dot with
+    // 1-2 digits after it is a decimal, never a grouping
+    var reEUpl = /\d+(?:[.,]\d{1,2})?\s?€/g;
+    while ((m = reEUpl.exec(work))) { var numEU = m[0].replace(/\s?€$/, ''); euPush(m, parseFloat(/,\d{1,2}$/.test(numEU) ? numEU.replace(',', '.') : numEU)); }
+    work = masked.join('');
+    // comma decimal with the euro marker before it ("€4,50", "EUR 4,50")
+    var reEUcd = /(?:€|\bEUR)\s?\d+,\d{1,2}\b(?!\d)/gi;
+    while ((m = reEUcd.exec(work))) euPush(m, parseFloat(m[0].replace(/€/g, '').replace(/^\s*EUR/i, '').replace(',', '.')));
+    work = masked.join('');
     // money: $ amounts
     var reD = /[$€£]\s?\d[\d,]*(?:\.\d+)?(?:\s?(?:[kKmM]|bn)\b|\s+(?:thousand|million|billion)\b)?/g;
     while ((m = reD.exec(work))) { var v = amtValOf(m[0]); if (v !== null) { facts.money.push({ value: v, raw: s.slice(m.index, m.index + m[0].length), span: [m.index, m.index + m[0].length] }); mask(m.index, m.index + m[0].length); } }
@@ -739,6 +798,7 @@
     // zero / absence facts: "no setup fee", "no charge for onboarding", "onboarding is free"
     var ZF = [
       /\bno\s+([a-z][a-z-]*(?:\s+[a-z][a-z-]*){0,2}?)\s+(?:fees?|charges?|costs?)\b/gi,
+      /\bno\s+(?:fees?|charges?|costs?)\s+for\s+(?:the\s+|a\s+|an\s+)?([a-z][a-z-]*(?:\s+[a-z][a-z-]*){0,2})/gi,
       /\bno\s+charge\s+for\s+(?:the\s+|a\s+|an\s+)?([a-z][a-z-]*(?:\s+[a-z][a-z-]*){0,2})/gi,
       /\b([a-z][a-z-]*(?:\s+[a-z][a-z-]*){0,2}?)\s+is\s+(?:free|included)\b/gi
     ];
@@ -1334,11 +1394,11 @@
         var curDiff = mf.currency && mFact.currency && mf.currency !== mFact.currency;
         if (Math.abs(annD - annM) <= Math.max(annM * 0.01, 12)) {
           if (curDiff) {
-            addFlag({ type: 'Amount', currencyOnly: true, beta: false, confidence: conf, draftIndex: d.index, draftSentence: d.text, draftSpan: fullSpanOf(mf), draftFactText: fullRawOf(d.text, mf), meetingSentence: ms.text, meetingSpan: fullSpanOf(mFact), meetingFactText: fullRawOf(ms.text, mFact), timestamp: ms.timestamp, fix: fixNumFor(d.text, mf.span, mf.raw, convFact) });
+            addFlag({ type: 'Amount', currencyOnly: true, beta: false, confidence: conf, draftIndex: d.index, draftSentence: d.text, draftSpan: fullSpanOf(mf), draftFactText: fullRawOf(d.text, mf), meetingSentence: ms.text, meetingSpan: fullSpanOf(mFact), meetingFactText: fullRawOf(ms.text, mFact), timestamp: ms.timestamp, fix: fixNumFor(d.text, mf.span, mf.raw, convFact, mf) });
           }
           return;
         }
-        addFlag({ type: 'Amount', beta: false, confidence: conf, draftIndex: d.index, draftSentence: d.text, draftSpan: fullSpanOf(mf), draftFactText: fullRawOf(d.text, mf), meetingSentence: ms.text, meetingSpan: fullSpanOf(mFact), meetingFactText: fullRawOf(ms.text, mFact), timestamp: ms.timestamp, fix: fixNumFor(d.text, mf.span, mf.raw, convFact) });
+        addFlag({ type: 'Amount', beta: false, confidence: conf, draftIndex: d.index, draftSentence: d.text, draftSpan: fullSpanOf(mf), draftFactText: fullRawOf(d.text, mf), meetingSentence: ms.text, meetingSpan: fullSpanOf(mFact), meetingFactText: fullRawOf(ms.text, mFact), timestamp: ms.timestamp, fix: fixNumFor(d.text, mf.span, mf.raw, convFact, mf) });
         return;
       }
       // the floor yields when the pairing itself is descriptor-confident: a
@@ -1351,6 +1411,15 @@
       // a picked fact the draft never really covered (a charge folded into
       // a total) still surfaces in the dropped-amount pass.
       var ff = floorFact(mf, d);
+      // subject pairing (Blocker, 2026-12-03 audit): the draft value's
+      // other home names a DIFFERENT item — its descriptors share
+      // nothing with this draft fact — while this pairing's own
+      // descriptors DO name the item. Then the value was said for
+      // THAT item, not this one, and the floor must not rescue the
+      // swap: "logo $4,800" does not cover a draft's "website $4,800"
+      // when the website itself was priced at $12,000 — that is a
+      // mismatch on the website, not a missing $12,000.
+      if (ff && !ff.historyFact && pickDesc > 0 && descOverlap(d, mf, ff.s, ff.f) === 0) ff = null;
       // a history rescue is unambiguous reference (the draft frames the
       // value as the past and the meeting said it as the past): it applies
       // even when the pairing is descriptor-confident — the exception
@@ -1361,7 +1430,7 @@
       } else {
         if (ff && foldedIntoDraft(d, mf, ms, mFact, ff)) return { floored: ff };
       }
-      addFlag({ type: 'Amount', beta: false, confidence: conf, draftIndex: d.index, draftSentence: d.text, draftSpan: mf.span, draftFactText: mf.raw, meetingSentence: ms.text, meetingSpan: mFact.span, meetingFactText: mFact.raw, timestamp: ms.timestamp, fix: fixNumFor(d.text, mf.span, mf.raw, mFact) });
+      addFlag({ type: 'Amount', beta: false, confidence: conf, draftIndex: d.index, draftSentence: d.text, draftSpan: mf.span, draftFactText: mf.raw, meetingSentence: ms.text, meetingSpan: mFact.span, meetingFactText: mFact.raw, timestamp: ms.timestamp, fix: fixNumFor(d.text, mf.span, mf.raw, mFact, mf) });
     }
 
     /* -------- superseded values: the LAST mention of an item wins --------
@@ -2315,7 +2384,7 @@
               var aDiff = Math.abs(aggPick.f.value - mf.value) >= 0.005;
               var acDiff = !!(mf.currency && aggPick.f.currency && mf.currency !== aggPick.f.currency);
               var apDiff = !!(mf.period && aggPick.f.period && mf.period !== aggPick.f.period);
-              if (aDiff || acDiff || apDiff) addFlag({ type: 'Amount', currencyOnly: !!(!aDiff && acDiff && !apDiff), beta: false, confidence: aggFacts.length === 1 ? 'High' : 'Low', draftIndex: d.index, draftSentence: d.text, draftSpan: mf.span, draftFactText: mf.raw, meetingSentence: aggPick.s.text, meetingSpan: aggPick.f.span, meetingFactText: aggPick.f.raw, timestamp: aggPick.s.timestamp, fix: fixNumFor(d.text, mf.span, mf.raw, aggPick.f) });
+              if (aDiff || acDiff || apDiff) addFlag({ type: 'Amount', currencyOnly: !!(!aDiff && acDiff && !apDiff), beta: false, confidence: aggFacts.length === 1 ? 'High' : 'Low', draftIndex: d.index, draftSentence: d.text, draftSpan: mf.span, draftFactText: mf.raw, meetingSentence: aggPick.s.text, meetingSpan: aggPick.f.span, meetingFactText: aggPick.f.raw, timestamp: aggPick.s.timestamp, fix: fixNumFor(d.text, mf.span, mf.raw, aggPick.f, mf) });
               return;
             }
             var compFacts = [];
@@ -2349,7 +2418,7 @@
             matchedMs[der.s.index] = 1; matchedMoneyMs[der.s.index] = 1; accountedMF[der.s.index + ':' + der.fi] = 1;
             var derOff = Math.abs(mf.value - der.total) > Math.max(0.5, der.total * 0.005);
             if (derOff && !floorHit(mf)) {
-              addFlag({ type: 'Amount', beta: false, confidence: 'High', draftIndex: d.index, draftSentence: d.text, draftSpan: mf.span, draftFactText: mf.raw, meetingSentence: der.s.text, meetingSpan: fullSpanOf(der.f), meetingFactText: fullRawOf(der.s.text, der.f), timestamp: der.s.timestamp, fix: fixNumFor(d.text, mf.span, mf.raw, { value: der.total, currency: mf.currency || der.f.currency }) });
+              addFlag({ type: 'Amount', beta: false, confidence: 'High', draftIndex: d.index, draftSentence: d.text, draftSpan: mf.span, draftFactText: mf.raw, meetingSentence: der.s.text, meetingSpan: fullSpanOf(der.f), meetingFactText: fullRawOf(der.s.text, der.f), timestamp: der.s.timestamp, fix: fixNumFor(d.text, mf.span, mf.raw, { value: der.total, currency: mf.currency || der.f.currency }, mf) });
             }
             return;
           }
@@ -2366,8 +2435,8 @@
           var sup = moneySuperseded(mf, d);
           if (sup) {
             var supFix = (mf.period && sup.f.period && mf.period !== sup.f.period && ANNUAL_FACTOR[mf.period] && ANNUAL_FACTOR[sup.f.period])
-              ? fixNumFor(d.text, mf.span, mf.raw, { value: sup.f.value * ANNUAL_FACTOR[sup.f.period] / ANNUAL_FACTOR[mf.period], currency: sup.f.currency })
-              : fixNumFor(d.text, mf.span, mf.raw, sup.f);
+              ? fixNumFor(d.text, mf.span, mf.raw, { value: sup.f.value * ANNUAL_FACTOR[sup.f.period] / ANNUAL_FACTOR[mf.period], currency: sup.f.currency }, mf)
+              : fixNumFor(d.text, mf.span, mf.raw, sup.f, mf);
             addFlag({ type: 'Amount', beta: false, confidence: supConfidence(sup), superseded: true, draftIndex: d.index, draftSentence: d.text, draftSpan: mf.span, draftFactText: mf.raw, meetingSentence: sup.s.text, meetingSpan: sup.f.span, meetingFactText: sup.f.raw, timestamp: sup.s.timestamp, fix: supFix });
             supersededCited[sup.s.index + ':' + sup.fi] = 1;
             return;
@@ -2450,7 +2519,7 @@
           // the meeting — the chain's operative percent is the truth
           var psup = percentSuperseded(pf, d);
           if (psup) {
-            addFlag({ type: 'Percentage', beta: false, confidence: supConfidence(psup), superseded: true, draftIndex: d.index, draftSentence: d.text, draftSpan: pf.span, draftFactText: pf.raw, meetingSentence: psup.s.text, meetingSpan: psup.f.span, meetingFactText: psup.f.raw, timestamp: psup.s.timestamp, fix: fixNumFor(d.text, pf.span, pf.raw, psup.f) });
+            addFlag({ type: 'Percentage', beta: false, confidence: supConfidence(psup), superseded: true, draftIndex: d.index, draftSentence: d.text, draftSpan: pf.span, draftFactText: pf.raw, meetingSentence: psup.s.text, meetingSpan: psup.f.span, meetingFactText: psup.f.raw, timestamp: psup.s.timestamp, fix: fixNumFor(d.text, pf.span, pf.raw, psup.f, pf) });
             return;
           }
           // uncertain chain (see money): Low flag, both lines shown
@@ -2474,7 +2543,7 @@
             var pFin = supersededPercent[cands[pci].s.index + ':' + cands[pci].s.facts.percent.indexOf(pm)];
             if (pFin) { pm = pFin.f; pmS = pFin.s; }
             if (Math.abs(pm.value - pf.value) < 0.005) return; // the draft matches the operative value
-            addFlag({ type: 'Percentage', beta: false, confidence: confOf(cands[pci].sc), draftIndex: d.index, draftSentence: d.text, draftSpan: pf.span, draftFactText: pf.raw, meetingSentence: pmS.text, meetingSpan: pm.span, meetingFactText: pm.raw, timestamp: pmS.timestamp, fix: fixNumFor(d.text, pf.span, pf.raw, pm) });
+            addFlag({ type: 'Percentage', beta: false, confidence: confOf(cands[pci].sc), draftIndex: d.index, draftSentence: d.text, draftSpan: pf.span, draftFactText: pf.raw, meetingSentence: pmS.text, meetingSpan: pm.span, meetingFactText: pm.raw, timestamp: pmS.timestamp, fix: fixNumFor(d.text, pf.span, pf.raw, pm, pf) });
             return;
           }
         });
@@ -2486,7 +2555,7 @@
           // different number — the last count is the operative one
           var csup = countSuperseded(cf, d);
           if (csup) {
-            addFlag({ type: 'Quantity', beta: false, confidence: supConfidence(csup), superseded: true, draftIndex: d.index, draftSentence: d.text, draftSpan: cf.span, draftFactText: cf.raw + ' ' + (cf.nounRaw || cf.noun), meetingSentence: csup.s.text, meetingSpan: csup.f.span, meetingFactText: csup.f.raw + ' ' + (csup.f.nounRaw || csup.f.noun), timestamp: csup.s.timestamp, fix: fixNumFor(d.text, cf.span, cf.raw, csup.f) });
+            addFlag({ type: 'Quantity', beta: false, confidence: supConfidence(csup), superseded: true, draftIndex: d.index, draftSentence: d.text, draftSpan: cf.span, draftFactText: cf.raw + ' ' + (cf.nounRaw || cf.noun), meetingSentence: csup.s.text, meetingSpan: csup.f.span, meetingFactText: csup.f.raw + ' ' + (csup.f.nounRaw || csup.f.noun), timestamp: csup.s.timestamp, fix: fixNumFor(d.text, cf.span, cf.raw, csup.f, cf) });
             return;
           }
           // uncertain chain (see money): Low flag, both lines shown
@@ -2541,7 +2610,7 @@
               var cFin = supersededCounts[cs2.index + ':' + cs2.facts.counts.indexOf(same[six])];
               if (cFin) { cm2 = cFin.f; cm2s = cFin.s; break; }
             }
-            addFlag({ type: 'Quantity', beta: false, confidence: confOf(cands[cix].sc), draftIndex: d.index, draftSentence: d.text, draftSpan: cf.span, draftFactText: cf.raw + ' ' + (cf.nounRaw || cf.noun), meetingSentence: cm2s.text, meetingSpan: cm2.span, meetingFactText: cm2.raw + ' ' + (cm2.nounRaw || cm2.noun), timestamp: cm2s.timestamp, fix: fixNumFor(d.text, cf.span, cf.raw, cm2) });
+            addFlag({ type: 'Quantity', beta: false, confidence: confOf(cands[cix].sc), draftIndex: d.index, draftSentence: d.text, draftSpan: cf.span, draftFactText: cf.raw + ' ' + (cf.nounRaw || cf.noun), meetingSentence: cm2s.text, meetingSpan: cm2.span, meetingFactText: cm2.raw + ' ' + (cm2.nounRaw || cm2.noun), timestamp: cm2s.timestamp, fix: fixNumFor(d.text, cf.span, cf.raw, cm2, cf) });
             return;
           }
         });
@@ -2712,7 +2781,13 @@
           // only accuse when the meeting candidate is about the same action:
           // the verb after the draft actor's "will" must appear in it (or the match is very strong)
           var vm = af.span ? d.text.slice(af.span[1]).match(/^\s*(?:will|’ll|'ll|is going to|is to)\s+([A-Za-z]+)/) : null;
-          var verbShared = vm && cands[0].s.toks[stem(vm[1].toLowerCase())];
+          // the verb test reads the candidate's RAW words, not its
+          // token map: the token map drops stopwords, and some verbs
+          // are stopwords ("own") — "Maya will own the design" vs
+          // "Alex will own the design" slipped through on exactly
+          // that (2026-12-03 audit, H1)
+          var verbShared = false;
+          if (vm) { var vStem = stem(vm[1].toLowerCase()); verbShared = cands[0].s.text.toLowerCase().split(/[^a-z']+/).some(function (w) { return !!w && stem(w) === vStem; }); }
           var assignForm = af.span && /(?:assigned to|handed to|owned by|owner:)\s*$/i.test(d.text.slice(0, af.span[0]));
           if (!assignForm && !verbShared && cands[0].sc < 0.45) return;
           var am = cands[0].s.facts.actors[0];
@@ -2777,6 +2852,149 @@
       }
     });
 
+    // --- names in prose: near-miss spellings, role replacements, missing people ---
+    // The actor comparison above only sees names inside matched "X will ..."
+    // frames. Names stated in plain prose ("The account manager is Priya
+    // Shah") were extracted but never compared, so a draft that wrote
+    // "Priya Shaw" — or quietly dropped her — passed clean (2026-12-03
+    // audit). This pass compares the meeting's people against the draft's:
+    // a near-miss spelling flags as a mismatch; the same role frame around
+    // a different person flags as a replacement; a role-holder absent
+    // entirely flags Low only (they may be a third party mentioned in
+    // passing) — never High, and never for the speaker's own name.
+    (function () {
+      function editDist(a, b) {
+        var da = [], i, j;
+        for (i = 0; i <= a.length; i++) da.push([i]);
+        for (j = 1; j <= b.length; j++) da[0].push(j);
+        for (i = 1; i <= a.length; i++) for (j = 1; j <= b.length; j++) da[i][j] = Math.min(da[i - 1][j] + 1, da[i][j - 1] + 1, da[i - 1][j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1));
+        return da[a.length][b.length];
+      }
+      var reg = {}, regList = [];
+      function regAdd(name, s, span, isActor) {
+        var parts = nameParts(name);
+        if (!parts.length) return;
+        if (parts.length === 1 && !isActor) return;
+        if (parts.some(function (p) { return MONTHS[p] !== undefined || WEEKDAYS[p] !== undefined; })) return;
+        var key = parts.join(' ');
+        if (reg[key]) { if (isActor) reg[key].actor = true; return; }
+        var e = { name: name, parts: parts, s: s, span: span, actor: !!isActor };
+        reg[key] = e; regList.push(e);
+      }
+      meeting.forEach(function (ms) {
+        ms.facts.actors.forEach(function (a) { regAdd(a.name, ms, a.span, true); });
+        ms.facts.names.forEach(function (n) { regAdd(n.name, ms, n.span, false); });
+      });
+      if (!regList.length) return;
+      var speakerKeys = {};
+      meeting.forEach(function (ms) { if (ms.speaker) speakerKeys[nameParts(ms.speaker).join(' ')] = 1; });
+      var dPeople = [];
+      draft.forEach(function (ds) {
+        ds.facts.actors.forEach(function (a) { dPeople.push({ name: a.name, parts: nameParts(a.name), s: ds, span: a.span }); });
+        ds.facts.names.forEach(function (n) { var p = nameParts(n.name); if (p.length) dPeople.push({ name: n.name, parts: p, s: ds, span: n.span }); });
+      });
+      function belongsToOther(dp, self) { return regList.some(function (o) { return o !== self && samePerson(o.name, dp.name); }); }
+      var accused = {};
+      flags.forEach(function (f) { if (f.type === 'Name' && f.meetingFactText) accused[nameParts(f.meetingFactText).join(' ')] = 1; });
+      function frameRatio(e, dp) {
+        if (!e.span || !dp.span) return 0;
+        function rem(s, span) {
+          var t = (s.text.slice(0, span[0]) + ' ' + s.text.slice(span[1])).toLowerCase(), out = {};
+          t.split(/[^a-z']+/).forEach(function (w) { if (w && !STOP[w]) out[stem(w)] = 1; });
+          return out;
+        }
+        var a = rem(e.s, e.span), b = rem(dp.s, dp.span);
+        var ka = Object.keys(a), kb = Object.keys(b);
+        if (!ka.length || !kb.length) return 0;
+        var inter = ka.filter(function (w) { return b[w]; }).length;
+        if (!inter) return 0;
+        return inter / Math.max(ka.length, kb.length);
+      }
+      regList.forEach(function (e) {
+        var ekey = e.parts.join(' ');
+        if (accused[ekey]) return;
+        if (dPeople.some(function (dp) { return samePerson(e.name, dp.name); })) return; // covered, in any accepted form
+        // near-miss spelling: same first name, surname a letter or two away
+        var near = null, nearDist = 0;
+        if (e.parts.length >= 2) {
+          dPeople.forEach(function (dp) {
+            if (near || dp.parts.length < 2) return;
+            if (!firstNameMatch(e.parts[0], dp.parts[0])) return;
+            if (belongsToOther(dp, e)) return;
+            var dist = editDist(e.parts[e.parts.length - 1], dp.parts[dp.parts.length - 1]);
+            var maxD = e.parts[e.parts.length - 1].length >= 6 ? 2 : 1;
+            if (dist >= 1 && dist <= maxD) { near = dp; nearDist = dist; }
+          });
+        }
+        if (near) {
+          addFlag({ type: 'Name', beta: false, confidence: (e.parts[0] === near.parts[0] && nearDist === 1) ? 'High' : 'Low', draftIndex: near.s.index, draftSentence: near.s.text, draftSpan: near.span, draftFactText: near.name, meetingSentence: e.s.text, meetingSpan: e.span, meetingFactText: e.name, timestamp: e.s.timestamp, fix: fixFor(near.s.text, near.span, e.name) });
+          return;
+        }
+        // role replacement: the same frame around a different person
+        var frame = null, frameR = 0;
+        dPeople.forEach(function (dp) {
+          if (frame || samePerson(e.name, dp.name) || belongsToOther(dp, e)) return;
+          var r = frameRatio(e, dp);
+          if (r >= 0.75) { frame = dp; frameR = r; }
+        });
+        if (frame) {
+          addFlag({ type: 'Name', beta: false, confidence: frameR >= 0.99 ? 'High' : 'Low', draftIndex: frame.s.index, draftSentence: frame.s.text, draftSpan: frame.span, draftFactText: frame.name, meetingSentence: e.s.text, meetingSpan: e.span, meetingFactText: e.name, timestamp: e.s.timestamp, fix: fixFor(frame.s.text, frame.span, e.name) });
+          return;
+        }
+        // missing entirely: role-holders only, never the speaker, Low only
+        if (!e.actor || e.parts.length < 2 || speakerKeys[ekey]) return;
+        addFlag({ type: 'Name', beta: false, confidence: 'Low', draftIndex: -1, draftSentence: null, draftSpan: null, draftFactText: null, meetingSentence: e.s.text, meetingSpan: e.span, meetingFactText: e.name, timestamp: e.s.timestamp, fix: null, dropped: true });
+      });
+    })();
+
+    // --- dropped deliverables: "I will send X and Y" — every item must survive ---
+    // The dropped-promises pass below only notices a promise that carries
+    // money or a date. A conjoined deliverable list ("I will send the
+    // signed contract and the invoice") lost its items silently when the
+    // draft kept only one of them (2026-12-03 audit). Split the object
+    // list of an explicit commitment; each item's head noun must appear
+    // somewhere in the draft; a missing item flags Low, naming the item.
+    (function () {
+      var draftStems = {};
+      draft.forEach(function (ds) { for (var w in ds.toks) draftStems[w] = 1; });
+      var seenItem = {};
+      var COMMIT = /\b(I|we|you|he|she|they|[A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)\s+(?:will|’ll|'ll|am going to|is going to|are going to)\s+(send|deliver|provide|give|share|forward|prepare|ship|email|attach)\b/;
+      meeting.forEach(function (ms) {
+        if (offerSentence(ms)) return;
+        if (/\?\s*$/.test(ms.text)) return;
+        var m = ms.text.match(COMMIT);
+        if (!m) return;
+        if (/\bif\b/i.test(ms.text.slice(0, m.index))) return; // a conditional is not a commitment
+        var start = m.index + m[0].length;
+        var rest = ms.text.slice(start);
+        var ioM = rest.match(/^\s+(you|him|her|them|us|me)\b/i);
+        if (ioM) { rest = rest.slice(ioM[0].length); start += ioM[0].length; }
+        var bnd = rest.search(/\b(by|before|on|at|to|for|with|within|until|after)\b|;/i);
+        var region = bnd >= 0 ? rest.slice(0, bnd) : rest;
+        var parts = [], lastIx = 0, sm;
+        var splitRe = /\s*,\s*|\s+and\s+/g;
+        while ((sm = splitRe.exec(region))) { parts.push([lastIx, sm.index]); lastIx = sm.index + sm[0].length; }
+        parts.push([lastIx, region.length]);
+        parts.forEach(function (pr) {
+          var rawItem = region.slice(pr[0], pr[1]);
+          var phrase = rawItem.trim().replace(/[.\s]+$/, '');
+          if (!phrase) return;
+          var words = phrase.toLowerCase().replace(/[^a-z\s-]/g, ' ').split(/\s+/).filter(Boolean);
+          while (words.length && /^(the|a|an|signed|revised|updated|final|new|completed|your|our|my|his|her|their)$/.test(words[0])) words.shift();
+          if (!words.length) return;
+          var head = words[words.length - 1];
+          if (head.length < 3 || STOP[head] || NUMW[head] !== undefined) return;
+          if (/^(it|them|that|this|those|these|everything|anything|something|all|both|one|ones|over|out|up|back)$/.test(head)) return;
+          var hstem = stem(head);
+          if (seenItem[hstem]) return; seenItem[hstem] = 1;
+          if (draftStems[hstem] || draftStems[stem(normNoun(head))]) return; // the draft mentions the item
+          var leadWs = rawItem.length - rawItem.replace(/^\s+/, '').length;
+          var spanStart = start + pr[0] + leadWs;
+          addFlag({ type: 'Promise', beta: true, confidence: 'Low', draftIndex: -1, draftSentence: null, draftSpan: null, draftFactText: null, meetingSentence: ms.text, meetingSpan: [spanStart, spanStart + phrase.length], meetingFactText: phrase, timestamp: ms.timestamp, fix: null, dropped: true });
+        });
+      });
+    })();
+
     // --- dropped amounts: a meeting amount the draft never mentions ---
     // Tier 1 (High): inside a sentence pair that WAS compared on money, an
     // amount nobody accounted for has simply been left out ("The total is
@@ -2811,6 +3029,14 @@
     // the draft omits the operative value too, the OPERATIVE is what
     // is missing, and it (never the old value) is what gets quoted
     var missingDone = {};
+    // one flag per distinct fact (2026-12-03 audit): the same amount
+    // said three times is ONE omission, never three warnings. The set
+    // is keyed on the normalised fact (value + currency) and seeded
+    // with every value a comparison already accounted for; each
+    // dropped flag below claims its value for both tiers.
+    var droppedValSeen = {};
+    function moneyValKey(f) { return f.value + '|' + (f.currency || ''); }
+    meeting.forEach(function (ms) { ms.facts.money.forEach(function (f, fi) { if (accountedMF[ms.index + ':' + fi]) droppedValSeen[moneyValKey(f)] = 1; }); });
     meeting.forEach(function (ms) {
       if (!matchedMoneyMs[ms.index]) return;
       ms.facts.money.forEach(function (f, fi) {
@@ -2820,14 +3046,17 @@
         var supFinT1 = supersededMoney[ms.index + ':' + fi];
         if (supFinT1) {
           var opKey1 = entryKey(supFinT1);
-          if (!draftMoneyCovers(supFinT1.f) && !accountedMF[opKey1] && !missingDone[opKey1] && !alreadyCited(supFinT1.s, supFinT1.f)) {
+          if (!draftMoneyCovers(supFinT1.f) && !accountedMF[opKey1] && !missingDone[opKey1] && !alreadyCited(supFinT1.s, supFinT1.f) && !droppedValSeen[moneyValKey(supFinT1.f)]) {
             missingDone[opKey1] = 1;
+            droppedValSeen[moneyValKey(supFinT1.f)] = 1;
             flags.push(droppedAmountFlag(supFinT1.s, supFinT1.f, 'High'));
           }
           return; // replaced later: this entry itself is never missing
         }
         if (draftMoneyCovers(f)) return;
         if (alreadyCited(ms, f)) return;
+        if (droppedValSeen[moneyValKey(f)]) return;
+        droppedValSeen[moneyValKey(f)] = 1;
         flags.push(droppedAmountFlag(ms, f, 'High'));
       });
     });
@@ -2875,14 +3104,17 @@
           var opKey2 = entryKey(supFinT2);
           var fkOp = draftFeeKey(supFinT2.s.text, supFinT2.f.span);
           if (fkOp && draftZeroKeys[fkOp]) return;
-          if (!draftMoneyCovers(supFinT2.f) && !accountedMF[opKey2] && !missingDone[opKey2] && !alreadyCited(supFinT2.s, supFinT2.f)) {
+          if (!draftMoneyCovers(supFinT2.f) && !accountedMF[opKey2] && !missingDone[opKey2] && !alreadyCited(supFinT2.s, supFinT2.f) && !droppedValSeen[moneyValKey(supFinT2.f)]) {
             missingDone[opKey2] = 1;
+            droppedValSeen[moneyValKey(supFinT2.f)] = 1;
             flags.push(droppedAmountFlag(supFinT2.s, supFinT2.f, 'Low'));
           }
           return;
         }
         if (draftMoneyCovers(f)) return;
         if (alreadyCited(ms, f)) return;
+        if (droppedValSeen[moneyValKey(f)]) return;
+        droppedValSeen[moneyValKey(f)] = 1;
         flags.push(droppedAmountFlag(ms, f, 'Low'));
       });
     });
@@ -3407,9 +3639,23 @@
       for (var di = 0; di < out.length; di++) flags.push(out[di]);
     })();
 
+    // comparable-fact counts per side (amounts, dates, quantities,
+    // percents, terms, people): the UI's "nothing to compare" state
+    // keys on BOTH being zero — a pair of texts with no checkable
+    // facts in either must never be reported as "no mismatches found"
+    function comparableFacts(list) {
+      var n = 0;
+      list.forEach(function (s) {
+        var f = s.facts;
+        n += f.money.length + f.counts.length + f.percent.length + f.dates.length + f.terms.length + f.actors.length
+          + f.names.filter(function (x) { return nameParts(x.name).length >= 2; }).length;
+      });
+      return n;
+    }
+
     return {
       flags: flags,
-      stats: { transcriptWords: tWords, draftWords: dWords, truncatedTranscript: tTrunc, truncatedDraft: dTrunc, meetingSentences: meeting.length, draftSentences: draft.length },
+      stats: { transcriptWords: tWords, draftWords: dWords, truncatedTranscript: tTrunc, truncatedDraft: dTrunc, meetingSentences: meeting.length, draftSentences: draft.length, saidFacts: comparableFacts(meeting), wroteFacts: comparableFacts(draft) },
       meeting: meeting, draft: draft,
       // resolved chains per kind (pass #10): [{operative, superseded,
       // uncertain}] with entry keys "sentenceIndex:factIndex" — the
