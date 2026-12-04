@@ -23,7 +23,7 @@
 <meta name="twitter:description" content="Upload a WhatsApp chat export and your invoice. Proofaro flags any price, date or quantity that doesn&#8217;t match what you agreed. Runs in your browser.">
 <meta name="twitter:image" content="https://proofaro.ai/assets/og-share-v2.jpg">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://proofaro.ai/"},{"@type":"ListItem","position":2,"name":"WhatsApp check","item":"https://proofaro.ai/whatsapp-check"}]}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How does the WhatsApp check work?","acceptedAnswer":{"@type":"Answer","text":"Upload the chat export and your invoice or quote. A value counts as agreed only when one person stated it in the chat and the other person accepted it. Every flag shows the exact chat message it rests on, and who accepted it."}},{"@type":"Question","name":"How do I export my chat?","acceptedAnswer":{"@type":"Answer","text":"Android: Open the chat, then More, Export chat, Without media, save to Files or Drive. iPhone: Open the chat, tap the name at the top, Export Chat, Without Media, Save to Files. Then upload the file here — it never leaves your browser."}},{"@type":"Question","name":"Is my chat uploaded?","acceptedAnswer":{"@type":"Answer","text":"No. Your chat never leaves this browser. Nothing you paste or upload is sent or stored; the page only counts anonymous usage events, such as that a check ran — never the content."}},{"@type":"Question","name":"What does it catch?","acceptedAnswer":{"@type":"Answer","text":"Amounts, dates, quantities, things that were included in the chat but charged as extra, and names that changed. A value that was offered but never clearly accepted is never shown as a mismatch."}},{"@type":"Question","name":"What about group chats?","acceptedAnswer":{"@type":"Answer","text":"If more than two people are in the chat, you pick who the client is, and only their acceptance counts. The choice is not remembered after the tab closes."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How does the WhatsApp check work?","acceptedAnswer":{"@type":"Answer","text":"Upload the chat export and your invoice or quote. A value counts as agreed only when one person stated it in the chat and the other person accepted it. Every flag shows the exact chat message it rests on, and who accepted it."}},{"@type":"Question","name":"How do I export my chat?","acceptedAnswer":{"@type":"Answer","text":"Android: Open the chat, then More, Export chat, Without media, save to Files or Drive. iPhone: Open the chat, tap the name at the top, Export Chat, Without Media, Save to Files. Then upload the file here. It never leaves your browser."}},{"@type":"Question","name":"Is my chat uploaded?","acceptedAnswer":{"@type":"Answer","text":"No. Your chat never leaves this browser. Nothing you paste or upload is sent or stored; the page only counts anonymous usage events, such as that a check ran, never the content."}},{"@type":"Question","name":"What does it catch?","acceptedAnswer":{"@type":"Answer","text":"Amounts, dates, quantities, things that were included in the chat but charged as extra, and names that changed. A value that was offered but never clearly accepted is never shown as a mismatch."}},{"@type":"Question","name":"What about group chats?","acceptedAnswer":{"@type":"Answer","text":"If more than two people are in the chat, you pick who the client is, and only their acceptance counts. The choice is not remembered after the tab closes."}}]}</script>
 <style>
 @font-face{font-family:Inter;src:url(assets/fonts/inter-latin-400.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:Inter;src:url(assets/fonts/inter-latin-600.woff2) format("woff2");font-weight:600;font-display:swap}
@@ -116,7 +116,7 @@ textarea.ck:focus{outline:3px solid #b277ef;outline-offset:1px}
 <a class="backlink" data-back href="/">&larr; Back</a>
 <main>
 <p class="eyebrow">Free tool</p>
-<h1>Check your invoice against the WhatsApp chat — free</h1>
+<h1>Check your invoice against the WhatsApp chat, free</h1>
 <p class="lede">Upload a WhatsApp chat export and your invoice or quote. Proofaro flags any price, date or quantity that doesn't match what you agreed, with the exact message. Runs in your browser.</p>
 <div id="waInstallOffer" hidden>
 <p><strong>Add to home screen to check chats straight from WhatsApp.</strong></p>
@@ -133,7 +133,7 @@ textarea.ck:focus{outline:3px solid #b277ef;outline-offset:1px}
 <p><strong>iPhone:</strong> Open the chat → tap the name at the top → Export Chat → Without Media → Save to Files</p>
 </div>
 <p class="dateSwitch" id="waDateSwitch" hidden></p>
-<div class="clientRow" id="waClientRow" hidden><label for="waClient">Group chat — who is the client?</label><select id="waClient"></select></div>
+<div class="clientRow" id="waClientRow" hidden><label for="waClient">Group chat: who is the client?</label><select id="waClient"></select></div>
 </section>
 <section class="card">
 <div class="cardHead"><label for="waDoc">Your invoice, quote or message</label><label class="uploadBtn">Upload file<input id="waDocFile" type="file" accept=".txt,.docx,.pdf,text/plain,application/pdf" hidden></label></div>
@@ -141,7 +141,7 @@ textarea.ck:focus{outline:3px solid #b277ef;outline-offset:1px}
 <div class="metaRow"><span id="waDocCount">0 words</span><span>Checked on your device</span></div>
 </section>
 </div>
-<div class="sampleRow"><button class="sampleBtn" id="waSampleBtn" type="button">See an example</button><span class="sampleNote">A renovation chat — and the invoice that didn't match it.</span></div>
+<div class="sampleRow"><button class="sampleBtn" id="waSampleBtn" type="button">See an example</button><span class="sampleNote">A renovation chat, and the invoice that didn't match it.</span></div>
 <button class="checkBtn" id="waCheckBtn" type="button">Check it</button>
 <p class="msg" id="waMsg" role="status"></p>
 <p class="privacyLine">Your chat never leaves this browser. It runs in your browser. Nothing you paste is uploaded.</p>
@@ -160,8 +160,8 @@ textarea.ck:focus{outline:3px solid #b277ef;outline-offset:1px}
 <div class="dealForm">
 <label for="dealName">Client's first name</label>
 <input id="dealName" type="text" autocomplete="off">
-<label>What was agreed — item and value</label>
-<div class="dealRow"><input class="dealItem" type="text" placeholder="Item — e.g. Kitchen renovation"><input class="dealValue" type="text" placeholder="Value — e.g. ₹40,000"></div>
+<label>What was agreed: item and value</label>
+<div class="dealRow"><input class="dealItem" type="text" placeholder="Item: e.g. Kitchen renovation"><input class="dealValue" type="text" placeholder="Value: e.g. ₹40,000"></div>
 <button type="button" id="dealAddItem" class="dealAdd">+ Add item</button>
 <label for="dealExtra">Included / extra <span class="opt">(optional)</span></label>
 <input id="dealExtra" type="text" placeholder="e.g. Tiles included, delivery extra">
@@ -257,10 +257,10 @@ textarea.ck:focus{outline:3px solid #b277ef;outline-offset:1px}
 </style>
 
 <h2>Questions people ask</h2><div class="faq">
-<h3>How does the WhatsApp check work?</h3><p>Upload the chat export and your invoice or quote. A value counts as agreed only when one person stated it in the chat and the other person accepted it — with an "ok", a "done", a 👍, or the equivalent in Hinglish, Spanish or Portuguese. Every flag shows the exact chat message it rests on, and who accepted it.</p>
-<h3>How do I export my chat?</h3><p>Android: Open the chat → ⋮ → More → Export chat → Without media → save to Files or Drive. iPhone: Open the chat → tap the name at the top → Export Chat → Without Media → Save to Files. Then upload the file here — on this page it never leaves your browser.</p>
-<h3>Is my chat uploaded?</h3><p>No. Your chat never leaves this browser. It runs in your browser. Nothing you paste is uploaded. Nothing you paste or upload is sent or stored; the page only counts anonymous usage events, such as that a check ran — never the content.</p>
-<h3>What does it catch?</h3><p>Amounts, dates, quantities, things that were included in the chat but charged as extra, and names that changed. If a value was offered but never clearly accepted, the card says "Offered, not clearly accepted" — it is never shown as a mismatch.</p>
+<h3>How does the WhatsApp check work?</h3><p>Upload the chat export and your invoice or quote. A value counts as agreed only when one person stated it in the chat and the other person accepted it. With an "ok", a "done", a 👍, or the equivalent in Hinglish, Spanish or Portuguese. Every flag shows the exact chat message it rests on, and who accepted it.</p>
+<h3>How do I export my chat?</h3><p>Android: Open the chat → ⋮ → More → Export chat → Without media → save to Files or Drive. iPhone: Open the chat → tap the name at the top → Export Chat → Without Media → Save to Files. Then upload the file here. On this page it never leaves your browser.</p>
+<h3>Is my chat uploaded?</h3><p>No. Your chat never leaves this browser. It runs in your browser. Nothing you paste is uploaded. Nothing you paste or upload is sent or stored; the page only counts anonymous usage events, such as that a check ran, never the content.</p>
+<h3>What does it catch?</h3><p>Amounts, dates, quantities, things that were included in the chat but charged as extra, and names that changed. If a value was offered but never clearly accepted, the card says "Offered, not clearly accepted": it is never shown as a mismatch.</p>
 <h3>What about group chats?</h3><p>If more than two people are in the chat, you pick who the client is, and only their acceptance counts. The choice is not remembered after the tab closes.</p>
 </div>
 </main>
@@ -412,7 +412,7 @@ window.goatcounter = {
 }
 </script>
 <script data-goatcounter="https://proofaro.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<script>document.querySelectorAll("[data-back]")</script><script>window.WA_STANDALONE=true;</script>
+<script>document.querySelectorAll("[data-back]").forEach(function(a){a.addEventListener("click",function(e){try{var r=document.referrer;if(window.history.length>1&&r&&new URL(r).origin===location.origin){e.preventDefault();history.back();}}catch(_){}});});</script><script>window.WA_STANDALONE=true;</script>
 <script src="assets/whatsapp.js?v=be23e6d"></script>
 <script src="assets/whatsapp-ui.js?v=41f80fe"></script>
 
