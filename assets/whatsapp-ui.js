@@ -82,9 +82,9 @@
     file.arrayBuffer().then(function (buf) {
       return W.readDocFile(file.name, new Uint8Array(buf));
     }).then(function (r) {
-      if (!r.ok) { setMsg("That document couldn't be read — paste the text instead."); return; }
+      if (!r.ok) { setMsg("That document couldn't be read. Paste the text instead."); return; }
       docEl.value = r.text; $('waDocCount').textContent = words(r.text) + ' words'; setMsg('');
-    }).catch(function () { setMsg("That document couldn't be read — paste the text instead."); });
+    }).catch(function () { setMsg("That document couldn't be read. Paste the text instead."); });
   }
   $('waChatFile').addEventListener('change', function () { loadChatFile(this.files[0]); this.value = ''; });
   $('waDocFile').addEventListener('change', function () { loadDocFile(this.files[0]); this.value = ''; });
@@ -93,7 +93,7 @@
     chatEl.value = W.SAMPLE.chat; docEl.value = W.SAMPLE.invoice;
     state.dateOrder = null; state.sampleUsed = true;
     refreshChatMeta(); $('waDocCount').textContent = words(docEl.value) + ' words';
-    setMsg('Sample loaded — press Check it.');
+    setMsg('Sample loaded. Press Check it.');
   });
 
   /* ---------- results ---------- */
@@ -188,7 +188,7 @@
       acts.appendChild(nm);
       var ww = document.createElement('button'); ww.type = 'button'; ww.className = 'miniBtn ghost'; ww.textContent = 'Was this wrong?';
       ww.addEventListener('click', function () {
-        gc('wa_flag_wrong/' + f.type); ww.textContent = 'Thanks — noted'; ww.disabled = true;
+        gc('wa_flag_wrong/' + f.type); ww.textContent = 'Thanks, noted'; ww.disabled = true;
       });
       acts.appendChild(ww);
       card.appendChild(acts);
@@ -216,7 +216,7 @@
     if (!state.parsed) refreshChatMeta();
     var r = W.check(chatText, docText, { parsed: state.parsed, client: state.client, dateOrder: state.dateOrder || undefined });
     if (!r.ok) {
-      if (r.error === 'tooLong') { setMsg('That chat is very long — export a shorter date range and try again.'); return; }
+      if (r.error === 'tooLong') { setMsg('That chat is very long. Export a shorter date range and try again.'); return; }
       setMsg("This doesn't look like a WhatsApp chat export"); return;
     }
     gc('wa_check_run');
@@ -233,7 +233,7 @@
   function buildPrint(r) {
     var pr = $('printReport');
     if (!pr) return;
-    var html = '<h1>WhatsApp check — proof</h1>';
+    var html = '<h1>WhatsApp check: proof</h1>';
     if (!r.flags.length) html += '<p>No mismatches found.</p>';
     r.flags.forEach(function (f) {
       html += '<div class="prFlag"><h2>' + esc(f.type) + (f.confidence === 'Low' ? ' (worth a look)' : '') + '</h2>' +
@@ -326,7 +326,7 @@
       else if (acceptedByName) nameInput.value = acceptedByName;
       nameRow.appendChild(nameInput); host.appendChild(nameRow);
       var extraRow = document.createElement('div'); extraRow.className = 'lockinRow';
-      var extraInput = document.createElement('input'); extraInput.type = 'text'; extraInput.placeholder = 'Included / extra — e.g. Tiles included, delivery extra'; extraInput.className = 'lockinExtra';
+      var extraInput = document.createElement('input'); extraInput.type = 'text'; extraInput.placeholder = 'Included / extra, e.g. Tiles included, delivery extra'; extraInput.className = 'lockinExtra';
       extraInput.style.flex = '1';
       extraRow.appendChild(extraInput); host.appendChild(extraRow);
       var block = lockinBlock(function () {
@@ -460,7 +460,7 @@
             var name = res.headers.get('X-Filename') || 'chat.txt';
             return res.arrayBuffer().then(function (buf) {
               return W.readChatFile(name, new Uint8Array(buf)).then(function (r) {
-                if (r.ok) { chatEl.value = r.text; refreshChatMeta(); gc('wa_shared_in'); setMsg('Chat loaded from WhatsApp — add your invoice and check it.'); }
+                if (r.ok) { chatEl.value = r.text; refreshChatMeta(); gc('wa_shared_in'); setMsg('Chat loaded from WhatsApp. Add your invoice and check it.'); }
                 return cache.delete('/shared-chat');
               });
             });
