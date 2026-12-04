@@ -344,7 +344,7 @@ window.goatcounter = {
 }
 </script>
 <script data-goatcounter="https://proofaro.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<script>document.querySelectorAll("[data-back]")</script>
+<script>document.querySelectorAll("[data-back]").forEach(function(a){a.addEventListener("click",function(e){try{var r=document.referrer;if(window.history.length>1&&r&&new URL(r).origin===location.origin){e.preventDefault();history.back();}}catch(_){}});});</script>
 <style>/* mobile: dialogs become full-screen sheets — no edge gaps, nothing floating above, bottom line reachable */
 @media(max-width:600px){.modal{padding:0}.dialog{width:100%;max-width:100%;height:100%;max-height:none;border-radius:0;box-shadow:none;padding:22px 18px calc(22px + env(safe-area-inset-bottom,0px))}}</style>
 <style>/* Mobile header: ONE row that fits — no wrap, no sideways overflow (JP 2026-12-03; replaces the wrapped-rows patch) */

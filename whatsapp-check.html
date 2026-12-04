@@ -412,7 +412,7 @@ window.goatcounter = {
 }
 </script>
 <script data-goatcounter="https://proofaro.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<script>document.querySelectorAll("[data-back]")</script><script>window.WA_STANDALONE=true;</script>
+<script>document.querySelectorAll("[data-back]").forEach(function(a){a.addEventListener("click",function(e){try{var r=document.referrer;if(window.history.length>1&&r&&new URL(r).origin===location.origin){e.preventDefault();history.back();}}catch(_){}});});</script><script>window.WA_STANDALONE=true;</script>
 <script src="assets/whatsapp.js?v=be23e6d"></script>
 <script src="assets/whatsapp-ui.js?v=41f80fe"></script>
 
