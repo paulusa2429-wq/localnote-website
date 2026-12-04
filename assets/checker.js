@@ -512,7 +512,7 @@
   /* ---------------- fact extraction ---------------- */
   var MONEY_CTX = /\b(price|priced|cost|costs|fee|fees|budget|quote|quoted|total|charge|charged|charges|pay|paid|payment|invoice|invoiced|amount|sum|worth|billing|billed|bill|per month|per year|monthly|annually|yearly|salary|rate|retainer|deposit|discount)\b/i;
   function extractFacts(s) {
-    var facts = { money: [], percent: [], counts: [], dates: [], names: [], actors: [], windows: [], terms: [], zeroFees: [], promise: false, included: null, billed: null };
+    var facts = { money: [], percent: [], counts: [], dates: [], names: [], actors: [], people: [], windows: [], terms: [], zeroFees: [], promise: false, included: null, billed: null };
     var masked = s.split('');
     function mask(a, b) { for (var i = a; i < b; i++) masked[i] = ' '; }
     // dates first (mask their spans so day numbers don't become counts)
@@ -740,6 +740,15 @@
         if (nm2 && nm2[1].length >= 3 && !STOP[nm2[1].toLowerCase()]) noun = nm2[1]; else continue;
       }
       if (noun.length < 3 || STOP[noun.toLowerCase()] || MONTHS[noun.toLowerCase()] || WEEKDAYS[noun.toLowerCase()] !== undefined) continue;
+      // dot-grouped thousands riding on a count noun ("1.000 units",
+      // "2.500 seats"): the noun does the same disambiguating work the
+      // currency marker does for money above — the dotted form is a
+      // grouping, not a decimal, so "1.000 units" and "1,000 units"
+      // are the same quantity. A bare "1.000" never reaches this
+      // branch (no noun, no fact) and keeps its decimal reading, and
+      // a true decimal is not a grouped form ("1.5 units": the part
+      // after the dot is not exactly three digits) and is untouched.
+      if (/^\d{1,3}(?:\.\d{3})+$/.test(m[0])) num = parseInt(m[0].replace(/\./g, ''), 10);
       facts.counts.push({ value: num, raw: s.slice(m.index, m.index + m[0].length), span: [m.index, m.index + m[0].length], noun: normNoun(noun), nounRaw: noun });
     }
     // bare digit numbers of money-like size ("the total is 8000") -> money
@@ -782,6 +791,27 @@
       if (facts.names.some(function (n) { return n.name === m[0]; })) continue;
       facts.names.push({ name: m[0], span: [m.index, m.index + m[0].length] });
     }
+    // framed people: a single first name becomes a PERSON fact when
+    // the sentence puts it in a recipient frame — a transfer verb
+    // ("send", "give", "forward", "email", ...) governing "to <Name>"
+    // (a list is read whole: "to Priya and Raj" frames both), or a
+    // direct "cc/email <Name>". A bare capitalised word stays a mere
+    // name; the frame is what makes a lone first name safe to compare
+    // (added/dropped recipients) and to count as a comparable fact
+    // for the empty-state stats (2026-12-03 QA, Finding 1).
+    function pushPerson(name, at) {
+      if (NAME_STOP[name] || MONTHS[name.toLowerCase()] || WEEKDAYS[name.toLowerCase()] !== undefined) return;
+      if (facts.people.some(function (p) { return p.span[0] === at; })) return;
+      facts.people.push({ name: name, span: [at, at + name.length] });
+    }
+    var reFr = /\b(?:send|sent|sending|give|gave|given|hand|handed|forward|forwarded|email|emailed|mail|mailed|deliver|delivered|pass|passed|return|returned|share|shared|ship|shipped)\b[^.;:]{0,48}?\bto\s+([A-Z][a-z]+(?:\s*(?:,|and|&)\s*[A-Z][a-z]+)*)/g;
+    while ((m = reFr.exec(s))) {
+      var listPart = m[1], base = m.index + m[0].length - listPart.length;
+      var reNm = /[A-Z][a-z]+/g, nm2;
+      while ((nm2 = reNm.exec(listPart))) pushPerson(nm2[0], base + nm2.index);
+    }
+    var reCc = /\b(?:cc|email)\s+([A-Z][a-z]+)\b/gi;
+    while ((m = reCc.exec(s))) pushPerson(m[1], m.index + m[0].length - m[1].length);
     // promise markers + inclusion / billed
     facts.promise = /\b(we|i|you|he|she|they)\s*(will|’ll|'ll)\b/i.test(s) || /\bwill\s+(deliver|send|provide|include|complete|finish|ship|give|get|have|be|make|set up|prepare|cover|handle)\b/i.test(s) || /\bincludes?\b|\bincluding\b|\bincluded\b/i.test(s) || /\bfree\b/i.test(s) || /\bguarantee[ds]?\b/i.test(s) || /\bagreed to\b/i.test(s) || /\bwe promise\b/i.test(s);
     // the bare verb counts too: "We include onboarding in the price" is the
@@ -793,7 +823,16 @@
     if (inc) facts.included = { raw: inc[0], span: [inc.index, inc.index + inc[0].length] };
     var bil = s.match(/billed separately|charged separately|not included|billed as an extra|charged as an extra|charged extra|billed on top|charged on top|\bexcluded\b|\bextra charge\b/i);
     if (bil && /^extra charge$/i.test(bil[0]) && /\bno\s*$/i.test(s.slice(0, bil.index))) bil = null; // "no extra charge" is the included side speaking
-    if (bil) facts.billed = { raw: bil[0], span: [bil.index, bil.index + bil[0].length] };
+    if (bil) {
+      facts.billed = { raw: bil[0], span: [bil.index, bil.index + bil[0].length] };
+      // "an extra charge": the article belongs to the billed phrase —
+      // absorbing it into the fact's span lets a flip fix replace the
+      // whole phrase ("Onboarding is included."), not just its tail
+      if (/^extra charge$/i.test(bil[0])) {
+        var artM = s.slice(0, bil.index).match(/\b(an|a)\s+$/i);
+        if (artM) facts.billed = { raw: artM[1] + ' ' + bil[0], span: [bil.index - artM[0].length, bil.index + bil[0].length] };
+      }
+    }
     if (negInc && !facts.billed) facts.billed = { raw: negInc[0], span: [negInc.index, negInc.index + negInc[0].length] };
     // zero / absence facts: "no setup fee", "no charge for onboarding", "onboarding is free"
     var ZF = [
@@ -872,6 +911,23 @@
   var CORRECT_MARK = /\b(actually|sorry|no\s*,?\s*wait|i\s+mean|correct\w*)\b/i;
   function applyCorrections(meeting) {
     var KINDS = ['money', 'counts', 'percent', 'terms', 'dates'];
+    // an explicit negation correction: "It's not 4,000, it's 4,800" /
+    // "Not 4,000 but 4,800" / "It isn't 4,000, it's 4,800". The first
+    // value is one the speaker REJECTED in favour of the second — it
+    // is not an agreed fact and must never be quoted as said, counted
+    // as said, or reported missing. The negation must sit immediately
+    // before the earlier value (so "not exceed 4,000" does not
+    // qualify) and a correction introducer ("it's", "that's", "but")
+    // must stand between the two values (so "not 4,000 or 4,800",
+    // a genuine either/or, keeps both).
+    function negCorrection(text, prev, next) {
+      var before = text.slice(Math.max(0, prev.span[0] - 18), prev.span[0]);
+      if (!/\b(?:not|n['’]t)\s*$/i.test(before)) return false;
+      var mid = text.slice(prev.span[1], next.span[0]);
+      return /^\s*(?:[,;]\s*)?(?:it['’]s|that['’]s|it is|that is)\b/i.test(mid)
+        || /^\s*(?:[,;]\s*)?but\b/i.test(mid)
+        || /^\s*[—–-]\s*(?:it['’]s|that['’]s|it is|that is)\b/i.test(mid);
+    }
     function linked(text, a, b) {
       var mid = text.slice(a, b);
       if (CORRECT_MARK.test(mid)) return true;
@@ -888,7 +944,7 @@
         arr = arr.slice().sort(function (x, y) { return x.span[0] - y.span[0]; });
         var keep = [arr[0]];
         for (var i = 1; i < arr.length; i++) {
-          if (linked(s.text, keep[keep.length - 1].span[1], arr[i].span[0])) keep[keep.length - 1] = arr[i];
+          if (linked(s.text, keep[keep.length - 1].span[1], arr[i].span[0]) || negCorrection(s.text, keep[keep.length - 1], arr[i])) keep[keep.length - 1] = arr[i];
           else keep.push(arr[i]);
         }
         if (keep.length !== arr.length) s.facts[kind] = keep;
@@ -1257,6 +1313,32 @@
       if (!dSpan || replacement == null) return null;
       return dSent.slice(0, dSpan[0]) + replacement + dSent.slice(dSpan[1]);
     }
+    // inclusion-flip fixes: the meeting's raw is often a bare verb
+    // ("includes") that cannot be pasted into the draft's frame —
+    // "Onboarding is includes." and "Onboarding is an included."
+    // were the shipped Copy fixes (2026-12-03 QA). Compose the
+    // correction in the draft's own frame instead: a bare
+    // include-verb on the meeting side becomes the canonical
+    // predicate form "included"; a billed phrase that needs an
+    // article in the draft's frame ("extra charge" -> "an extra
+    // charge") gains one, and never doubles one. When the draft's
+    // include-word is the sentence's main verb ("The package
+    // includes onboarding"), no phrase substitution is grammatical,
+    // so no fix is offered rather than a broken line.
+    function flipFix(dText, dSpan, dRaw, mRaw, draftIsBilled) {
+      if (!dSpan || mRaw == null) return null;
+      var bareInc = /^(included|includes|including|include)$/i;
+      var before = dText.slice(0, dSpan[0]);
+      if (draftIsBilled) {
+        var repA = bareInc.test(mRaw.trim()) ? 'included' : mRaw;
+        return fixFor(dText, dSpan, repA);
+      }
+      if (bareInc.test((dRaw || '').trim()) && !/\b(is|are|was|were|be|been)\s+$/i.test(before)) return null; // verb frame
+      var repB = mRaw;
+      if (/\b(an|a)\s+$/i.test(before)) repB = repB.replace(/^(an|a)\s+/i, '');
+      else if (/^extra charge$/i.test(repB.trim())) repB = 'an extra charge';
+      return fixFor(dText, dSpan, repB);
+    }
 
     function ctxScore(d, span, ms) {
       // local context around the fact: whole words whose span intersects the
@@ -1297,6 +1379,40 @@
       var set = tokens(text.slice(lo, hi));
       var own = tokens(text.slice(span[0], span[1]));
       for (var w in own) delete set[w];
+      if (barriers && barriers.length) {
+        // nearest-fact assignment for the words that remain: a word
+        // standing between two facts belongs to the one it sits
+        // closest to. An item's name precedes its value ("The logo is
+        // $4,000 and the website is $4,800"), so the name falls inside
+        // the PREVIOUS fact's clipped window while belonging to the
+        // next fact — that bleed made the two items' descriptor sets
+        // come out equal, the pairing tied on descriptors, and the
+        // exact-value match won over the item the draft named, so the
+        // named item's price was reported "missing" instead of
+        // mismatched (2026-12-03 QA, Blocker 2a). A word survives in
+        // this fact's set only when no neighbouring fact is strictly
+        // closer to it.
+        var best = {}, wre = /[a-z0-9'-]+/gi, wm2;
+        var win = text.slice(lo, hi);
+        function distTo(ws, we, sp) { return we <= sp[0] ? sp[0] - we : (ws >= sp[1] ? ws - sp[1] : 0); }
+        while ((wm2 = wre.exec(win))) {
+          var wRaw = wm2[0].replace(/^[-']+|[-']+$/g, '');
+          if (!wRaw) continue;
+          var wl = wRaw.toLowerCase();
+          if (STOP[wl] || NUMW[wl] !== undefined || wl === 'hundred' || wl === 'thousand' || wl === 'million' || /^\d/.test(wl)) continue;
+          var key = stem(wl);
+          if (!set[key]) continue;
+          var ws = lo + wm2.index, we = ws + wm2[0].length;
+          var rec = best[key] || (best[key] = { o: Infinity, b: Infinity });
+          var dO = distTo(ws, we, span); if (dO < rec.o) rec.o = dO;
+          for (var bj = 0; bj < barriers.length; bj++) {
+            var bb = barriers[bj];
+            if (bb[0] === span[0] && bb[1] === span[1]) continue;
+            var dd = distTo(ws, we, bb); if (dd < rec.b) rec.b = dd;
+          }
+        }
+        for (var k2 in best) { if (best[k2].b < best[k2].o) delete set[k2]; }
+      }
       return set;
     }
     function factSpans(s, kind) { return (s.facts[kind] || []).map(function (f) { return f.span; }); }
@@ -2831,9 +2947,9 @@
       });
       if (fc) {
         if (df.billed) {
-          addFlag({ type: 'Promise', beta: true, confidence: 'High', draftIndex: d.index, draftSentence: d.text, draftSpan: df.billed.span, draftFactText: df.billed.raw, meetingSentence: fc.s.text, meetingSpan: fc.f.span, meetingFactText: fc.f.raw, timestamp: fc.s.timestamp, fix: fixFor(d.text, df.billed.span, fc.f.raw) });
+          addFlag({ type: 'Promise', beta: true, confidence: 'High', draftIndex: d.index, draftSentence: d.text, draftSpan: df.billed.span, draftFactText: df.billed.raw, meetingSentence: fc.s.text, meetingSpan: fc.f.span, meetingFactText: fc.f.raw, timestamp: fc.s.timestamp, fix: flipFix(d.text, df.billed.span, df.billed.raw, fc.f.raw, true) });
         } else if (df.included) {
-          addFlag({ type: 'Promise', beta: true, confidence: 'High', draftIndex: d.index, draftSentence: d.text, draftSpan: df.included.span, draftFactText: df.included.raw, meetingSentence: fc.s.text, meetingSpan: fc.f.span, meetingFactText: fc.f.raw, timestamp: fc.s.timestamp, fix: fixFor(d.text, df.included.span, fc.f.raw) });
+          addFlag({ type: 'Promise', beta: true, confidence: 'High', draftIndex: d.index, draftSentence: d.text, draftSpan: df.included.span, draftFactText: df.included.raw, meetingSentence: fc.s.text, meetingSpan: fc.f.span, meetingFactText: fc.f.raw, timestamp: fc.s.timestamp, fix: flipFix(d.text, df.included.span, df.included.raw, fc.f.raw, false) });
         }
       }
       // --- promise with no source (Beta) ---
@@ -2944,6 +3060,62 @@
         // missing entirely: role-holders only, never the speaker, Low only
         if (!e.actor || e.parts.length < 2 || speakerKeys[ekey]) return;
         addFlag({ type: 'Name', beta: false, confidence: 'Low', draftIndex: -1, draftSentence: null, draftSpan: null, draftFactText: null, meetingSentence: e.s.text, meetingSpan: e.span, meetingFactText: e.name, timestamp: e.s.timestamp, fix: null, dropped: true });
+      });
+    })();
+
+    // --- framed single-name people: a recipient added or dropped ---
+    // Single first names were extracted but never compared: the prose
+    // pass above registers only multi-part names (or actors), so
+    // "send the deck to Priya" vs "... to Priya and Raj" passed clean
+    // and the stats reported no names at all (2026-12-03 QA,
+    // Finding 1). Framed single names (recipient frames, see
+    // extractFacts) are compared here, Low only — a single name is
+    // never enough for High. An edit signature is required: the
+    // added/dropped name must share its sentence with another framed
+    // person who IS covered on the other side (the recipient list
+    // was edited), so a wholly different context stays silent.
+    (function () {
+      function framed(list) {
+        var out = [];
+        list.forEach(function (s) { (s.facts.people || []).forEach(function (p) { out.push({ name: p.name, s: s, span: p.span }); }); });
+        return out;
+      }
+      var mFr = framed(meeting), dFr = framed(draft);
+      if (!mFr.length && !dFr.length) return;
+      function coveredBy(name, list) {
+        return list.some(function (s) {
+          return (s.speaker && samePerson(s.speaker, name))
+            || s.facts.names.some(function (n) { return samePerson(n.name, name); })
+            || s.facts.actors.some(function (a) { return samePerson(a.name, name); })
+            || (s.facts.people || []).some(function (p) { return samePerson(p.name, name); });
+        });
+      }
+      function mateCovered(p, ownFr, otherList) {
+        return ownFr.some(function (q) { return q.s === p.s && q !== p && coveredBy(q.name, otherList); });
+      }
+      dFr.forEach(function (p) {
+        if (coveredBy(p.name, meeting)) return;
+        if (!mateCovered(p, dFr, meeting)) return;
+        if (flags.some(function (f) { return f.type === 'Name' && f.draftFactText === p.name; })) return;
+        // cite the meeting line that holds the covered list-mate —
+        // the list this name was added to
+        var anchor = null;
+        dFr.forEach(function (q) { if (!anchor && q.s === p.s && q !== p && coveredBy(q.name, meeting)) anchor = q; });
+        var host = null;
+        if (anchor) meeting.forEach(function (ms) {
+          if (host) return;
+          var hit = (ms.facts.people || []).filter(function (x) { return samePerson(x.name, anchor.name); })[0]
+            || ms.facts.names.filter(function (x) { return samePerson(x.name, anchor.name); })[0]
+            || ms.facts.actors.filter(function (x) { return samePerson(x.name, anchor.name); })[0];
+          if (hit) host = { s: ms, span: hit.span || null };
+        });
+        flags.push({ type: 'Name', beta: false, confidence: 'Low', draftIndex: p.s.index, draftSentence: p.s.text, draftSpan: p.span, draftFactText: p.name, meetingSentence: host ? host.s.text : null, meetingSpan: host ? host.span : null, meetingFactText: null, timestamp: host ? host.s.timestamp : null, fix: null });
+      });
+      mFr.forEach(function (p) {
+        if (coveredBy(p.name, draft)) return;
+        if (!mateCovered(p, mFr, draft)) return;
+        if (flags.some(function (f) { return f.type === 'Name' && f.dropped && f.meetingFactText === p.name; })) return;
+        flags.push({ type: 'Name', beta: false, confidence: 'Low', draftIndex: -1, draftSentence: null, draftSpan: null, draftFactText: null, meetingSentence: p.s.text, meetingSpan: p.span, meetingFactText: p.name, timestamp: p.s.timestamp, fix: null, dropped: true });
       });
     })();
 
@@ -3606,6 +3778,52 @@
       for (var sxi = flags.length - 1; sxi >= 0; sxi--) if (suppressed.indexOf(flags[sxi]) !== -1) flags.splice(sxi, 1);
     })();
 
+    // shared-sentence Copy fixes (2026-12-03 QA, Blocker 1): when two
+    // flags correct spans in the SAME written sentence, a fix that
+    // repairs only its own span produces a sentence that still
+    // contains the other known mismatch — the homepage sample's
+    // amount fix shipped the wrong date, and its date fix shipped
+    // the wrong amount. So a sentence with several span corrections
+    // gets ONE composed fix (every correction applied at once),
+    // offered on each of its flags; if any member's correction
+    // cannot be recovered exactly, or the spans overlap, no fix is
+    // offered for that sentence at all — the flags still show both
+    // quotes and the user edits by hand. Single-flag sentences keep
+    // their fix untouched, and the magnitude guard has already run
+    // inside fixNumFor, so composed fixes inherit it.
+    (function composeSentenceFixes() {
+      var bySent = {};
+      flags.forEach(function (f) {
+        if (f.dropped || f.draftIndex < 0 || !f.draftSpan || !f.draftSentence) return;
+        (bySent[f.draftIndex] = bySent[f.draftIndex] || []).push(f);
+      });
+      Object.keys(bySent).forEach(function (k) {
+        var group = bySent[k];
+        if (group.length < 2) return;
+        var sent = group[0].draftSentence;
+        var parts = [], okAll = true;
+        for (var i = 0; i < group.length && okAll; i++) {
+          var f = group[i], sp = f.draftSpan;
+          if (f.draftSentence !== sent || !f.fix) { okAll = false; break; }
+          var pre = sent.slice(0, sp[0]), suf = sent.slice(sp[1]);
+          if (f.fix.indexOf(pre) !== 0 || f.fix.length < pre.length + suf.length
+            || (suf && f.fix.slice(f.fix.length - suf.length) !== suf)) { okAll = false; break; }
+          parts.push({ span: sp, repl: f.fix.slice(pre.length, f.fix.length - suf.length) });
+        }
+        if (okAll) {
+          parts.sort(function (a, b) { return a.span[0] - b.span[0]; });
+          for (var j = 1; j < parts.length; j++) {
+            if (parts[j].span[0] < parts[j - 1].span[1]) { okAll = false; break; }
+          }
+        }
+        if (!okAll) { group.forEach(function (g) { g.fix = null; }); return; }
+        var out = '', pos = 0;
+        parts.forEach(function (p) { out += sent.slice(pos, p.span[0]) + p.repl; pos = p.span[1]; });
+        out += sent.slice(pos);
+        group.forEach(function (g) { g.fix = out; });
+      });
+    })();
+
     // display sanity: quotes are the matched sentence, never a wall of text
     flags.forEach(function (f) {
       if (f.meetingSentence) { var cq1 = capQuote(f.meetingSentence, f.meetingSpan); f.meetingSentence = cq1.text; f.meetingSpan = cq1.span; }
@@ -3647,7 +3865,11 @@
       var n = 0;
       list.forEach(function (s) {
         var f = s.facts;
-        n += f.money.length + f.counts.length + f.percent.length + f.dates.length + f.terms.length + f.actors.length
+        // a value the speaker explicitly rejected ("It's not 4,000,
+        // it's 4,800") is not an agreed fact: it must not inflate the
+        // count the "nothing to compare" state keys on
+        var live = function (x) { return !x.rejected; };
+        n += f.money.filter(live).length + f.counts.filter(live).length + f.percent.filter(live).length + f.dates.filter(live).length + f.terms.filter(live).length + f.actors.length + f.people.length
           + f.names.filter(function (x) { return nameParts(x.name).length >= 2; }).length;
       });
       return n;
