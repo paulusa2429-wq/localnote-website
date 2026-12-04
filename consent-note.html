@@ -107,7 +107,8 @@ textarea.ck:focus{outline:3px solid #b277ef;outline-offset:1px}
 <style>.toolsLink{font-size:13.5px;font-weight:700;color:#5215ac;text-decoration:none;white-space:nowrap}.toolsLink:hover{text-decoration:underline}</style>
 <style>.brand .brandIcon{display:none}@media(max-width:380px){.brand .brandFull{display:none}.brand .brandIcon{display:block;width:34px;height:34px}}@media(max-width:560px){.navCta{flex-direction:row;align-items:center}}</style>
 <style>.toolsLink{background:#F2E7FF;padding:8px 14px;border-radius:999px}.toolsLink:hover{background:#E9D9FF}</style>
-<style>.footWrap{border-top:1px solid #eee7f4;padding:26px 0 30px}.footIn{max-width:1240px;margin:0 auto;padding:0 22px;display:flex;align-items:center;gap:26px;flex-wrap:wrap}.footIn .brand img{width:132px;height:auto;display:block}.footLinks{display:flex;gap:20px;flex-wrap:wrap;font-size:13.5px;font-weight:600}.footLinks a{color:#3d3652;text-decoration:none}.footLinks a:hover{color:#642DF4;text-decoration:underline}.footSep{width:1px;height:20px;background:#e2d5f7}.footCopy{max-width:1240px;margin:14px auto 0;padding:0 22px;font-size:12.5px;color:#81768d}</style><style>@media (max-width:400px){.navFreeTools{display:none}}</style></head>
+<style>.footWrap{border-top:1px solid #eee7f4;padding:26px 0 30px}.footIn{max-width:1240px;margin:0 auto;padding:0 22px;display:flex;align-items:center;gap:26px;flex-wrap:wrap}.footIn .brand img{width:132px;height:auto;display:block}.footLinks{display:flex;gap:20px;flex-wrap:wrap;font-size:13.5px;font-weight:600}.footLinks a{color:#3d3652;text-decoration:none}.footLinks a:hover{color:#642DF4;text-decoration:underline}.footSep{width:1px;height:20px;background:#e2d5f7}.footCopy{max-width:1240px;margin:14px auto 0;padding:0 22px;font-size:12.5px;color:#81768d}</style><style>@media (max-width:400px){.navFreeTools{display:none}}</style><script>try{var q=new URLSearchParams(location.search);var st=function(k,v){if(v&&!sessionStorage.getItem(k))sessionStorage.setItem(k,v)};st('pf_utm_source',q.get('utm_source'));st('pf_utm_medium',q.get('utm_medium'));st('pf_utm_campaign',q.get('utm_campaign'));if(document.referrer)st('pf_referrer',document.referrer);}catch(e){}</script>
+</head>
 <body>
 <header class="nav"><div class="navin"><a class="brand" href="/"><img class="brandFull" src="assets/lockup-300.png" alt="Proofaro"/><img class="brandIcon" src="assets/mark.png" alt="" aria-hidden="true"/></a><div class="navCta"><a class="toolsLink navFreeTools" href="tools">Free tools</a><a class="toolsLink" href="pricing">Pricing</a><a class="toolsLink" href="guides">Guides</a><button class="btn" data-open="invite">Request invite</button></div></div></header>
 <div class="wrap">
@@ -307,6 +308,7 @@ function wireInviteForm(){
   if(request.role==='Other')request.role_other=otherInput.value.trim();const cm=form.elements.common_mistake.value.trim();if(cm)request.common_mistake=cm;
 const wp=form.elements.wtp;if(wp&&wp.value)request.wtp=wp.value;
 const sf=form.elements.source;if(sf&&sf.value)request.source=sf.value;
+  try{const um={utm_source:'pf_utm_source',utm_medium:'pf_utm_medium',utm_campaign:'pf_utm_campaign',referrer:'pf_referrer'};for(const k in um){const v=sessionStorage.getItem(um[k]);if(v)request[k]=v;}}catch(e){}
   const endpoint=window.PROOFARO_INVITE_ENDPOINT;
   if(!endpoint){msg.textContent='Preview only: invitation request is not sent. Connect the approved request endpoint before launch.';return;}
   const submit=form.querySelector('[type=submit]');submit.disabled=true;

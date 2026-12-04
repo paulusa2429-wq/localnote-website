@@ -205,6 +205,7 @@ function wireInviteForm(){
   if(request.role==='Other')request.role_other=otherInput.value.trim();const cm=form.elements.common_mistake.value.trim();if(cm)request.common_mistake=cm;
 const wp=form.elements.wtp;if(wp&&wp.value)request.wtp=wp.value;
 const sf=form.elements.source;if(sf&&sf.value)request.source=sf.value;
+  try{const um={utm_source:'pf_utm_source',utm_medium:'pf_utm_medium',utm_campaign:'pf_utm_campaign',referrer:'pf_referrer'};for(const k in um){const v=sessionStorage.getItem(um[k]);if(v)request[k]=v;}}catch(e){}
   const endpoint=window.PROOFARO_INVITE_ENDPOINT;
   if(!endpoint){msg.textContent='Preview only: invitation request is not sent. Connect the approved request endpoint before launch.';return;}
   const submit=form.querySelector('[type=submit]');submit.disabled=true;
