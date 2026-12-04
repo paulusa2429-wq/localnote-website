@@ -771,6 +771,47 @@
       if (/(?:item|number|no|sku|line|part|model|ref|invoice|order|ticket|case|phase|step|room|page|chapter|version|floor|suite|unit|level|tier)\s*#?\s*$/i.test(bPre)) continue;
       if (bv >= 1000 || MONEY_CTX.test(s)) facts.money.push({ value: bv, raw: s.slice(bSpan[0], bSpan[1]), span: bSpan });
     }
+    // stated ranges are ONE fact: "between $4,000 and $4,800",
+    // "$4,000 to $4,800", "from $4,000 to $4,800", "$4,000 – $4,800".
+    // The two ends are not two amounts — read as separate facts, a
+    // draft that used the high end was accused against the low end,
+    // and a draft that used the low end was told the high end was
+    // "missing" (2026-12-03 QA round 3). Merge each adjacent pair
+    // joined by a bare range connector into a single fact whose span
+    // and raw cover the whole range, whose value is the high end,
+    // and whose rangeLo/rangeHi carry both ends; every later pass
+    // (pairing, dropped, chains, stats) then sees one fact, and
+    // compareMoney treats any value inside the range as agreement.
+    // A bare "and" only joins a range when "between"/"from" opens
+    // it — "logo $4,000 and website $4,800" is two prices, and the
+    // words between those facts are never a bare connector anyway.
+    (function () {
+      var bySpan = facts.money.slice().sort(function (x, y) { return x.span[0] - y.span[0]; });
+      for (var ri = 0; ri + 1 < bySpan.length; ri++) {
+        var ra = bySpan[ri], rb = bySpan[ri + 1];
+        if (ra.rangeLo !== undefined || rb.rangeLo !== undefined) continue;
+        if (rb.span[0] < ra.span[1]) continue; // overlapping spans are not a range pair
+        var betweenTxt = s.slice(ra.span[1], rb.span[0]);
+        var beforeTxt = s.slice(Math.max(0, ra.span[0] - 12), ra.span[0]);
+        var isRange = /^\s*(?:to|-|–|—)\s*$/.test(betweenTxt)
+          || (/^\s*(?:and|to)\s*$/.test(betweenTxt) && /\b(?:between|from)\s*$/i.test(beforeTxt));
+        if (!isRange) continue;
+        var ca = currencyOf(ra.raw, s, ra.span), cb = currencyOf(rb.raw, s, rb.span);
+        if (ca && cb && ca !== cb) continue; // different currencies: not one range
+        // the quote (and a Copy fix built from it) must carry the
+        // lead-in word when there is one: "between $4,000 and $4,800"
+        // is the fact as said — "$4,000 and $4,800" alone reads as
+        // two amounts and makes a broken replacement sentence
+        var leadM = beforeTxt.match(/\b(?:between|from)\s*$/i);
+        var lead = leadM ? leadM[0].length : 0;
+        ra.rangeLo = Math.min(ra.value, rb.value);
+        ra.rangeHi = Math.max(ra.value, rb.value);
+        ra.value = ra.rangeHi;
+        ra.raw = s.slice(ra.span[0] - lead, rb.span[1]);
+        ra.span = [ra.span[0] - lead, rb.span[1]];
+        facts.money.splice(facts.money.indexOf(rb), 1);
+      }
+    })();
     // currency + billing period ride along with every money fact
     facts.money.forEach(function (f) {
       f.currency = currencyOf(f.raw, s, f.span);
@@ -779,9 +820,31 @@
     });
     // names: actors (X will / X 'll / assigned to X)
     var reA = /\b([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)\s+(?:will|’ll|'ll|is going to|is to)\b/g;
-    while ((m = reA.exec(s))) { if (!NAME_STOP[m[1].split(' ')[0]]) facts.actors.push({ name: m[1], span: [m.index, m.index + m[1].length] }); }
+    while ((m = reA.exec(s))) {
+      if (NAME_STOP[m[1].split(' ')[0]]) continue;
+      var actA = { name: m[1], span: [m.index, m.index + m[1].length] };
+      var nvA = s.slice(m.index + m[0].length).match(/^\s*([A-Za-z]+)/);
+      if (nvA) actA.verb = stem(nvA[1].toLowerCase()); // the action this actor is framed for ("will own" -> own)
+      facts.actors.push(actA);
+    }
     var reB = /\b(?:assigned to|handed to|owned by|owner:|--by)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)/g;
     while ((m = reB.exec(s))) { if (!NAME_STOP[m[1].split(' ')[0]]) facts.actors.push({ name: m[1], span: [m.index + m[0].length - m[1].length, m.index + m[0].length] }); }
+    // present-tense responsibility frames: "Maya owns the design",
+    // "Maya leads the rollout", "Maya is leading the rollout",
+    // "Maya is handling the migration", "Maya is responsible for the
+    // design". The frames above are future/assignment forms only, so
+    // a present-tense owner swap produced no actor at all and passed
+    // clean (2026-12-03 QA round 3). The frame verb rides along
+    // (stemmed) so the actor comparison can demand the same action,
+    // exactly as it does for "will" frames. The verb set stays
+    // deliberately small — ownership/responsibility verbs only.
+    var reOwn = /\b([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)\s+(owns|leads|is leading|is handling|is responsible for)\b/g;
+    while ((m = reOwn.exec(s))) {
+      if (NAME_STOP[m[1].split(' ')[0]]) continue;
+      if (/^(nobody|somebody|anybody|everybody|everyone|someone|anyone)$/i.test(m[1])) continue; // indefinites are not people
+      var vTxt = m[2].toLowerCase().replace(/^is\s+/, '').replace(/\s+for$/, '');
+      facts.actors.push({ name: m[1], span: [m.index, m.index + m[1].length], verb: stem(vTxt) });
+    }
     var reT = /\b(?:Mr|Mrs|Ms|Dr)\.\s+([A-Z][a-z]+)/g;
     while ((m = reT.exec(s))) facts.names.push({ name: m[1], span: [m.index, m.index + m[0].length] });
     var reN = /[A-Z][a-z]+(?:\s+[A-Z][a-z]+)?/g;
@@ -1286,16 +1349,27 @@
     // and a differently-framed draft total for the same rate and span is
     // measured against the derived total, never against the rate itself
     // (the fix must never rewrite a correct $12,000 into $2,000).
+    // Hourly rates join the same derivation ("$150 an hour for 10 hours"
+    // states a $1,500 total): the quantity unit IS the rate's own unit,
+    // so the "for N hours" span is the billed quantity. An agreeing
+    // draft total is silence, exactly as for monthly rates — the hourly
+    // case used to fall through to a raw rate-vs-total comparison and
+    // produced a Low card (with a fix rewriting the total to the hourly
+    // rate) for a total that was arithmetically right (2026-12-03 QA
+    // round 3). A derived value is never High: billed hours are an
+    // estimate of work in a way contracted months are not, so an
+    // hourly derivation that disagrees flags Low (lowOnly), while the
+    // contracted-period derivations keep their existing confidence.
     var derivedTotals = [];
     meeting.forEach(function (ms) {
       ms.facts.money.forEach(function (f, fi) {
-        if (!f.period || ['month', 'year', 'week', 'quarter'].indexOf(f.period) === -1) return;
+        if (!f.period || ['month', 'year', 'week', 'quarter', 'hour'].indexOf(f.period) === -1) return;
         if (f.history || f.rejected || f.conditional || f.retired || f.example) return;
         var dm = ms.text.match(new RegExp('\\b(?:for|over)\\s+(a|an|\\d+|' + NUMWORD + ')\\s+' + f.period + 's?\\b', 'i'));
         if (!dm) return;
         var n = /^\d+$/.test(dm[1]) ? parseInt(dm[1], 10) : (/^(a|an)$/i.test(dm[1]) ? 1 : wordVal(dm[1]));
         if (!n || n < 2) return;
-        derivedTotals.push({ total: f.value * n, s: ms, f: f, fi: fi, n: n, unit: f.period });
+        derivedTotals.push({ total: f.value * n, s: ms, f: f, fi: fi, n: n, unit: f.period, lowOnly: f.period === 'hour' });
       });
     });
 
@@ -1488,6 +1562,26 @@
     // fact-type fallback pairing (forceLow = tentative pairing)
     function compareMoney(d, mf, ms, mFact, sc, forceLow, pickDesc) {
       var conf = forceLow ? 'Low' : confOf(sc);
+      // a stated range is ONE fact (see extractFacts): a written value
+      // at either end of the meeting's range, or anywhere inside it,
+      // agrees with it — the other end is never separately "missing".
+      // A value outside the range flags once, against the whole range
+      // as said (span and quote cover both ends); the fix writes the
+      // range as said, and only inside the usual magnitude guard.
+      if (mFact.rangeLo !== undefined) {
+        var curClash = mf.currency && mFact.currency && mf.currency !== mFact.currency;
+        if (!curClash && mf.value >= mFact.rangeLo - 0.005 && mf.value <= mFact.rangeHi + 0.005) return;
+        var nearEnd = mf.value < mFact.rangeLo ? mFact.rangeLo : mFact.rangeHi;
+        var rRatio = Math.max(mf.value, nearEnd) / Math.max(1, Math.min(mf.value, nearEnd));
+        var rangeFix = (!curClash && rRatio < 10 && !(mf.period && mFact.period && mf.period !== mFact.period))
+          ? fixFor(d.text, mf.span, mFact.raw) : null;
+        addFlag({ type: 'Amount', beta: false, confidence: conf, draftIndex: d.index, draftSentence: d.text, draftSpan: mf.span, draftFactText: mf.raw, meetingSentence: ms.text, meetingSpan: mFact.span, meetingFactText: mFact.raw, timestamp: ms.timestamp, fix: rangeFix });
+        return;
+      }
+      // the draft states the range and the meeting's single value sits
+      // inside it: agreement, the mirror image of the case above
+      if (mf.rangeLo !== undefined && mFact.value >= mf.rangeLo - 0.005 && mFact.value <= mf.rangeHi + 0.005
+        && !(mf.currency && mFact.currency && mf.currency !== mFact.currency)) return;
       if (Math.abs(mFact.value - mf.value) < 0.005) {
         // same value: a different currency or billing period is still a change
         var cDiff = mf.currency && mFact.currency && mf.currency !== mFact.currency;
@@ -2534,7 +2628,7 @@
             matchedMs[der.s.index] = 1; matchedMoneyMs[der.s.index] = 1; accountedMF[der.s.index + ':' + der.fi] = 1;
             var derOff = Math.abs(mf.value - der.total) > Math.max(0.5, der.total * 0.005);
             if (derOff && !floorHit(mf)) {
-              addFlag({ type: 'Amount', beta: false, confidence: 'High', draftIndex: d.index, draftSentence: d.text, draftSpan: mf.span, draftFactText: mf.raw, meetingSentence: der.s.text, meetingSpan: fullSpanOf(der.f), meetingFactText: fullRawOf(der.s.text, der.f), timestamp: der.s.timestamp, fix: fixNumFor(d.text, mf.span, mf.raw, { value: der.total, currency: mf.currency || der.f.currency }, mf) });
+              addFlag({ type: 'Amount', beta: false, confidence: der.lowOnly ? 'Low' : 'High', draftIndex: d.index, draftSentence: d.text, draftSpan: mf.span, draftFactText: mf.raw, meetingSentence: der.s.text, meetingSpan: fullSpanOf(der.f), meetingFactText: fullRawOf(der.s.text, der.f), timestamp: der.s.timestamp, fix: fixNumFor(d.text, mf.span, mf.raw, { value: der.total, currency: mf.currency || der.f.currency }, mf) });
             }
             return;
           }
@@ -2578,7 +2672,7 @@
               if (fact.history || fact.rejected || fact.conditional || fact.retired || fact.example) return; // no current authority: never a counterpart
               totalFacts++;
               if (usedMF[c.s.index + ':' + fi]) return;
-              options.push({ s: c.s, sc: c.sc, tier: c.tier, fact: fact, fi: fi, desc: descOverlap(d, mf, c.s, fact), exact: (Math.abs(fact.value - mf.value) < 0.005 && !(mf.currency && fact.currency && mf.currency !== fact.currency)) ? 1 : 0,
+              options.push({ s: c.s, sc: c.sc, tier: c.tier, fact: fact, fi: fi, desc: descOverlap(d, mf, c.s, fact), exact: ((Math.abs(fact.value - mf.value) < 0.005 || (fact.rangeLo !== undefined && mf.value >= fact.rangeLo - 0.005 && mf.value <= fact.rangeHi + 0.005)) && !(mf.currency && fact.currency && mf.currency !== fact.currency)) ? 1 : 0,
                 // pass #13: the same value in a CONFLICTING currency
                 // ("$9,200" written for a fee settled as 9,200 euros)
                 // is not an exact match, but it is a positive pairing
@@ -2903,7 +2997,11 @@
           // "Alex will own the design" slipped through on exactly
           // that (2026-12-03 audit, H1)
           var verbShared = false;
-          if (vm) { var vStem = stem(vm[1].toLowerCase()); verbShared = cands[0].s.text.toLowerCase().split(/[^a-z']+/).some(function (w) { return !!w && stem(w) === vStem; }); }
+          // present-tense frames ("Priya owns …") have no "will" for
+          // vm to read — the verb extracted with the actor fact
+          // (af.verb) speaks for them, held to the same test
+          var vStem = vm ? stem(vm[1].toLowerCase()) : (af.verb || null);
+          if (vStem) { verbShared = cands[0].s.text.toLowerCase().split(/[^a-z']+/).some(function (w) { return !!w && stem(w) === vStem; }); }
           var assignForm = af.span && /(?:assigned to|handed to|owned by|owner:)\s*$/i.test(d.text.slice(0, af.span[0]));
           if (!assignForm && !verbShared && cands[0].sc < 0.45) return;
           var am = cands[0].s.facts.actors[0];
@@ -3183,7 +3281,7 @@
     // covered by the draft's "$42,000 per year", while a draft's
     // "$5,500 a year" does NOT cover a $5,500-a-month retainer and
     // €9,000 never covers $9,000
-    function draftMoneyCovers(f) { return draftMoneyFacts.some(function (x) { return Math.abs(x.value - f.value) < 0.005 && !(x.currency && f.currency && x.currency !== f.currency) && !(x.period && f.period && x.period !== f.period); }); }
+    function draftMoneyCovers(f) { return draftMoneyFacts.some(function (x) { return (Math.abs(x.value - f.value) < 0.005 || (f.rangeLo !== undefined && x.value >= f.rangeLo - 0.005 && x.value <= f.rangeHi + 0.005)) && !(x.currency && f.currency && x.currency !== f.currency) && !(x.period && f.period && x.period !== f.period); }); }
     function droppedAmountFlag(ms, f, conf) {
       return { type: 'Amount', beta: false, confidence: conf, draftIndex: -1, draftSentence: null, draftSpan: null, draftFactText: null, meetingSentence: ms.text, meetingSpan: fullSpanOf(f), meetingFactText: fullRawOf(ms.text, f), timestamp: ms.timestamp, fix: null, dropped: true };
     }
