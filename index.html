@@ -18,16 +18,16 @@
   }catch(e){
     v=(Math.random()<0.5)?(PHASE===1?'control':'a'):'b';
   }
-  if(v==='control'){location.replace('home-legacy.html'+location.search+location.hash);return;}
+  if(v==='control'){location.replace('home-legacy'+location.search+location.hash);return;}
   document.documentElement.setAttribute('data-hero',v);
   window.__heroV=v;
 })();
 </script>
-<title>Proofaro — Catch the mismatch before you hit Send</title>
+<title>Proofaro — Private AI Meeting Notes That Check Your Emails Before You Send</title>
 <meta name="description" content="The call said $4,800. Your email says $4,000. Proofaro checks what you write against what was said — privately, on your computer. Free during early access."><link rel="icon" type="image/png" href="assets/favicon.png"/>
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png"/>
-<meta name="theme-color" content="#642DF4"/><link rel="canonical" href="https://proofaro.ai/"/><meta property="og:title" content="Proofaro — Catch the mismatch before you hit Send"/><meta property="og:description" content="The call said $4,800. Your email says $4,000. Proofaro checks what you write against what was said — privately, on your computer. Free during early access."/><meta property="og:type" content="website"/><meta property="og:url" content="https://proofaro.ai/"/><meta property="og:image" content="https://proofaro.ai/assets/og-share-v2.jpg"/>
-<meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta property="og:image:type" content="image/jpeg"/><meta property="og:image:alt" content="The call said $4,800. Your draft said $4,000. Proofaro catches it before you hit Send."/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="Proofaro — Catch the mismatch before you hit Send"/><meta name="twitter:description" content="The call said $4,800. Your email says $4,000. Proofaro checks what you write against what was said — privately, on your computer. Free during early access."/><meta name="twitter:image" content="https://proofaro.ai/assets/og-share-v2.jpg"/>
+<meta name="theme-color" content="#642DF4"/><link rel="canonical" href="https://proofaro.ai/"/><meta property="og:title" content="Proofaro — Private AI Meeting Notes That Check Your Emails Before You Send"/><meta property="og:description" content="The call said $4,800. Your email says $4,000. Proofaro checks what you write against what was said — privately, on your computer. Free during early access."/><meta property="og:type" content="website"/><meta property="og:url" content="https://proofaro.ai/"/><meta property="og:image" content="https://proofaro.ai/assets/og-share-v2.jpg"/>
+<meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta property="og:image:type" content="image/jpeg"/><meta property="og:image:alt" content="The call said $4,800. Your draft said $4,000. Proofaro catches it before you hit Send."/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="Proofaro — Private AI Meeting Notes That Check Your Emails Before You Send"/><meta name="twitter:description" content="The call said $4,800. Your email says $4,000. Proofaro checks what you write against what was said — privately, on your computer. Free during early access."/><meta name="twitter:image" content="https://proofaro.ai/assets/og-share-v2.jpg"/>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Proofaro","url":"https://proofaro.ai/","logo":"https://proofaro.ai/assets/official_proofaro_logo.png"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Proofaro","url":"https://proofaro.ai/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Proofaro","url":"https://proofaro.ai/","applicationCategory":"BusinessApplication","operatingSystem":"macOS","description":"The call said $4,800. Your email says $4,000. Proofaro checks what you write against what was said — privately, on your computer. Free during early access.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD","description":"Free during invite-only early access"}}</script>
@@ -297,7 +297,7 @@ main>section.band:last-of-type{margin-bottom:26px}
 <style>.brandGrad{background:linear-gradient(135deg,#862cf3,#5215ac);-webkit-background-clip:text;background-clip:text;color:transparent}</style>
 <style>@media (max-width:400px){.navFreeTools{display:none}}</style></head>
 <body>
-<header class="nav"><div class="navin"><a class="brand" href="/"><img class="brandFull" src="assets/lockup-300.png" alt="Proofaro"/><img class="brandIcon" src="assets/mark.png" alt="Proofaro"/></a><div class="navCta"><a class="toolsLink navFreeTools" href="tools.html">Free tools</a><a class="toolsLink" href="pricing.html">Pricing</a><button class="btn" data-open="invite">Request invite</button></div></div></header>
+<header class="nav"><div class="navin"><a class="brand" href="/"><img class="brandFull" src="assets/lockup-300.png" alt="Proofaro"/><img class="brandIcon" src="assets/mark.png" alt="Proofaro"/></a><div class="navCta"><a class="toolsLink navFreeTools" href="tools">Free tools</a><a class="toolsLink" href="pricing">Pricing</a><button class="btn" data-open="invite">Request invite</button></div></div></header>
 <main>
 <section class="hero">
   <div class="heroHead heroHeadA">
@@ -337,7 +337,7 @@ main>section.band:last-of-type{margin-bottom:26px}
       <div class="followBlock" id="heroFollow" hidden>
         <p class="followQ">Want this on every Outlook or Gmail email before you hit Send?</p>
         <button type="button" class="btn" data-open="invite">Request invite</button>
-        <p class="followTools"><a href="tools.html" id="moreToolsLink">Try our other free tools &rarr;</a> <span class="names">Consent note</span></p>
+        <p class="followTools"><a href="tools" id="moreToolsLink">Try our other free tools &rarr;</a> <span class="names">Consent note</span></p>
       </div>
     </div>
   </div>
@@ -385,7 +385,7 @@ main>section.band:last-of-type{margin-bottom:26px}
       <div>
         <h2 class="secHead">Private by design.</h2>
         <p class="secLine">Works offline after setup. Your meetings never leave your computer.</p>
-        <p style="margin:12px 0 0"><a class="secLink" href="private.html">Learn more &rarr;</a></p>
+        <p style="margin:12px 0 0"><a class="secLink" href="private">Learn more &rarr;</a></p>
       </div>
       <div class="privPts">
         <div class="privPt">
@@ -435,12 +435,12 @@ main>section.band:last-of-type{margin-bottom:26px}
         <h2 class="secHead">Free tools.</h2>
         <p class="secLine">Simple, helpful tools to make meetings and follow-ups smoother.</p>
       </div>
-      <a class="toolCard" href="consent-note.html">
+      <a class="toolCard" href="consent-note">
         <p class="fi"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h8L19 8v12a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 20V5A1.5 1.5 0 0 1 6 3.5z"/><path d="M13.5 3.5V8.5H19M8.5 13h7M8.5 16.5h7"/></svg></p>
         <h3>Tell everyone you&rsquo;re recording, in one paste.</h3>
         <p>A clear note that lets attendees know you&rsquo;re recording and invites them to object.</p>
       </a>
-      <a class="exploreBtn" href="tools.html">Explore free tools &rarr;</a>
+      <a class="exploreBtn" href="tools">Explore free tools &rarr;</a>
     </div>
   </div>
 </section>
@@ -453,11 +453,11 @@ main>section.band:last-of-type{margin-bottom:26px}
         <p class="secLine">See how it stacks up on privacy, offline use, and real work value.</p>
       </div>
       <div class="vsRow">
-        <a class="vsLink" href="granola-alternative.html">vs Granola &#8599;</a><span class="vsSep" aria-hidden="true"></span>
-        <a class="vsLink" href="otter-alternative.html">vs Otter &#8599;</a><span class="vsSep" aria-hidden="true"></span>
-        <a class="vsLink" href="fireflies-alternative.html">vs Fireflies &#8599;</a><span class="vsSep" aria-hidden="true"></span>
-        <a class="vsLink" href="fathom-alternative.html">vs Fathom &#8599;</a><span class="vsSep" aria-hidden="true"></span>
-        <a class="vsLink" href="tldv-alternative.html">vs tl;dv &#8599;</a>
+        <a class="vsLink" href="granola-alternative">vs Granola &#8599;</a><span class="vsSep" aria-hidden="true"></span>
+        <a class="vsLink" href="otter-alternative">vs Otter &#8599;</a><span class="vsSep" aria-hidden="true"></span>
+        <a class="vsLink" href="fireflies-alternative">vs Fireflies &#8599;</a><span class="vsSep" aria-hidden="true"></span>
+        <a class="vsLink" href="fathom-alternative">vs Fathom &#8599;</a><span class="vsSep" aria-hidden="true"></span>
+        <a class="vsLink" href="tldv-alternative">vs tl;dv &#8599;</a>
       </div>
     </div>
   </div>
@@ -470,7 +470,7 @@ main>section.band:last-of-type{margin-bottom:26px}
       <div class="faq">
         <details>
           <summary>Is Proofaro free?</summary>
-          <p>Yes, during early access. After that, Free stays free forever, and Pro is $15/month (or $144/year). Early users get a founding price for their first year. <a href="pricing.html">See pricing →</a></p>
+          <p>Yes, during early access. After that, Free stays free forever, and Pro is $15/month (or $144/year). Early users get a founding price for their first year. <a href="pricing">See pricing →</a></p>
         </details>
         <details>
           <summary>Does a bot join my meeting?</summary>
@@ -500,7 +500,7 @@ main>section.band:last-of-type{margin-bottom:26px}
           <summary>What can it check today?</summary>
           <p>Amounts, dates, counts, names and promises. Paste a meeting transcript and the email, proposal or SOW you are about to send, and Proofaro flags where the two disagree, with the exact quote from the meeting. For negotiated numbers it shows the sequence, so you can check the final value yourself.</p>
         </details>
-        <p style="margin:14px 0 0"><a href="faq.html">See all questions &rarr;</a></p>
+        <p style="margin:14px 0 0"><a href="faq">See all questions &rarr;</a></p>
       </div>
     </div>
   </div>
@@ -509,9 +509,9 @@ main>section.band:last-of-type{margin-bottom:26px}
 <section class="band">
   <div class="ctaBand">
     <div class="ctaHead"><svg class="spark ctaSpark" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4.5 13.5L2.5 4M12 11.5V1.5M19.5 13.5L21.5 4"/></svg><h2>Try Proofaro during early access.</h2></div>
-    <p>Free during early access. Pro will be $15/month later. <a href="pricing.html">See pricing &rarr;</a></p>
+    <p>Free during early access. Pro will be $15/month later. <a href="pricing">See pricing &rarr;</a></p>
     <button type="button" class="btn big" data-open="invite">Request invite</button>
-    <p style="margin:14px 0 0"><a href="check.html">Try the free checker →</a></p>
+    <p style="margin:14px 0 0"><a href="check">Try the free checker →</a></p>
     <p class="founderLine">Built by JP, ex-Apple AI leader — 17+ years building AI products.</p>
   </div>
 </section>
@@ -521,16 +521,16 @@ main>section.band:last-of-type{margin-bottom:26px}
   <div class="footIn">
     <a class="brand" href="/"><img src="assets/lockup-300.png" alt="Proofaro"/></a>
     <nav class="footLinks" aria-label="Proofaro">
-      <a href="tools.html">Free tools</a>
-      <a href="pricing.html">Pricing</a>
-      <a href="faq.html">FAQ</a>
-      <a href="private.html">How we keep it private</a>
+      <a href="tools">Free tools</a>
+      <a href="pricing">Pricing</a>
+      <a href="faq">FAQ</a>
+      <a href="private">How we keep it private</a>
     </nav>
     <span class="footSep" aria-hidden="true"></span>
     <nav class="footLinks" aria-label="Legal">
-      <a href="privacy.html">Privacy</a>
-      <a href="terms.html">Terms</a>
-      <a href="security.html">Security</a>
+      <a href="privacy">Privacy</a>
+      <a href="terms">Terms</a>
+      <a href="security">Security</a>
     </nav>
   </div>
   <p class="footCopy">&copy; 2026 Proofaro. All rights reserved.</p>
@@ -558,11 +558,11 @@ main>section.band:last-of-type{margin-bottom:26px}
 <div class="wtpGroup" role="radiogroup" aria-labelledby="invite-worth-label"><label class="wtpOpt"><input type="radio" name="wtp" value="Nothing"> Nothing</label><label class="wtpOpt"><input type="radio" name="wtp" value="$5–10/month"> $5–10/month</label><label class="wtpOpt"><input type="radio" name="wtp" value="$15–20/month"> $15–20/month</label><label class="wtpOpt"><input type="radio" name="wtp" value="$30+/month"> $30+/month</label></div>
 <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0">
 <input type="hidden" name="source" value="direct">
-<label class="inviteTerms"><input id="invite-terms" name="terms_accepted" required type="checkbox" value="yes"/><span>I agree to the <a href="terms.html" rel="noopener" target="_blank">Terms</a> and the <a href="privacy.html" rel="noopener" target="_blank">Privacy Policy</a>.</span></label>
+<label class="inviteTerms"><input id="invite-terms" name="terms_accepted" required type="checkbox" value="yes"/><span>I agree to the <a href="terms" rel="noopener" target="_blank">Terms</a> and the <a href="privacy" rel="noopener" target="_blank">Privacy Policy</a>.</span></label>
 <button class="btn inviteSubmit" type="submit">Request invite</button>
 <p aria-live="polite" class="inviteMessage" id="invite-message" role="status"></p>
 <p class="inviteNote">No account is created and no access is granted until an invitation is approved.</p>
-<p class="inviteNote">Your email is used for your invite request — one acknowledgement email, and your invitation if approved. After that, occasional product updates about Proofaro — unsubscribe any time. Never sold. <a href="privacy.html#invite-requests" rel="noopener" target="_blank">How invite requests are handled</a></p>
+<p class="inviteNote">Your email is used for your invite request — one acknowledgement email, and your invitation if approved. After that, occasional product updates about Proofaro — unsubscribe any time. Never sold. <a href="privacy#invite-requests" rel="noopener" target="_blank">How invite requests are handled</a></p>
 <p class="inviteNote"><b>What happens next:</b> you will receive an acknowledgement email. Invitations are sent in small batches after approval — if yours is approved, the invitation arrives at this same address.</p>
 </form>
 </template>
