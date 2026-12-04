@@ -1,0 +1,21 @@
+name: CSP hash check
+
+# JP, 2026-12-04: the CSP hash rule, made automatic. If an inline script on any
+# page changes, its sha256 changes and the page's Content-Security-Policy must
+# gain the new hash — otherwise the browser silently blocks the script.
+# This check fails the run on drift. A red run means the deploy is NOT verified
+# (GitHub Pages publishes regardless; treat red like a failed build and fix
+# before calling anything live). See tools/check-csp-hashes.py.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  csp-hashes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify inline-script hashes match the CSP policies
+        run: python3 tools/check-csp-hashes.py
