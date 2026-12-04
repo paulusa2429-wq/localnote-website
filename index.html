@@ -378,21 +378,6 @@ main>section.band:last-of-type{margin-bottom:26px}
   </div>
 </section>
 
-<section class="section sectionDiv" id="video">
-  <div class="container">
-    <div class="videoWrap2">
-      <div>
-        <h2 class="secHead">See it in 60 seconds.</h2>
-        <button type="button" class="secLink" data-open="demo" style="background:none;border:none;padding:0;cursor:pointer;font:inherit;font-weight:800;color:#642DF4">Watch the full walkthrough &rarr;</button>
-      </div>
-      <div class="videoBox">
-        <video controls preload="none" poster="assets/demo-poster-checker.jpg" width="1280" height="720" playsinline><source src="assets/demo-short-v3.mp4" type="video/mp4"/>Your browser does not support embedded videos.</video>
-        <p class="videoNote">Design preview · example data</p>
-      </div>
-    </div>
-  </div>
-</section>
-
 <section class="section band" id="private">
   <div class="container">
     <div class="privGrid">
@@ -586,20 +571,13 @@ main>section.band:last-of-type{margin-bottom:26px}
 <script>
 const dialog=document.getElementById('modal'), target=document.getElementById('modalContent');
 function show(type){
- if(type==='demo'){
-  document.getElementById('dialogTitle').textContent='The full walkthrough';
-  document.getElementById('dialogEyebrow').textContent='Product demo';
-  target.innerHTML='<div class="videoWrap"><video id="productDemoVideo" controls controlsList="nodownload" disablepictureinpicture playsinline preload="metadata" poster="assets/demo-poster-v24.jpg"><source src="assets/demo-walkthrough-v28.mp4" type="video/mp4">Your browser does not support embedded videos.</video><p class="videoNote">Design preview · example data</p></div>';
-  const dv=document.getElementById('productDemoVideo');if(dv){const dp=dv.play();if(dp&&dp.catch)dp.catch(()=>{})}
- }else{
   document.getElementById('dialogTitle').textContent='Request an invitation';
   document.getElementById('dialogEyebrow').textContent='Early access';
   target.innerHTML=document.getElementById('invite-form-template').innerHTML;wireInviteForm();
 try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:'events/invite_open',title:'invite_open',event:true});}catch(e){}
- }
  dialog.classList.add('open');document.body.style.overflow='hidden';var _emf=document.getElementById('invite-email');if(_emf)_emf.focus();else document.getElementById('close').focus();
 }
-let lastOpener=null;document.querySelectorAll('[data-open]').forEach(n=>n.addEventListener('click',()=>{lastOpener=n;show(n.dataset.open)}));function dialogFocusables(){return [...dialog.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),video[controls],[tabindex]:not([tabindex="-1"])')].filter(el=>el.getClientRects().length>0)}function close(){if(!dialog.classList.contains('open'))return;const v=document.getElementById('productDemoVideo');if(v){v.pause()}dialog.classList.remove('open');target.innerHTML='';document.getElementById('dialogTitle').textContent='';document.getElementById('dialogEyebrow').textContent='';document.body.style.overflow='';if(lastOpener&&document.contains(lastOpener))lastOpener.focus()}document.getElementById('close').onclick=close;dialog.addEventListener('click',e=>{if(e.target===dialog)close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close();else if(e.key==='Tab'&&dialog.classList.contains('open')){const f=dialogFocusables();if(!f.length){e.preventDefault();return}const first=f[0],last=f[f.length-1];if(e.shiftKey){if(document.activeElement===first||!dialog.contains(document.activeElement)){e.preventDefault();last.focus()}}else if(document.activeElement===last||!dialog.contains(document.activeElement)){e.preventDefault();first.focus()}}});
+let lastOpener=null;document.querySelectorAll('[data-open]').forEach(n=>n.addEventListener('click',()=>{lastOpener=n;show(n.dataset.open)}));function dialogFocusables(){return [...dialog.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),video[controls],[tabindex]:not([tabindex="-1"])')].filter(el=>el.getClientRects().length>0)}function close(){if(!dialog.classList.contains('open'))return;dialog.classList.remove('open');target.innerHTML='';document.getElementById('dialogTitle').textContent='';document.getElementById('dialogEyebrow').textContent='';document.body.style.overflow='';if(lastOpener&&document.contains(lastOpener))lastOpener.focus()}document.getElementById('close').onclick=close;dialog.addEventListener('click',e=>{if(e.target===dialog)close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close();else if(e.key==='Tab'&&dialog.classList.contains('open')){const f=dialogFocusables();if(!f.length){e.preventDefault();return}const first=f[0],last=f[f.length-1];if(e.shiftKey){if(document.activeElement===first||!dialog.contains(document.activeElement)){e.preventDefault();last.focus()}}else if(document.activeElement===last||!dialog.contains(document.activeElement)){e.preventDefault();first.focus()}}});
 </script>
 <script>
 /* Production invite submission (FormSubmit ajax endpoint), wired into the design's dialog.
