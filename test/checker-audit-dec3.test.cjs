@@ -30,6 +30,20 @@
      LOW inclusion fixes compose the full written line in the
          draft's own frame ("Onboarding is included."), never a
          pasted bare verb ("Onboarding is includes.")
+   QA round 3 (same day, JP's field check):
+     R1  a stated range is ONE fact: "between $4,000 and $4,800"
+         vs a written $4,800 accused the draft against the $4,000
+         end (and the mirror image reported an end "missing") —
+         a value at either end or inside the range agrees with it;
+         a value outside flags once, against the whole range
+     R2  present-tense ownership frames ("Maya owns the design")
+         produced no actor at all, so an owner swap passed clean
+         while "Maya will own" was caught; the name correction
+         must also join a shared sentence's composed Copy fix
+     R3  "$150 an hour for 10 hours" vs a $1,500 total produced a
+         Low card (the raw rate compared against the total) —
+         rate × quantity is a derived total: agreement is silence,
+         disagreement is Low, never High
    Run: node test/checker-audit-dec3.test.cjs -> exit 0 only if all pass. */
 'use strict';
 const path = require('path');
@@ -258,6 +272,67 @@ const countsOf = s => C.extractFacts(s).counts.map(f => f.value);
   const r4 = C.check('Onboarding is billed separately.', 'The package includes onboarding.');
   const f4 = r4.flags.find(x => x.type === 'Promise');
   ok('LOW verb-frame draft: flag shows, no broken fix offered', !!f4 && f4.fix === null, dump(r4));
+}
+
+/* ---- QA round 3: ranges, present-tense owners, derived totals ---- */
+{
+  // R1: a stated range is one fact — either end, or inside, agrees
+  const said = 'The budget is between $4,000 and $4,800.';
+  const rHi = C.check(said, 'The budget is $4,800.');
+  ok('R1 high end written: no flags', rHi.flags.length === 0, dump(rHi));
+  const rLo = C.check(said, 'The budget is $4,000.');
+  ok('R1 low end written: no flags (no "missing" end)', rLo.flags.length === 0, dump(rLo));
+  const rIn = C.check(said, 'The budget is $4,400.');
+  ok('R1 inside the range: no flags', rIn.flags.length === 0, dump(rIn));
+  const rAbove = C.check(said, 'The budget is $5,200.');
+  ok('R1 above the range: exactly one flag, against the whole range', rAbove.flags.length === 1 && has(rAbove, 'Amount', 'between $4,000 and $4,800', '$5,200') && !rAbove.flags[0].dropped, dump(rAbove));
+  ok('R1 above-range fix writes the range as said', rAbove.flags.length === 1 && rAbove.flags[0].fix === 'The budget is between $4,000 and $4,800.', dump(rAbove));
+  const rBelow = C.check(said, 'The budget is $3,500.');
+  ok('R1 below the range: exactly one flag, against the whole range', rBelow.flags.length === 1 && has(rBelow, 'Amount', 'between $4,000 and $4,800', '$3,500'), dump(rBelow));
+  ok('R1 the range counts as ONE said fact', rHi.stats.saidFacts === 1, JSON.stringify(rHi.stats));
+  const rTo = C.check('We quoted $4,000 to $4,800 for the work.', 'Confirming $4,800.');
+  ok('R1 "X to Y" range: high end written, no flags', rTo.flags.length === 0, dump(rTo));
+  const twoPrices = C.extractFacts('The logo is $4,000 and the website is $4,800.').money;
+  ok('R1 two prices joined by "and" stay two facts (no false range)', twoPrices.length === 2, JSON.stringify(twoPrices.map(f => f.raw)));
+  const rMirror = C.check('The budget is $4,400.', 'The budget is between $4,000 and $4,800.');
+  ok('R1 draft-side range covering the said value: no flags', rMirror.flags.length === 0, dump(rMirror));
+}
+{
+  // R2: present-tense ownership frames compare like "will own" does
+  const r = C.check('Maya owns the design.', 'Priya owns the design.');
+  ok('R2 "X owns" replacement flags Name', has(r, 'Name', 'Maya', 'Priya'), dump(r));
+  const f = r.flags.find(x => x.type === 'Name');
+  ok('R2 owns fix restores the said owner', !!f && f.fix === 'Maya owns the design.', f && f.fix);
+  const rSame = C.check('Maya owns the design.', 'Maya owns the design.');
+  ok('R2 same owner: no flags', rSame.flags.length === 0, dump(rSame));
+  const rResp = C.check('Maya is responsible for the design.', 'Priya is responsible for the design.');
+  ok('R2 "is responsible for" replacement flags Name', has(rResp, 'Name', 'Maya', 'Priya'), dump(rResp));
+  const rHand = C.check('Maya is handling the design.', 'Priya is handling the design.');
+  ok('R2 "is handling" replacement flags Name', has(rHand, 'Name', 'Maya', 'Priya'), dump(rHand));
+  const rLead = C.check('Maya leads the design work.', 'Priya leads the design work.');
+  ok('R2 "leads" replacement flags Name', has(rLead, 'Name', 'Maya', 'Priya'), dump(rLead));
+  const rVerb = C.check('Maya owns the design.', 'Priya will review the design.');
+  ok('R2 a different action in the frame: no Name flag', !rVerb.flags.some(x => x.type === 'Name'), dump(rVerb));
+  // R2 + Blocker 1: the name correction joins the shared sentence's
+  // composed fix — all three corrections land in the one offered line
+  const rShared = C.check("Maya: Let's do 4,800 dollars for the logo, delivered by Dec 12, and Maya owns the design.", 'Hi Maya, confirming 4,000 dollars for the logo, delivered by Dec 19, and Priya owns the design.');
+  ok('R2 shared sentence: Amount, Date and Name all flag', has(rShared, 'Amount', '4,800 dollars', '4,000 dollars') && has(rShared, 'Date', 'Dec 12', 'Dec 19') && has(rShared, 'Name', 'Maya', 'Priya'), dump(rShared));
+  ok('R2 shared sentence: every fix corrects all three at once', rShared.flags.length === 3 && rShared.flags.every(x => x.fix === 'Hi Maya, confirming 4,800 dollars for the logo, delivered by Dec 12, and Maya owns the design.'), dump(rShared));
+}
+{
+  // R3: rate × quantity is a derived total
+  const rAgree = C.check('The rate is $150 an hour for 10 hours.', 'The total is $1,500.');
+  ok('R3 agreeing derived total (150 x 10): no flags', rAgree.flags.length === 0, dump(rAgree));
+  const rOff = C.check('The rate is $150 an hour for 10 hours.', 'The total is $1,800.');
+  const fOff = rOff.flags.find(x => x.type === 'Amount');
+  ok('R3 disagreeing derived total flags Low, never High', rOff.flags.length === 1 && !!fOff && fOff.confidence === 'Low', dump(rOff));
+  ok('R3 derived fix states the derived total', !!fOff && fOff.fix === 'The total is $1,500.', fOff && fOff.fix);
+  const rRateOnly = C.check('The rate is $150 an hour.', 'The total is $1,500.');
+  ok('R3 rate without quantity: no derivation attempted (raw Low stands, no High)', rRateOnly.flags.length === 1 && rRateOnly.flags[0].confidence === 'Low', dump(rRateOnly));
+  const rQtyOnly = C.check('We need 10 hours of work.', 'The total is $1,500.');
+  ok('R3 quantity without rate: no flags', rQtyOnly.flags.length === 0, dump(rQtyOnly));
+  const rMonthly = C.check('The fee is $2,000 a month for six months.', 'The total is $12,000.');
+  ok('R3 monthly derivation unchanged: agreeing total silent', rMonthly.flags.length === 0, dump(rMonthly));
 }
 
 console.log(`\n==== Dec-3 audit regression: ${pass} passed, ${fail} failed ====`);
