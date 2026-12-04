@@ -117,7 +117,7 @@ p,li{font-size:16px;line-height:1.65;color:#2c2a33}
 <form id="invite-form" method="post">
 <label class="inviteLabel" for="invite-email">Email address</label>
 <input class="formInput" autocomplete="email" id="invite-email" maxlength="254" name="email" placeholder="you@example.com" required type="email"/>
-<label class="inviteLabel" for="invite-role">What do you do? <span class="inviteOpt">(optional — helps us pick your wave)</span></label>
+<label class="inviteLabel" for="invite-role">What do you do? <span class="inviteOpt">(optional, helps us pick your wave)</span></label>
 <select class="formInput" id="invite-role" name="role"><option selected value="">Select what best describes your work</option><option value="Consultant">Consultant</option><option value="Lawyer">Lawyer</option><option value="Account manager">Account manager</option><option value="Project / delivery manager">Project / delivery manager</option><option value="Financial advisor">Financial advisor</option><option value="Founder / operator">Founder / operator</option><option value="Other">Other</option></select>
 <div id="invite-role-other-wrap" hidden>
 <label class="inviteLabel" for="invite-role-other">Tell us what you do</label>
@@ -137,8 +137,8 @@ p,li{font-size:16px;line-height:1.65;color:#2c2a33}
 <p class="inviteNote">Free during early access. When paid plans launch, Free stays free and early users get a founding-member price for their first year. Your notes are always yours to export.</p>
 <p aria-live="polite" class="inviteMessage" id="invite-message" role="status"></p>
 <p class="inviteNote">No account is created and no access is granted until an invitation is approved.</p>
-<p class="inviteNote">Your email is used for your invite request — one acknowledgement email, and your invitation if approved. After that, occasional product updates about Proofaro — unsubscribe any time. Never sold. <a href="/privacy#invite-requests">How invite requests are handled</a></p>
-<p class="inviteNote"><b>What happens next:</b> you will receive an acknowledgement email. Invitations are sent in small batches after approval — if yours is approved, the invitation arrives at this same address.</p>
+<p class="inviteNote">Your email is used for your invite request: one acknowledgment email, and your invitation if approved. After that, occasional product updates about Proofaro. Unsubscribe any time. Never sold. <a href="/privacy#invite-requests">How invite requests are handled</a></p>
+<p class="inviteNote"><b>What happens next:</b> you will receive an acknowledgment email. Invitations are sent in small batches after approval. If yours is approved, the invitation arrives at this same address.</p>
 </form>
 </template>
 <style>
@@ -194,7 +194,7 @@ function wireInviteForm(){
  const srcF=form.elements.source;if(srcF){try{if(sessionStorage.getItem('pf_checker_ran')==='1'||sessionStorage.getItem('pf_checker_mismatch')==='1'||window.__pfCheckerMismatch)srcF.value='checker';}catch(e){}}
  form.addEventListener('submit',async e=>{
   e.preventDefault();if(!form.reportValidity())return;
-  if(roleSel.value==='Other'&&!otherInput.value.trim()){msg.textContent='Please tell us what you do \u2014 this is where new segments come from.';otherInput.focus();return;}
+  if(roleSel.value==='Other'&&!otherInput.value.trim()){msg.textContent='Please tell us what you do. This is where new segments come from.';otherInput.focus();return;}
   const termsBox=document.getElementById('invite-terms');if(termsBox&&!termsBox.checked){msg.textContent='Please agree to the Terms and Privacy Policy to continue.';termsBox.focus();return;}
   const request={email:form.elements.email.value.trim(),operating_system:form.elements.operating_system.value,role:form.elements.role.value,terms_accepted:termsBox&&termsBox.checked?'yes':'',_honey:form.elements['_honey'].value};
   if(request.role==='Other')request.role_other=otherInput.value.trim();const cm=form.elements.common_mistake.value.trim();if(cm)request.common_mistake=cm;
@@ -204,7 +204,7 @@ const sf=form.elements.source;if(sf&&sf.value)request.source=sf.value;
   if(!endpoint){msg.textContent='Preview only: invitation request is not sent. Connect the approved request endpoint before launch.';return;}
   const submit=form.querySelector('[type=submit]');submit.disabled=true;
   msg.textContent='Submitting request\u2026';
-  const slowNote=setTimeout(()=>{msg.textContent='Still sending \u2014 the request service is slow today; this can take up to a minute. Please keep this open.';},10000);
+  const slowNote=setTimeout(()=>{msg.textContent='Still sending. The request service is slow today; this can take up to a minute. Please keep this open.';},10000);
   try{
    gcEv('invite_submit');
    const send=fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(request),keepalive:true});
@@ -213,7 +213,7 @@ const sf=form.elements.source;if(sf&&sf.value)request.source=sf.value;
    clearTimeout(slowNote);
    if(response===null){
     send.then(r=>{if(r&&r.ok){gcSubmit();msg.textContent='You\u2019re on the list. Check your inbox in the next 15 minutes (and your spam folder, just in case).';form.reset();}}).catch(()=>{});
-    msg.textContent='This is taking longer than usual \u2014 your request is still being confirmed, so we cannot say yet that it reached us. If no acknowledgement email arrives within about 15 minutes, please email invites@proofaro.ai.';
+    msg.textContent='This is taking longer than usual. Your request is still being confirmed, so we cannot say yet that it reached us. If no acknowledgment email arrives within about 15 minutes, please email invites@proofaro.ai.';
    }else{
     if(!response.ok)throw new Error('Request not accepted');
     gcSubmit();msg.textContent='You\u2019re on the list. Check your inbox in the next 15 minutes (and your spam folder, just in case).';
