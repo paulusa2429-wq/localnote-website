@@ -241,7 +241,7 @@
         (f.chat ? '<p>' + esc(agreedLine(f)) + '</p>' : '') +
         (f.reason ? '<p>' + esc(f.reason) + '</p>' : '') + '</div>';
     });
-    html += '<p class="prFoot">Made on your device with proofaro.ai/check. This is a reading aid, not a legal certification.</p>';
+    html += '<p class="prFoot">Made on your device with proofaro.ai/whatsapp-check. This is a reading aid, not a legal certification.</p>';
     pr.innerHTML = html;
   }
   var proofBtn = $('waProofBtn');
