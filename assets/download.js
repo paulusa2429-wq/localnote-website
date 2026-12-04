@@ -11,9 +11,11 @@
    - Not a Mac: "Proofaro is Mac-only for now. Get notified for Windows" with
      an email field that posts to the same FormSubmit endpoint as the invite
      form (window.PROOFARO_INVITE_ENDPOINT).
-   A click starts the download in the same tab (plain <a href> to the .dmg)
-   and ~300 ms later the page navigates to /download/started, which fires the
-   GoatCounter download_started event with the chip type. */
+   A click starts the download in a hidden iframe and ~1.5 s later the page
+   navigates to /download/started, which fires the GoatCounter
+   download_started event with the chip type. (The original same-tab +
+   300 ms flow raced GitHub's redirect chain and could abort the download;
+   see the A2 note at the click handler.) */
 (function () {
   var DMG_URL = 'https://github.com/paulusa2429-wq/localnote-releases/releases/latest/download/Proofaro.dmg';
   window.PF_DOWNLOAD_URL = DMG_URL;
@@ -153,17 +155,35 @@
     else renderNonMac(el, det.os);
   }
 
-  // A download click (A2): the plain <a href> to the .dmg starts the
-  // download in this same tab (no preventDefault, no new tab, no GitHub
-  // page); ~300 ms later this tab navigates to the started page.
+  // A download click (A2, fixed 2026-12-04): the old flow let the plain
+  // <a href> start the download in this tab and navigated to the started
+  // page ~300 ms later — but the .dmg URL is a GitHub redirect chain, and
+  // navigating the tab away before the chain resolved aborted the download
+  // (seen live 2026-12-04: first click produced no file; the manual link
+  // on the started page did). Now the click is intercepted: the download
+  // starts in a hidden iframe (its request is independent of this tab's
+  // navigation) and the tab follows to the started page after 1500 ms,
+  // giving the redirect chain time to hand the file to the browser's
+  // download manager. The started page keeps its manual-download links as
+  // the fallback if anything still goes wrong.
   document.addEventListener('click', function (e) {
     var t = e.target;
     var a = t && t.closest ? t.closest('a[data-dl]') : null;
     if (!a) return;
+    e.preventDefault();
     var chip = a.getAttribute('data-dl') || 'unknown';
+    var frame = document.getElementById('pf-dl-frame');
+    if (!frame) {
+      frame = document.createElement('iframe');
+      frame.id = 'pf-dl-frame';
+      frame.style.display = 'none';
+      frame.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(frame);
+    }
+    frame.src = a.href;
     setTimeout(function () {
       location.href = '/download/started?chip=' + encodeURIComponent(chip);
-    }, 300);
+    }, 1500);
   });
 
   function init() {
