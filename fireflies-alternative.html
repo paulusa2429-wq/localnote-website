@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" href="assets/favicon.png"/>
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png"/>
 <meta name="theme-color" content="#642DF4"/>
-<link rel="canonical" href="https://proofaro.ai/fireflies-alternative.html"/>
+<link rel="canonical" href="https://proofaro.ai/fireflies-alternative"/>
 <meta property="og:title" content="Fireflies Alternative — Checks the Email You Wrote — Proofaro"/>
 <meta property="og:description" content="Fireflies writes email drafts for you. Proofaro checks the email you wrote against what was said, before you hit Send. No Fred in your calls, nothing in the cloud."/>
 <meta property="og:type" content="website"/>
@@ -141,15 +141,15 @@ td:first-child{font-weight:600;color:#1A0A35;width:34%}
   <p class="footCopy">&copy; 2026 Proofaro. All rights reserved.</p>
 </footer><br/>Questions? <a href="mailto:support@proofaro.ai">support@proofaro.ai</a></div>
 </div>
-<div class="modal" id="modal" role="presentation"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><div class="dialoghead"><div><span class="sectionLabel" id="dialogEyebrow"></span><h2 id="dialogTitle"></h2></div><button class="close" id="close" aria-label="Close">×</button></div><div id="modalContent"></div></div></div>
+<div class="modal" id="modal" role="presentation"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><div class="dialoghead"><div><span class="sectionLabel" id="dialogEyebrow"></span><h2 id="dialogTitle"></h2></div><button class="close" id="close" type="button" aria-label="Close">×</button></div><div id="modalContent"></div></div></div>
 <template id="invite-form-template">
 <p class="inviteIntro">Free during early access. Available by invitation only. Tell us your email and your operating system — and, if you like, what you do.</p>
-<p class="inviteNote"><b>After early access:</b> Free during early access. When paid plans launch, Free stays free and early users get a founding-member price for their first year. Your notes are always yours to export.</p>
+<p class="inviteNote"><b>After early access:</b> When paid plans launch, Free stays free and early users get a founding-member price for their first year. Your notes are always yours to export.</p>
 <form id="invite-form" method="post">
 <label class="inviteLabel" for="invite-email">Email address</label>
 <input class="formInput" autocomplete="email" id="invite-email" maxlength="254" name="email" placeholder="you@example.com" required type="email"/>
 <label class="inviteLabel" for="invite-role">What do you do? <span class="inviteOpt">(optional — helps us pick your wave)</span></label>
-<select class="formInput" id="invite-role" name="role"><option selected value="">Select what best describes your work</option><option value="Consultant">Consultant</option><option value="Lawyer">Lawyer</option><option value="Account manager">Account manager</option><option value="Project / delivery manager">Project / delivery manager</option><option value="Financial advisor">Financial advisor</option><option value="Founder / operator">Founder / operator</option><option value="Other">Other</option></select>
+<select class="formInput" id="invite-role" name="role"><option selected value="">Select what best describes your work</option><option value="Freelancer">Freelancer</option><option value="Agency">Agency</option><option value="Consultant">Consultant</option><option value="Lawyer">Lawyer</option><option value="Account manager">Account manager</option><option value="Project / delivery manager">Project / delivery manager</option><option value="Financial advisor">Financial advisor</option><option value="Founder / operator">Founder / operator</option><option value="Other">Other</option></select>
 <div id="invite-role-other-wrap" hidden>
 <label class="inviteLabel" for="invite-role-other">Tell us what you do</label>
 <input class="formInput" id="invite-role-other" maxlength="120" name="role_other" placeholder="e.g. HR manager, therapist, recruiter…" type="text"/>
@@ -165,10 +165,9 @@ td:first-child{font-weight:600;color:#1A0A35;width:34%}
 <input type="hidden" name="source" value="direct">
 <label class="inviteTerms"><input id="invite-terms" name="terms_accepted" required type="checkbox" value="yes"/><span>I agree to the <a href="terms.html" rel="noopener" target="_blank">Terms</a> and the <a href="privacy.html" rel="noopener" target="_blank">Privacy Policy</a>.</span></label>
 <button class="btn inviteSubmit" type="submit">Request invite</button>
-<p class="inviteNote">Free during early access. When paid plans launch, Free stays free and early users get a founding-member price for their first year. Your notes are always yours to export.</p>
 <p aria-live="polite" class="inviteMessage" id="invite-message" role="status"></p>
 <p class="inviteNote">No account is created and no access is granted until an invitation is approved.</p>
-<p class="inviteNote">Your email is used for your invite request — one acknowledgement email, and your invitation if approved. After that, occasional product updates about Proofaro — unsubscribe any time. Never sold. <a href="privacy.html#invite-requests">How invite requests are handled</a></p>
+<p class="inviteNote">Your email is used for your invite request — one acknowledgement email, and your invitation if approved. After that, occasional product updates about Proofaro — unsubscribe any time. Never sold. <a href="privacy.html#invite-requests" rel="noopener" target="_blank">How invite requests are handled</a></p>
 <p class="inviteNote"><b>What happens next:</b> you will receive an acknowledgement email. Invitations are sent in small batches after approval — if yours is approved, the invitation arrives at this same address.</p>
 </form>
 </template>
@@ -203,10 +202,10 @@ button:focus-visible,a:focus-visible{outline:3px solid #b277ef;outline-offset:4p
 <script>window.PROOFARO_INVITE_ENDPOINT="https://formsubmit.co/ajax/df25c6b83a284d12469f08ade02fac2b";</script>
 <script>
 const dialog=document.getElementById('modal'), target=document.getElementById('modalContent');
-function show(type){document.getElementById('dialogTitle').textContent='Request an invitation';document.getElementById('dialogEyebrow').textContent='Free during early access';
+function show(type){document.getElementById('dialogTitle').textContent='Request an invitation';document.getElementById('dialogEyebrow').textContent='Early access';
 target.innerHTML=document.getElementById('invite-form-template').innerHTML;wireInviteForm();
 try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:'events/invite_open',title:'invite_open',event:true});}catch(e){}
-dialog.classList.add('open');document.body.style.overflow='hidden';document.getElementById('close').focus()}
+dialog.classList.add('open');document.body.style.overflow='hidden';var _emf=document.getElementById('invite-email');if(_emf)_emf.focus();else document.getElementById('close').focus()}
 let lastOpener=null;document.querySelectorAll('[data-open]').forEach(n=>n.addEventListener('click',()=>{lastOpener=n;show(n.dataset.open)}));function dialogFocusables(){return [...dialog.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),video[controls],[tabindex]:not([tabindex="-1"])')].filter(el=>el.getClientRects().length>0)}function close(){if(!dialog.classList.contains('open'))return;const v=document.getElementById('productDemoVideo');if(v){v.pause()}dialog.classList.remove('open');target.innerHTML='';document.getElementById('dialogTitle').textContent='';document.getElementById('dialogEyebrow').textContent='';document.body.style.overflow='';if(lastOpener&&document.contains(lastOpener))lastOpener.focus()}document.getElementById('close').onclick=close;dialog.addEventListener('click',e=>{if(e.target===dialog)close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close();else if(e.key==='Tab'&&dialog.classList.contains('open')){const f=dialogFocusables();if(!f.length){e.preventDefault();return}const first=f[0],last=f[f.length-1];if(e.shiftKey){if(document.activeElement===first||!dialog.contains(document.activeElement)){e.preventDefault();last.focus()}}else if(document.activeElement===last||!dialog.contains(document.activeElement)){e.preventDefault();first.focus()}}});
 </script>
 <script>
@@ -219,7 +218,7 @@ function wireInviteForm(){
  roleSel.addEventListener('change',()=>{const o=roleSel.value==='Other';otherWrap.hidden=!o;if(o)otherInput.focus();});
  const gcEv=n=>{try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:'events/'+n,title:n,event:true});}catch(e){}};
  const osSel=document.getElementById('invite-os'),osNote=document.getElementById('invite-os-note');
- if(osSel&&osNote){osSel.addEventListener('change',()=>{osNote.hidden=!osSel.value||osSel.value==='macOS';});}
+ if(osSel&&osNote){osSel.addEventListener('change',()=>{osNote.hidden=!osSel.value||osSel.value==='macOS';if(osSel.value==='Linux')osNote.textContent="Mac-only for now. We'll email you when Linux is ready.";else if(osSel.value==='Windows')osNote.textContent="Mac-only for now. We'll email you when Windows is ready.";});}
  const mkBox=document.getElementById('invite-mistake');
  if(mkBox&&!mkBox.value){let fromChecker=false;try{fromChecker=!!window.__pfCheckerMismatch||sessionStorage.getItem('pf_checker_mismatch')==='1';}catch(e){}if(fromChecker)mkBox.value='Found mismatches in the free checker';}
  const srcF=form.elements.source;if(srcF){try{if(sessionStorage.getItem('pf_checker_ran')==='1'||sessionStorage.getItem('pf_checker_mismatch')==='1'||window.__pfCheckerMismatch)srcF.value='checker';}catch(e){}}

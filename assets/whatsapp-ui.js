@@ -212,7 +212,7 @@
   $('waCheckBtn').addEventListener('click', function () {
     setMsg('');
     var chatText = chatEl.value, docText = docEl.value;
-    if (!chatText.trim() || !docText.trim()) { setMsg('Add the chat and the invoice, quote or message first.'); return; }
+    if (!chatText.trim() || !docText.trim()) { setMsg('Paste what was said and what you wrote, then press Check.'); if (!chatText.trim()) chatEl.focus(); else docEl.focus(); return; }
     if (!state.parsed) refreshChatMeta();
     var r = W.check(chatText, docText, { parsed: state.parsed, client: state.client, dateOrder: state.dateOrder || undefined });
     if (!r.ok) {
