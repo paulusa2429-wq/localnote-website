@@ -96,7 +96,7 @@ td:first-child{font-weight:600;color:#1A0A35;width:34%}
 <h2>Your morning queue</h2>
 <p>The ledger is not a report you remember to open; it arrives in your day. Your morning brief shows what is due, what is overdue, and what changed since yesterday, alongside the drafts Proofaro has prepared from yesterday's meetings. The habit takes a minute: scan what is owed, chase what matters, and let the rest of the list hold itself. Promises stop depending on whoever happened to take notes, and "I thought you were sending that" stops being a weekly meeting of its own.</p>
 <h2>Catching changes in client commitments</h2>
-<p>Commitments rarely get cancelled out loud — they drift. A deadline moves in a later call, a promise quietly disappears from the follow-up document, a number changes between the meeting and the paperwork. The ledger entry is checked against each later meeting and document, and a change is flagged with the original words as evidence — the same machinery behind <a href="meeting-checker">the checker</a>, working across your whole history instead of one document. The flag arrives while there is still time to fix things with a sentence — not at the invoice, the renewal, or the argument three months later.</p>
+<p>Commitments rarely get canceled out loud — they drift. A deadline moves in a later call, a promise quietly disappears from the follow-up document, a number changes between the meeting and the paperwork. The ledger entry is checked against each later meeting and document, and a change is flagged with the original words as evidence — the same machinery behind <a href="meeting-checker">the checker</a>, working across your whole history instead of one document. The flag arrives while there is still time to fix things with a sentence — not at the invoice, the renewal, or the argument three months later.</p>
 
 <h2>Across every client and project</h2>
 <p>The ledger does not stop at one meeting, or one engagement. Promises from every recorded meeting sit in the same list, so the commitment a client made in March is still being tracked when the follow-up lands in June — and a promise you made is tracked with the same honesty. Before a meeting, the record is already there: what this client was promised, what they promised you, and what is still open. The follow-through stops living in one person's inbox and memory, and starts living in a record the whole engagement can be checked against. None of it depends on a template, a form, or the discipline of logging calls afterwards — the meetings you already have are the input.</p>
@@ -111,7 +111,7 @@ td:first-child{font-weight:600;color:#1A0A35;width:34%}
 <h3>Can I ask what was agreed with a client?</h3><p>Yes — and the answer comes with the original quote attached to each commitment, so you can check it against the words yourself instead of trusting a summary.</p>
 </div>
 
-<div class="cta"><h2>Request early access</h2><p>Proofaro is invite-only while we onboard the first users in small waves. Request an invite and we will write to you at the address you give us.</p><button class="btn" data-open="invite">Request invite</button></div>
+<div class="cta"><h2>Request invite</h2><p>Proofaro is invite-only while we onboard the first users in small waves. Request an invite and we will write to you at the address you give us.</p><button class="btn" data-open="invite">Request invite</button></div>
 
 </main>
 <div class="foot"><section class="learnGroup" aria-labelledby="learn-heading"><h2 class="learnHeading" id="learn-heading">Compare</h2><div class="learnGrid"><div class="learnCard"><a class="learnMain" href="compare"><span class="learnIcon" aria-hidden="true">⇄</span><span class="learnCopy"><span class="learnCardTitle">Compare Proofaro</span><span class="learnCardLine">How does Proofaro stack up against the tools you already know?</span></span><span class="learnArrow" aria-hidden="true">→</span></a><nav class="learnVs" aria-label="Compare Proofaro with each tool"><a class="learnPill" href="granola-alternative">vs Granola</a><a class="learnPill" href="otter-alternative">vs Otter</a><a class="learnPill" href="fireflies-alternative">vs Fireflies</a><a class="learnPill" href="fathom-alternative">vs Fathom</a><a class="learnPill" href="tldv-alternative">vs tl;dv</a></nav></div></div></section><footer class="footWrap">
@@ -141,7 +141,7 @@ td:first-child{font-weight:600;color:#1A0A35;width:34%}
 <form id="invite-form" method="post">
 <label class="inviteLabel" for="invite-email">Email address</label>
 <input class="formInput" autocomplete="email" id="invite-email" maxlength="254" name="email" placeholder="you@example.com" required type="email"/>
-<label class="inviteLabel" for="invite-role">What do you do? <span class="inviteOpt">(optional — helps us pick your wave)</span></label>
+<label class="inviteLabel" for="invite-role">What do you do? <span class="inviteOpt">(optional, helps us pick your wave)</span></label>
 <select class="formInput" id="invite-role" name="role"><option selected value="">Select what best describes your work</option><option value="Freelancer">Freelancer</option><option value="Agency">Agency</option><option value="Consultant">Consultant</option><option value="Lawyer">Lawyer</option><option value="Account manager">Account manager</option><option value="Project / delivery manager">Project / delivery manager</option><option value="Financial advisor">Financial advisor</option><option value="Founder / operator">Founder / operator</option><option value="Other">Other</option></select>
 <div id="invite-role-other-wrap" hidden>
 <label class="inviteLabel" for="invite-role-other">Tell us what you do</label>
@@ -160,8 +160,8 @@ td:first-child{font-weight:600;color:#1A0A35;width:34%}
 <button class="btn inviteSubmit" type="submit">Request invite</button>
 <p aria-live="polite" class="inviteMessage" id="invite-message" role="status"></p>
 <p class="inviteNote">No account is created and no access is granted until an invitation is approved.</p>
-<p class="inviteNote">Your email is used for your invite request — one acknowledgement email, and your invitation if approved. After that, occasional product updates about Proofaro — unsubscribe any time. Never sold. <a href="privacy#invite-requests" rel="noopener" target="_blank">How invite requests are handled</a></p>
-<p class="inviteNote"><b>What happens next:</b> you will receive an acknowledgement email. Invitations are sent in small batches after approval — if yours is approved, the invitation arrives at this same address.</p>
+<p class="inviteNote">Your email is used for your invite request: one acknowledgment email, and your invitation if approved. After that, occasional product updates about Proofaro. Unsubscribe any time. Never sold. <a href="privacy#invite-requests" rel="noopener" target="_blank">How invite requests are handled</a></p>
+<p class="inviteNote"><b>What happens next:</b> you will receive an acknowledgment email. Invitations are sent in small batches after approval. If yours is approved, the invitation arrives at this same address.</p>
 </form>
 </template>
 <style>
@@ -217,7 +217,7 @@ function wireInviteForm(){
  const srcF=form.elements.source;if(srcF){try{if(sessionStorage.getItem('pf_checker_ran')==='1'||sessionStorage.getItem('pf_checker_mismatch')==='1'||window.__pfCheckerMismatch)srcF.value='checker';}catch(e){}}
  form.addEventListener('submit',async e=>{
   e.preventDefault();if(!form.reportValidity())return;
-  if(roleSel.value==='Other'&&!otherInput.value.trim()){msg.textContent='Please tell us what you do \u2014 this is where new segments come from.';otherInput.focus();return;}
+  if(roleSel.value==='Other'&&!otherInput.value.trim()){msg.textContent='Please tell us what you do. This is where new segments come from.';otherInput.focus();return;}
   const termsBox=document.getElementById('invite-terms');if(termsBox&&!termsBox.checked){msg.textContent='Please agree to the Terms and Privacy Policy to continue.';termsBox.focus();return;}
   const request={email:form.elements.email.value.trim(),operating_system:form.elements.operating_system.value,role:form.elements.role.value,terms_accepted:termsBox&&termsBox.checked?'yes':'',_honey:form.elements['_honey'].value};
   if(request.role==='Other')request.role_other=otherInput.value.trim();const cm=form.elements.common_mistake.value.trim();if(cm)request.common_mistake=cm;
@@ -227,7 +227,7 @@ const sf=form.elements.source;if(sf&&sf.value)request.source=sf.value;
   if(!endpoint){msg.textContent='Preview only: invitation request is not sent. Connect the approved request endpoint before launch.';return;}
   const submit=form.querySelector('[type=submit]');submit.disabled=true;
   msg.textContent='Submitting request\u2026';
-  const slowNote=setTimeout(()=>{msg.textContent='Still sending \u2014 the request service is slow today; this can take up to a minute. Please keep this open.';},10000);
+  const slowNote=setTimeout(()=>{msg.textContent='Still sending. The request service is slow today; this can take up to a minute. Please keep this open.';},10000);
   try{
    gcEv('invite_submit');
    const send=fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(request),keepalive:true});
@@ -236,7 +236,7 @@ const sf=form.elements.source;if(sf&&sf.value)request.source=sf.value;
    clearTimeout(slowNote);
    if(response===null){
     send.then(r=>{if(r&&r.ok){gcSubmit();msg.textContent='You\u2019re on the list. Check your inbox in the next 15 minutes (and your spam folder, just in case).';form.reset();}}).catch(()=>{});
-    msg.textContent='This is taking longer than usual \u2014 your request is still being confirmed, so we cannot say yet that it reached us. If no acknowledgement email arrives within about 15 minutes, please email invites@proofaro.ai.';
+    msg.textContent='This is taking longer than usual. Your request is still being confirmed, so we cannot say yet that it reached us. If no acknowledgment email arrives within about 15 minutes, please email invites@proofaro.ai.';
    }else{
     if(!response.ok)throw new Error('Request not accepted');
     gcSubmit();msg.textContent='You\u2019re on the list. Check your inbox in the next 15 minutes (and your spam folder, just in case).';

@@ -24,7 +24,7 @@
 <meta name="twitter:image" content="https://proofaro.ai/assets/og-share-v2.jpg"/>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Proofaro","item":"https://proofaro.ai/"},{"@type":"ListItem","position":2,"name":"Free Meeting Checker","item":"https://proofaro.ai/check"}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Proofaro Free Meeting Checker","applicationCategory":"BusinessApplication","operatingSystem":"Web browser","url":"https://proofaro.ai/check","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"A free in-browser checker that compares a draft email, proposal or SOW against a meeting transcript and flags changed amounts, dates, names and promises, with the exact quote. Nothing is uploaded."}</script>
-<script type="application/ld+json" id="faqSchema">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How does the free checker work?","acceptedAnswer":{"@type":"Answer","text":"Paste the transcript of a meeting and the draft you are about to send — an email, proposal or statement of work. The checker pulls the amounts, dates, names and promises out of both texts, lines each draft sentence up against the meeting record, and flags every place where the two disagree, with the exact quote from the meeting beside it."}},{"@type":"Question","name":"Is my text uploaded anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. The check runs entirely in your browser, on this page. Your transcript and draft are never sent, stored or logged — and you can prove it yourself: open your browser's Network tab and run a check; no request carries your text. The page only counts anonymous usage events, such as how many checks were run, never the content."}},{"@type":"Question","name":"What does it catch?","acceptedAnswer":{"@type":"Answer","text":"Changed amounts (including spoken numbers like \"four thousand\"), moved dates and deadlines, swapped names and owners, changed quantities, and promises in your draft that were never made in the meeting — those promise flags are marked Beta. It does not judge tone, and a rewording that keeps the same meaning is not flagged."}},{"@type":"Question","name":"Can it check a WhatsApp chat instead?","acceptedAnswer":{"@type":"Answer","text":"Yes — switch to WhatsApp chat on the checker page, or open the dedicated WhatsApp check. Upload the chat export (.txt or .zip) and your invoice or quote; a value only counts as agreed when the other person accepted it in the chat, and every flag shows the exact message. Your chat never leaves this browser."}},{"@type":"Question","name":"How is this different from the Proofaro app?","acceptedAnswer":{"@type":"Answer","text":"This page checks text you paste. The Proofaro app records your meetings itself, runs the same kind of check automatically against your live meeting record, and works offline after a one-time setup download — no pasting, and the original recording stays on your computer as proof."}}]}</script>
+<script type="application/ld+json" id="faqSchema">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How does the free checker work?","acceptedAnswer":{"@type":"Answer","text":"Paste the transcript of a meeting and the draft you are about to send: an email, proposal or statement of work. The checker pulls the amounts, dates, names and promises out of both texts. It lines each draft sentence up against the meeting record, and flags every place where the two disagree, with the exact quote from the meeting beside it."}},{"@type":"Question","name":"Is my text uploaded anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. The check runs entirely in your browser, on this page. Your transcript and draft are never sent, stored or logged, and no request carries your text. The page only counts anonymous usage events, such as how many checks were run, never the content."}},{"@type":"Question","name":"What does it catch?","acceptedAnswer":{"@type":"Answer","text":"Changed amounts (including spoken numbers like \"four thousand\"), moved dates and deadlines, swapped names and owners, and changed quantities. It also flags promises in your draft that were never made in the meeting; those promise flags are marked Beta. It does not judge tone, and a rewording that keeps the same meaning is not flagged."}},{"@type":"Question","name":"Can it check a WhatsApp chat instead?","acceptedAnswer":{"@type":"Answer","text":"Yes. Open the dedicated WhatsApp check."}},{"@type":"Question","name":"How is this different from the Proofaro app?","acceptedAnswer":{"@type":"Answer","text":"This page checks text you paste. The Proofaro app records your meetings itself. It runs the same kind of check automatically against your live meeting record, and works offline after a one-time setup download. No pasting, and the original recording stays on your computer as proof."}}]}</script>
 <style>
 @font-face{font-family:Inter;src:url(assets/fonts/inter-latin-400.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:Inter;src:url(assets/fonts/inter-latin-600.woff2) format("woff2");font-weight:600;font-display:swap}
@@ -117,119 +117,7 @@ textarea.ck:focus{outline:3px solid #b277ef;outline-offset:1px}
 <h1>Check your email against the meeting before you hit send.</h1>
 <p class="lede">The free checker works on anything you paste. The Proofaro app does it automatically, for every meeting, and every email you send from Outlook or Gmail, on your computer.</p>
 <p class="lede">Paste the transcript and your draft. Proofaro flags changed numbers, dates, names and promises, with the exact quote. Runs in your browser; nothing is uploaded.</p>
-<div class="srcSwitch" role="group" aria-label="Check against a meeting transcript or a WhatsApp chat">
-<button type="button" id="srcMeeting" aria-pressed="true">Meeting transcript</button>
-<button type="button" id="srcWhatsApp" aria-pressed="false">WhatsApp chat</button>
-</div>
-<div id="waPanel" hidden>
-<div class="grid">
-<section class="card">
-<div class="cardHead"><label for="waChat">Your WhatsApp chat</label><label class="uploadBtn">Upload chat<input id="waChatFile" type="file" accept=".txt,.zip,text/plain,application/zip" hidden></label></div>
-<textarea id="waChat" placeholder="Upload the chat export (.txt or .zip) or paste it here"></textarea>
-<div class="metaRow"><span id="waChatCount">0 messages</span><button class="helpLink" id="waExportHelpBtn" type="button">How do I export my chat?</button></div>
-<div class="exportHelp" id="waExportHelp" hidden>
-<p><strong>Android:</strong> Open the chat → ⋮ → More → Export chat → Without media → save to Files or Drive</p>
-<p><strong>iPhone:</strong> Open the chat → tap the name at the top → Export Chat → Without Media → Save to Files</p>
-</div>
-<p class="dateSwitch" id="waDateSwitch" hidden></p>
-<div class="clientRow" id="waClientRow" hidden><label for="waClient">Group chat — who is the client?</label><select id="waClient"></select></div>
-</section>
-<section class="card">
-<div class="cardHead"><label for="waDoc">Your invoice, quote or message</label><label class="uploadBtn">Upload file<input id="waDocFile" type="file" accept=".txt,.docx,.pdf,text/plain,application/pdf" hidden></label></div>
-<textarea id="waDoc" placeholder="Paste your invoice, quote or message here, or upload a PDF, Word (.docx) or text file"></textarea>
-<div class="metaRow"><span id="waDocCount">0 words</span><span>Checked on your device</span></div>
-</section>
-</div>
-<div class="sampleRow"><button class="sampleBtn" id="waSampleBtn" type="button">See an example</button><span class="sampleNote">A renovation chat — and the invoice that didn't match it.</span></div>
-<div class="checkRow"><button class="checkBtn" id="waCheckBtn" type="button">Check it</button><button class="ctaLink appLink" type="button" data-open="invite">Get the app → Request invite</button></div>
-<p class="msg" id="waMsg" role="status"></p>
-<p class="privacyLine">Your chat never leaves this browser. Want proof? Open the Network tab and watch.</p>
-<section id="waResults" hidden>
-<div class="resultsHead"><h2 id="waResultsTitle"></h2><div class="resultActions"><button class="toolBtn" id="waProofBtn" type="button">Download proof (PDF)</button><button class="toolBtn" id="waLockinBtn" type="button">Lock it in</button></div></div>
-<div id="waMatchBox"></div>
-<div id="waCards"></div>
-<div id="waLockin"></div>
-<div id="waReminder"></div>
-<div class="ctaResults"><h3>Checking by hand is the slow way.</h3><p>Proofaro does this automatically for your calls, privately on your computer.</p><button class="btn" type="button" data-open="invite">Request an invite</button></div>
-</section>
-</div>
-<style>
-/* Restored 2026-11-30: the WhatsApp tool's layout rules (tokens, cards, grid, buttons,
-   result flags) were lost before the Nov 29 re-publish; rebuilt to the site's design system. */
-:root{--brand:#642DF4;--brand2:#5215AC;--muted:#5B4A86;--ink:#1A0A35;--line:#E6D7F0}
-[hidden]{display:none!important}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-@media(max-width:760px){.grid{grid-template-columns:1fr}}
-.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}
-.cardHead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 10px}
-.cardHead label{font-weight:700;font-size:15px}
-.uploadBtn{display:inline-block;color:var(--brand2);font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap;border:1.5px solid var(--brand);border-radius:999px;padding:6px 13px;background:#fff}
-.uploadBtn:hover{text-decoration:underline}
-.card textarea{width:100%;border:1px solid #d8c7ed;border-radius:14px;padding:14px;font:inherit;font-size:14.5px;line-height:1.55;background:#fff;color:var(--ink);resize:vertical;min-height:230px;box-sizing:border-box}
-.metaRow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;font-size:13px;color:var(--muted)}
-.sampleRow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0 12px}
-.sampleBtn{background:#fff;border:1.5px solid var(--brand);color:var(--brand2);border-radius:999px;padding:10px 18px;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer}
-.sampleNote{color:var(--muted);font-size:14px}
-.checkBtn{background:var(--brand);color:#fff;border:0;border-radius:12px;padding:14px 34px;font:inherit;font-size:16px;font-weight:800;cursor:pointer}
-.checkBtn:disabled{opacity:.55;cursor:default}
-.checkRow{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-.appLink{font-size:14.5px}
-.msg{font-size:14.5px;font-weight:600;margin:10px 0 0;min-height:20px}
-.resultsHead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:26px 0 12px}
-.resultsHead h2{margin:0}
-.resultActions{display:flex;gap:8px;flex-wrap:wrap}
-.toolBtn{background:#fff;border:1.5px solid var(--brand);color:var(--brand2);border-radius:999px;padding:8px 14px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
-.miniBtn{background:var(--brand);color:#fff;border:1.5px solid var(--brand);border-radius:999px;padding:7px 13px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
-.miniBtn.ghost{background:#fff;color:var(--brand2);border-color:#cfc6dd}
-.flagActions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.flag{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 12px}
-.flag.high{border-color:#F0B9B9}
-.flagHead{display:flex;align-items:center;gap:10px;margin:0 0 8px}
-.sev{font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:3px 9px;border-radius:999px}
-.sevHigh{background:#FDECEC;color:#B3261E}
-.sevLow{background:#FFF4D6;color:#8A5A00}
-.what{font-weight:800;font-size:15.5px}
-.vsRow{margin:4px 0;font-size:14.5px;line-height:1.5}
-.vsLabel{font-weight:700;color:var(--brand2)}
-</style>
-<style>
-.helpLink{background:none;border:0;color:var(--brand2);font:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:0}
-.exportHelp{border:1px dashed #cfc6dd;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14px;color:var(--muted)}
-.exportHelp p{margin:4px 0}
-.dateSwitch{font-size:13.5px;color:var(--muted);margin:10px 0 0}
-.clientRow{margin-top:12px;display:flex;gap:10px;align-items:center;font-size:14px;font-weight:700}
-.clientRow select{font:inherit;font-size:14.5px;font-weight:400;padding:8px 10px;border:1px solid #cfc6dd;border-radius:10px;background:#fff}
-.privacyLine{color:var(--muted);font-size:14px;text-align:center;margin:4px 0 0}
-.matchBox{border:1.5px solid #bfe3cd;background:#f2fbf5;border-radius:16px;padding:16px 18px;margin:0 0 16px}
-.matchLine{font-weight:800;font-size:17px;margin:0 0 6px;color:#14532d}
-.matchSub{margin:0 0 10px;color:#334155;font-size:14.5px}
-.assumeLine{color:#8a5a00;font-size:13.5px;margin:6px 0 0}
-.reasonLine{color:#8a5a00;font-weight:700;font-size:14px;margin:4px 0 0}
-#waLockin,#waReminder{margin-top:18px}
-#waLockin h3,#waReminder h3{font-size:19px;margin:0 0 10px}
-.lockinIntro{color:var(--muted);margin:0 0 10px}
-.lockinList{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
-.lockinItem{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:#fff}
-.lockinItem input[type="text"]{font:inherit;font-size:14.5px;padding:7px 9px;border:1px solid #ddd6ea;border-radius:8px;min-width:0}
-.lockinItemName{flex:1}.lockinItemValue{flex:1}
-.lockinState{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
-.lockinRow{display:flex;gap:10px;margin:10px 0}
-.lockinRow select,.lockinRow input{font:inherit;font-size:14.5px;padding:8px 10px;border:1px solid #cfc6dd;border-radius:10px;background:#fff}
-.lockinText{width:100%;box-sizing:border-box;font:inherit;font-size:15px;line-height:1.55;padding:12px;border:1px solid #cfc6dd;border-radius:12px;background:#fff;color:var(--ink)}
-.srcSwitch{display:inline-flex;border:1.5px solid var(--brand);border-radius:999px;overflow:hidden;margin:0 0 18px}
-.srcSwitch button{font:inherit;font-weight:700;font-size:14.5px;padding:9px 18px;border:0;background:#fff;color:var(--brand2);cursor:pointer}
-.srcSwitch button[aria-pressed="true"]{background:var(--brand);color:#fff}
-.dealRow{display:flex;gap:10px;margin:0 0 8px}
-.dealRow input{flex:1;font:inherit;font-size:14.5px;padding:9px 10px;border:1px solid #cfc6dd;border-radius:10px;min-width:0}
-.dealForm label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:12px 0 6px}
-.dealForm>input{width:100%;box-sizing:border-box;font:inherit;font-size:14.5px;padding:9px 10px;border:1px solid #cfc6dd;border-radius:10px}
-.modeTabs{display:flex;gap:8px;margin:0 0 18px}
-.modeTabs button{font:inherit;font-weight:700;font-size:14.5px;padding:9px 16px;border-radius:999px;border:1.5px solid var(--brand);background:#fff;color:var(--brand2);cursor:pointer}
-.modeTabs button[aria-pressed="true"]{background:var(--brand);color:#fff}
-#waInstallOffer{border:1.5px solid var(--brand);background:#f6f1ff;border-radius:16px;padding:16px 18px;margin:16px 0}
-</style>
-
-
+<p class="note">Checking a WhatsApp chat instead? Use the <a href="whatsapp-check">WhatsApp checker</a>.</p>
 <div class="checker">
 <div class="boxes">
 <div class="boxCol">
@@ -248,37 +136,37 @@ textarea.ck:focus{outline:3px solid #b277ef;outline-offset:1px}
 <button class="btn big secondary" id="sampleBtn" type="button">See an example</button>
 </div>
 <p class="honestyLine">Covers amounts, dates, counts, names and promises. For negotiated numbers it shows the sequence, so check the final value yourself.</p>
-<p class="privacyLine">Your text never leaves this browser. Want proof? Open the Network tab and watch.</p>
+<p class="privacyLine">Your text never leaves this browser. It runs in your browser. Nothing you paste is uploaded.</p>
 <div class="progress" id="progress" hidden><div class="bar" id="progressBar"></div></div>
 <div id="truncNote"></div>
 <div id="fileNote" aria-live="polite"></div>
 <section id="results" aria-live="polite"></section>
 <div class="ctaResults" id="resultsCta" hidden>
-<p>Proofaro does this automatically from your live meetings, offline after a one-time setup download. <button class="ctaLink" type="button" data-open="invite" id="ctaInvite">Request early access.</button></p>
+<p>Proofaro does this automatically from your live meetings, offline after a one-time setup download. <button class="ctaLink" type="button" data-open="invite" id="ctaInvite">Request invite</button></p>
 <form class="emailRow" id="emailRow" method="post">
 <input type="email" id="ctaEmail" autocomplete="email" placeholder="you@example.com" aria-label="Email address"/>
-<button class="btn" type="submit">Request early access</button>
+<button class="btn" type="submit">Request invite</button>
 </form>
 <div class="pdfRow"><button class="smallBtn" type="button" id="pdfBtn">Download results (PDF)</button></div>
 </div>
 </div>
 
 <h2>Privacy you can verify</h2>
-<p>Do not take the sentence above on trust — check it yourself. Pressing <b>Check</b> sends none of your text anywhere: the comparison happens entirely in this tab, and the PDF is printed by your own browser. The only requests a check triggers are a few small counting beacons to our analytics, named after the event — a check ran, a catch was found — never a word you pasted. Tapping “Was this wrong?” on a result card sends one more count of the same kind — that a card was marked wrong — and nothing else. When the page first opens, it loads only its own files: this page, the checker code, the fonts and the logo.</p>
-<p>Check us: open your browser's Network tab, clear the list, then press <b>Check</b>. You will see those counting beacons — and nothing that carries your words.</p>
+<p>Do not take the sentence above on trust. Check it yourself. Pressing <b>Check</b> sends none of your text anywhere: the comparison happens entirely in this tab, and the PDF is printed by your own browser. The only requests a check triggers are a few small counting beacons to our analytics. Each one is named after its event (a check ran, a catch was found). None carries a word you pasted. Tapping “Was this wrong?” on a result card sends one more count of the same kind, that a card was marked wrong, and nothing else. When the page first opens, it loads only its own files: this page, the checker code, the fonts and the logo.</p>
+<p>Check it yourself: press <b>Check</b>, and the comparison happens in this tab. Nothing you paste is uploaded, and the only requests a check sends are those counting beacons. None of them carries your words.</p>
 
 <h2>What it catches</h2>
-<p>Three real catches from the sample above — load it with <b>See an example</b> and run the check to see these cards appear live.</p>
+<p>Three real catches from the sample above. Load it with <b>See an example</b> and run the check to see these cards appear live.</p>
 <div class="flagCard"><div class="flagTop">Amount · High confidence</div><p class="flagLine"><span class="flagLabel">Draft says:</span> “Confirming our renewal: the fee is <mark>$4,800</mark> for the year.”</p><p class="flagLine"><span class="flagLabel">Meeting said:</span> “For the renewal, we agreed on <mark>four thousand</mark> for the year, same as we discussed last month.” <span class="flagTs">(00:02:31)</span></p></div>
 <div class="flagCard"><div class="flagTop">Promise · Beta</div><p class="flagLine"><span class="flagLabel">Draft says:</span> “Onboarding will be <mark>billed separately</mark>.”</p><p class="flagLine"><span class="flagLabel">Meeting said:</span> “And onboarding for the new starters is <mark>included</mark> in that, right?” <span class="flagTs">(00:03:14)</span></p></div>
 <div class="flagCard"><div class="flagTop">Date · High confidence</div><p class="flagLine"><span class="flagLabel">Draft says:</span> “We will have the paperwork signed by <mark>Monday</mark>.”</p><p class="flagLine"><span class="flagLabel">Meeting said:</span> “On timing, we will send the paperwork on <mark>Friday</mark> so your board can sign off.” <span class="flagTs">(00:04:22)</span></p></div>
 
 <h2>Questions people ask</h2><div class="faq">
-<h3>How does the free checker work?</h3><p>Paste the transcript of a meeting and the draft you are about to send — an email, proposal or statement of work. The checker pulls the amounts, dates, names and promises out of both texts, lines each draft sentence up against the meeting record, and flags every place where the two disagree, with the exact quote from the meeting beside it.</p>
-<h3>Is my text uploaded anywhere?</h3><p>No. The check runs entirely in your browser, on this page. Your transcript and draft are never sent, stored or logged — and you can prove it yourself: open your browser's Network tab and run a check; no request carries your text. The page only counts anonymous usage events, such as how many checks were run, never the content.</p>
-<h3>What does it catch?</h3><p>Changed amounts (including spoken numbers like "four thousand"), moved dates and deadlines, swapped names and owners, changed quantities, and promises in your draft that were never made in the meeting — those promise flags are marked Beta. It does not judge tone, and a rewording that keeps the same meaning is not flagged.</p>
-<h3>Can it check a WhatsApp chat instead?</h3><p>Yes — switch to "WhatsApp chat" above, or open the dedicated <a href="whatsapp-check">WhatsApp check</a>. Upload the chat export (.txt or .zip) and your invoice or quote; a value only counts as agreed when the other person accepted it in the chat, and every flag shows the exact message. Your chat never leaves this browser.</p>
-<h3>How is this different from the Proofaro app?</h3><p>This page checks text you paste. The Proofaro app records your meetings itself, runs the same kind of check automatically against your live meeting record, and works offline after a one-time setup download — no pasting, and the original recording stays on your computer as proof.</p>
+<h3>How does the free checker work?</h3><p>Paste the transcript of a meeting and the draft you are about to send: an email, proposal or statement of work. The checker pulls the amounts, dates, names and promises out of both texts. It lines each draft sentence up against the meeting record, and flags every place where the two disagree, with the exact quote from the meeting beside it.</p>
+<h3>Is my text uploaded anywhere?</h3><p>No. The check runs entirely in your browser, on this page. Your transcript and draft are never sent, stored or logged, and no request carries your text. The page only counts anonymous usage events, such as how many checks were run, never the content.</p>
+<h3>What does it catch?</h3><p>Changed amounts (including spoken numbers like "four thousand"), moved dates and deadlines, swapped names and owners, and changed quantities. It also flags promises in your draft that were never made in the meeting; those promise flags are marked Beta. It does not judge tone, and a rewording that keeps the same meaning is not flagged.</p>
+<h3>Can it check a WhatsApp chat instead?</h3><p>Yes. Open the dedicated <a href="whatsapp-check">WhatsApp check</a>.</p>
+<h3>How is this different from the Proofaro app?</h3><p>This page checks text you paste. The Proofaro app records your meetings itself. It runs the same kind of check automatically against your live meeting record, and works offline after a one-time setup download. No pasting, and the original recording stays on your computer as proof.</p>
 </div>
 
 </main>
@@ -310,7 +198,7 @@ textarea.ck:focus{outline:3px solid #b277ef;outline-offset:1px}
 <form id="invite-form" method="post">
 <label class="inviteLabel" for="invite-email">Email address</label>
 <input class="formInput" autocomplete="email" id="invite-email" maxlength="254" name="email" placeholder="you@example.com" required type="email"/>
-<label class="inviteLabel" for="invite-role">What do you do? <span class="inviteOpt">(optional — helps us pick your wave)</span></label>
+<label class="inviteLabel" for="invite-role">What do you do? <span class="inviteOpt">(optional, helps us pick your wave)</span></label>
 <select class="formInput" id="invite-role" name="role"><option selected value="">Select what best describes your work</option><option value="Freelancer">Freelancer</option><option value="Agency">Agency</option><option value="Consultant">Consultant</option><option value="Lawyer">Lawyer</option><option value="Account manager">Account manager</option><option value="Project / delivery manager">Project / delivery manager</option><option value="Financial advisor">Financial advisor</option><option value="Founder / operator">Founder / operator</option><option value="Other">Other</option></select>
 <div id="invite-role-other-wrap" hidden>
 <label class="inviteLabel" for="invite-role-other">Tell us what you do</label>
@@ -329,8 +217,8 @@ textarea.ck:focus{outline:3px solid #b277ef;outline-offset:1px}
 <button class="btn inviteSubmit" type="submit">Request invite</button>
 <p aria-live="polite" class="inviteMessage" id="invite-message" role="status"></p>
 <p class="inviteNote">No account is created and no access is granted until an invitation is approved.</p>
-<p class="inviteNote">Your email is used for your invite request — one acknowledgement email, and your invitation if approved. After that, occasional product updates about Proofaro — unsubscribe any time. Never sold. <a href="privacy#invite-requests" rel="noopener" target="_blank">How invite requests are handled</a></p>
-<p class="inviteNote"><b>What happens next:</b> you will receive an acknowledgement email. Invitations are sent in small batches after approval — if yours is approved, the invitation arrives at this same address.</p>
+<p class="inviteNote">Your email is used for your invite request: one acknowledgment email, and your invitation if approved. After that, occasional product updates about Proofaro. Unsubscribe any time. Never sold. <a href="privacy#invite-requests" rel="noopener" target="_blank">How invite requests are handled</a></p>
+<p class="inviteNote"><b>What happens next:</b> you will receive an acknowledgment email. Invitations are sent in small batches after approval. If yours is approved, the invitation arrives at this same address.</p>
 </form>
 </template>
 <style>
@@ -386,7 +274,7 @@ function wireInviteForm(){
  const srcF=form.elements.source;if(srcF){try{if(sessionStorage.getItem('pf_checker_ran')==='1'||sessionStorage.getItem('pf_checker_mismatch')==='1'||window.__pfCheckerMismatch)srcF.value='checker';}catch(e){}}
  form.addEventListener('submit',async e=>{
   e.preventDefault();if(!form.reportValidity())return;
-  if(roleSel.value==='Other'&&!otherInput.value.trim()){msg.textContent='Please tell us what you do \u2014 this is where new segments come from.';otherInput.focus();return;}
+  if(roleSel.value==='Other'&&!otherInput.value.trim()){msg.textContent='Please tell us what you do. This is where new segments come from.';otherInput.focus();return;}
   const termsBox=document.getElementById('invite-terms');if(termsBox&&!termsBox.checked){msg.textContent='Please agree to the Terms and Privacy Policy to continue.';termsBox.focus();return;}
   const request={email:form.elements.email.value.trim(),operating_system:form.elements.operating_system.value,role:form.elements.role.value,terms_accepted:termsBox&&termsBox.checked?'yes':'',_honey:form.elements['_honey'].value};
   if(request.role==='Other')request.role_other=otherInput.value.trim();const cm=form.elements.common_mistake.value.trim();if(cm)request.common_mistake=cm;
@@ -396,7 +284,7 @@ const sf=form.elements.source;if(sf&&sf.value)request.source=sf.value;
   if(!endpoint){msg.textContent='Preview only: invitation request is not sent. Connect the approved request endpoint before launch.';return;}
   const submit=form.querySelector('[type=submit]');submit.disabled=true;
   msg.textContent='Submitting request\u2026';
-  const slowNote=setTimeout(()=>{msg.textContent='Still sending \u2014 the request service is slow today; this can take up to a minute. Please keep this open.';},10000);
+  const slowNote=setTimeout(()=>{msg.textContent='Still sending. The request service is slow today; this can take up to a minute. Please keep this open.';},10000);
   try{
    gcEv('invite_submit');
    const send=fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(request),keepalive:true});
@@ -405,7 +293,7 @@ const sf=form.elements.source;if(sf&&sf.value)request.source=sf.value;
    clearTimeout(slowNote);
    if(response===null){
     send.then(r=>{if(r&&r.ok){gcSubmit();msg.textContent='You\u2019re on the list. Check your inbox in the next 15 minutes (and your spam folder, just in case).';form.reset();}}).catch(()=>{});
-    msg.textContent='This is taking longer than usual \u2014 your request is still being confirmed, so we cannot say yet that it reached us. If no acknowledgement email arrives within about 15 minutes, please email invites@proofaro.ai.';
+    msg.textContent='This is taking longer than usual. Your request is still being confirmed, so we cannot say yet that it reached us. If no acknowledgment email arrives within about 15 minutes, please email invites@proofaro.ai.';
    }else{
     if(!response.ok)throw new Error('Request not accepted');
     gcSubmit();msg.textContent='You\u2019re on the list. Check your inbox in the next 15 minutes (and your spam folder, just in case).';
@@ -430,7 +318,6 @@ window.goatcounter = {
 </script>
 <script data-goatcounter="https://proofaro.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script>document.querySelectorAll("[data-back]").forEach(function(a){a.addEventListener("click",function(e){try{var r=document.referrer;if(window.history.length>1&&r&&new URL(r).origin===location.origin){e.preventDefault();history.back();}}catch(_){}});});</script>
-<script src="assets/whatsapp.js?v=be23e6d"></script>
 <script src="assets/checker.js?v=04efd30"></script>
 <script>
 (function(){
@@ -635,22 +522,6 @@ wireUpload('transcriptFile',tEl);wireUpload('draftFile',dEl);
 updCounts();
 })();
 </script>
-<script>
-(function(){
- var mBtn=document.getElementById('srcMeeting'),wBtn=document.getElementById('srcWhatsApp'),panel=document.getElementById('waPanel');
- var meetingEls=[document.querySelector('.checker')];
- var saved=null;
- function setMode(wa){
-  mBtn.setAttribute('aria-pressed',String(!wa));wBtn.setAttribute('aria-pressed',String(wa));
-  panel.hidden=!wa;
-  if(wa){saved=meetingEls.map(function(el){return el?el.hidden:null});meetingEls.forEach(function(el){if(el)el.hidden=true});}
-  else if(saved){meetingEls.forEach(function(el,i){if(el)el.hidden=saved[i]});}
- }
- mBtn.addEventListener('click',function(){setMode(false)});
- wBtn.addEventListener('click',function(){setMode(true)});
-})();
-</script>
-<script src="assets/whatsapp-ui.js?v=681c7dd"></script>
 <style>/* mobile: dialogs become full-screen sheets — no edge gaps, nothing floating above, bottom line reachable */
 @media(max-width:600px){.modal{padding:0}.dialog{width:100%;max-width:100%;height:100%;max-height:none;border-radius:0;box-shadow:none;padding:22px 18px calc(22px + env(safe-area-inset-bottom,0px))}}</style>
 <style>/* Mobile header: ONE row that fits — no wrap, no sideways overflow (JP 2026-12-03; replaces the wrapped-rows patch) */
