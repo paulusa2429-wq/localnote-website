@@ -252,7 +252,7 @@
     window.print();
   });
 
-  /* ---------- Lock it in (L1) ---------- */
+  /* ---------- Confirm the deal in writing (L1) ---------- */
   function lockinLangOptions(sel) {
     sel.innerHTML = '';
     W.LOCKIN_LANGS.forEach(function (l) {
@@ -304,7 +304,7 @@
     });
     function show() {
       host.innerHTML = '';
-      var h = document.createElement('h3'); h.textContent = 'Lock it in'; host.appendChild(h);
+      var h = document.createElement('h3'); h.textContent = 'Confirm the deal in writing'; host.appendChild(h);
       var list = document.createElement('div'); list.className = 'lockinList';
       var checks = [];
       items.forEach(function (it) {
