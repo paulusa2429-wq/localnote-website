@@ -451,28 +451,11 @@
     };
   }
   if (window.WA_STANDALONE) {
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
-    // a chat shared in from WhatsApp arrives via the service worker's cache
-    if (new URLSearchParams(location.search).has('shared') && 'caches' in window) {
-      caches.open('proofaro-share').then(function (cache) {
-        return cache.match('/shared-chat').then(function (res) {
-          if (res) {
-            var name = res.headers.get('X-Filename') || 'chat.txt';
-            return res.arrayBuffer().then(function (buf) {
-              return W.readChatFile(name, new Uint8Array(buf)).then(function (r) {
-                if (r.ok) { chatEl.value = r.text; refreshChatMeta(); gc('wa_shared_in'); setMsg('Chat loaded from WhatsApp. Add your invoice and check it.'); }
-                return cache.delete('/shared-chat');
-              });
-            });
-          }
-          return cache.match('/shared-text').then(function (tres) {
-            if (tres) return tres.text().then(function (t) {
-              chatEl.value = t; refreshChatMeta(); gc('wa_shared_in');
-              return cache.delete('/shared-text');
-            });
-          });
-        });
-      }).catch(function () {});
-    }
+    // The share-target service worker was retired on 2026-12-06: the share
+    // flow needed an installed PWA and install is now off. Unregister the old
+    // worker in every browser that still has it and drop its cache, so no
+    // visitor keeps a worker that could serve a stale copy.
+    if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then(function (rs) { rs.forEach(function (r) { r.unregister(); }); }).catch(function () {});
+    if ('caches' in window) caches.delete('proofaro-share').catch(function () {});
   }
 })();
