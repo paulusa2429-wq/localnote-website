@@ -138,9 +138,20 @@
     var highs = r.flags.filter(function (f) { return f.confidence === 'High'; });
     var lows = r.flags.filter(function (f) { return f.confidence === 'Low'; });
     var un = unmatchedOf(r);
-    $('waResultsTitle').textContent = r.flags.length === 0
-      ? (un ? 'No mismatches — but some values couldn\'t be matched' : 'No mismatches found')
-      : highs.length + (highs.length === 1 ? ' mismatch' : ' mismatches') + (lows.length ? ' · ' + lows.length + ' worth a look' : '');
+    /* Heading rule (JP, Dec 6): never lead with the reassuring number.
+       Only-Low results lead with the look-at count; the reassurance
+       ("No confirmed mismatches") goes smaller underneath. */
+    var subEl = $('waResultsSub');
+    if (r.flags.length === 0) {
+      $('waResultsTitle').textContent = un ? 'No mismatches — but some values couldn\'t be matched' : 'No mismatches found';
+      if (subEl) subEl.hidden = true;
+    } else if (highs.length === 0) {
+      $('waResultsTitle').textContent = lows.length + (lows.length === 1 ? ' thing worth a look' : ' things worth a look');
+      if (subEl) { subEl.textContent = 'No confirmed mismatches'; subEl.hidden = false; }
+    } else {
+      $('waResultsTitle').textContent = highs.length + (highs.length === 1 ? ' mismatch' : ' mismatches') + (lows.length ? ' · ' + lows.length + ' worth a look' : '');
+      if (subEl) subEl.hidden = true;
+    }
     // match box (G1)
     var mb = $('waMatchBox'); mb.innerHTML = '';
     if (r.matches.length) {
@@ -264,6 +275,10 @@
     if (!pr) return;
     var html = '<h1>WhatsApp check: proof</h1>';
     var un = unmatchedOf(r);
+    var pHighs = r.flags.filter(function (f) { return f.confidence === 'High'; });
+    var pLows = r.flags.filter(function (f) { return f.confidence === 'Low'; });
+    if (pHighs.length) html += '<p><b>' + pHighs.length + (pHighs.length === 1 ? ' mismatch' : ' mismatches') + ' found.</b></p>';
+    else if (pLows.length) html += '<p><b>' + pLows.length + (pLows.length === 1 ? ' thing' : ' things') + ' worth a look.</b> No confirmed mismatches.</p>';
     if (!r.flags.length && !un) html += '<p>No mismatches found.</p>';
     if (!r.flags.length && un) html += '<p>No mismatches in the values that could be matched.</p>';
     r.flags.forEach(function (f) {

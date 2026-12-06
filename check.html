@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-ZUtYO/bu1xwGsJTxqc0si10IOCBBGbO92saGuTyzRz4=' 'sha256-N0X2FzfDjUa8Zi+yy60HQHqdu5XHjGZhO1XmF31uxJM=' 'sha256-KjtTxvsSgi57qZrNVAs4fwRkzdmwLwUqMWRk1TpecGQ=' 'sha256-1mXkxr6BAVPqBPZnFmDIQZkQVLOiDBE6sgtnSAepGxk=' 'sha256-/NaOLnke7VI6VvD2lQffFsuwSrOs2rawiNDUhoi0PpM=' 'sha256-AoLhHKmh+Dm4xbwtAnxm0s5nqkGJnP2GQoEZvI4E0/A=' 'sha256-ZTPWTllWR3tsLpeXF/KgALiE3hmpbWFtLl0n/dWNKZM=' 'sha256-KiV6FwkIR3ushOpqlvRShLXy6LmwQ/jLq8IcUFMIIJw=' 'sha256-MZlWfNKIypLgj3sEUILcrL25Ue0DmEit53ljJSIOflg=' 'sha256-HSEUPEsrb+Ji+eKBEgB/TLqMQ37t18gfDasHZNqTngA=' 'sha256-DZqsdUBXvLDJPpf9K2eGShq1KvPOkRkcXpqK2f9QyzE=' 'sha256-JqryDF/4aKuQ0q+6g4DIcaG3+JkQdfHCx08/jsE1/mM=' 'sha256-l98wCCy9+kUuf/j+VgV72IJrqvjMxVz5NFlKqTAXnmo=' 'sha256-0yMeKivUAEocyfVCJVDG8BNp1MhIsXppRG0eC6pKPvQ=' 'sha256-sWrsoJewyZ8tO+G2KZ6oG/CaZPPY7GecsmmlMVxp0Vg=' 'sha256-oOvguJhzkt2kKnftHNTUNMLvU/V4ayRFT1PXR4GJXGQ=' 'sha256-aTFPhxOawI4qYk2gneVj6zIk/vl/5N3+I+7qErnk63Y=' 'sha256-9p4Q7aVTpawftmAyAr86YwrxFmTeLAymuo1lax6/2GA=' 'sha256-EzBBOjR7SF+k8Vyma3pN38N0MNkL2Q4u9OdCraNdM4Q=' 'sha256-JI31WY0VQ60w5wYZQl8oodeE/0vmFsUYLVKNvC8WkrA=' 'sha256-KsKsBCNtM9aoJVbwMxZBEVA0gQgg9mQhmr0RkCcBGLg=' 'sha256-dpJn2AF+2ZRE8VVLPoOH4qlf+AqFXRPNKB7cWgqGiHE=' 'sha256-RPSPGL81lrzWidKG1IpWm22QDm1RPLFH0PrSb+21mMY=' 'sha256-tYgBxUaXJlsxkTrSb+yBC/R2FiNdwZXbVTI17cV2qUo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://proofaro.goatcounter.com; font-src 'self'; connect-src https://proofaro.goatcounter.com https://formsubmit.co; form-action 'self'; base-uri 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; object-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-9P5LUn3ib8yzkEl/Bl7U85PRUo5D5b52AbW7Kz9FyeU=' 'sha256-QyWKVVVBL2dbwfxg3KMxyLl3nUbU3Hu+OOThS70cEtg=' 'sha256-G8Sf93IYg100HEk0loUeM4cKfKtHhQl+sjR8N1y4VzA=' 'sha256-ZUtYO/bu1xwGsJTxqc0si10IOCBBGbO92saGuTyzRz4=' 'sha256-N0X2FzfDjUa8Zi+yy60HQHqdu5XHjGZhO1XmF31uxJM=' 'sha256-MZlWfNKIypLgj3sEUILcrL25Ue0DmEit53ljJSIOflg=' 'sha256-HSEUPEsrb+Ji+eKBEgB/TLqMQ37t18gfDasHZNqTngA=' 'sha256-/NaOLnke7VI6VvD2lQffFsuwSrOs2rawiNDUhoi0PpM=' 'sha256-AoLhHKmh+Dm4xbwtAnxm0s5nqkGJnP2GQoEZvI4E0/A=' 'sha256-ZTPWTllWR3tsLpeXF/KgALiE3hmpbWFtLl0n/dWNKZM=' 'sha256-FPcyvTjXgMpM7EUut48v/ZckLkpev7mr2LZ+46cTMn8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://proofaro.goatcounter.com; font-src 'self'; connect-src https://proofaro.goatcounter.com https://formsubmit.co; form-action 'self'; base-uri 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; object-src 'none'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>Free Meeting Checker: Email vs Transcript | Proofaro</title>
 <meta name="description" content="Paste the transcript and your email. Proofaro flags changed numbers, dates and promises with the exact quote. Free, runs in your browser."/>
@@ -430,9 +430,17 @@ function render(res){
    html='<div class="cleanCard"><p>No mismatches found in numbers, dates, names or promises. Still worth one last read.</p></div>';
   }
  }else{
-  html='<h2 class="resultsHead">Results</h2><p class="resultsSummary" id="resultsSummary">'+flags.length+(flags.length===1?' mismatch':' mismatches')+' found.</p>';
-  html+=high.map(function(f){return cardHTML(f,flags.indexOf(f))}).join('');
-  if(low.length)html+='<details class="worthFold"><summary>Worth a look ('+low.length+')</summary>'+low.map(function(f){return cardHTML(f,flags.indexOf(f))}).join('')+'</details>';
+  // Heading rule (JP, Dec 6): lead with what needs attention; the
+  // reassurance never comes first. Only-Low results say so up top and
+  // show their cards unfolded — they are the whole result.
+  if(high.length){
+   html='<h2 class="resultsHead">Results</h2><p class="resultsSummary" id="resultsSummary">'+high.length+(high.length===1?' mismatch':' mismatches')+' found.</p>';
+   html+=high.map(function(f){return cardHTML(f,flags.indexOf(f))}).join('');
+   if(low.length)html+='<details class="worthFold"><summary>Worth a look ('+low.length+')</summary>'+low.map(function(f){return cardHTML(f,flags.indexOf(f))}).join('')+'</details>';
+  }else{
+   html='<h2 class="resultsHead">Results</h2><p class="resultsSummary" id="resultsSummary">'+low.length+(low.length===1?' thing':' things')+' worth a look.</p><p class="resultsSummary" style="font-size:13px;color:#6b6480">No confirmed mismatches.</p>';
+   html+=low.map(function(f){return cardHTML(f,flags.indexOf(f))}).join('');
+  }
  }
  html+=FB_HTML;
  results.innerHTML=html;
@@ -445,7 +453,7 @@ function buildPrint(res,flags){
  var list=flags||res.flags;
  var h='<h1>Proofaro — check results</h1><p>'+new Date().toLocaleString()+' · Checked in your browser with the free Proofaro checker.</p>';
  if(!list.length){h+=(res.stats&&res.stats.saidFacts===0&&res.stats.wroteFacts===0)?'<p>Nothing to compare: no amounts, dates or names found in both texts.</p>':'<p>No mismatches found in numbers, dates, names or promises. Still worth one last read.</p>';}
- else{h+='<p><b>'+list.length+(list.length===1?' mismatch':' mismatches')+' found.</b></p>';}
+ else{var ph=list.filter(function(f){return f.confidence==='High'||f.negotiated||f.capped}),pl=list.filter(function(f){return !(f.confidence==='High'||f.negotiated||f.capped)});if(ph.length){h+='<p><b>'+ph.length+(ph.length===1?' mismatch':' mismatches')+' found.</b></p>';}else{h+='<p><b>'+pl.length+(pl.length===1?' thing':' things')+' worth a look.</b> No confirmed mismatches.</p>';}}
  list.forEach(function(f){
   h+='<div class="prFlag"><p><b>'+TYPE_LABEL[f.type]+(f.beta?' · Beta':' · '+f.confidence+' confidence')+'</b></p>';
   if(f.draftSentence)h+='<p>Draft says: '+esc(f.draftSentence)+'</p>';
