@@ -4,7 +4,7 @@
   "description": "Check your invoice against the WhatsApp chat. Runs in your browser.",
   "start_url": "/whatsapp-check",
   "scope": "/",
-  "display": "standalone",
+  "display": "browser",
   "background_color": "#ffffff",
   "theme_color": "#642DF4",
   "icons": [
