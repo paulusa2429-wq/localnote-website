@@ -25,7 +25,7 @@
 <meta name="twitter:image" content="https://proofaro.ai/assets/og-share-v2.jpg"/>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Proofaro","item":"https://proofaro.ai/"},{"@type":"ListItem","position":2,"name":"Free Meeting Checker","item":"https://proofaro.ai/check"}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Proofaro Free Meeting Checker","applicationCategory":"BusinessApplication","operatingSystem":"Web browser","url":"https://proofaro.ai/check","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"A free in-browser checker that compares a draft email, proposal or SOW against a meeting transcript and flags changed amounts, dates, names and promises, with the exact quote. Nothing is uploaded."}</script>
-<script type="application/ld+json" id="faqSchema">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How does the free checker work?","acceptedAnswer":{"@type":"Answer","text":"Paste the transcript of a meeting and the draft you are about to send: an email, proposal or statement of work. The checker pulls the amounts, dates, names and promises out of both texts. It lines each draft sentence up against the meeting record, and flags every place where the two disagree, with the exact quote from the meeting beside it."}},{"@type":"Question","name":"Is my text uploaded anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. The check runs entirely in your browser, on this page. Your transcript and draft are never sent, stored or logged, and no request carries your text. The page only counts anonymous usage events, such as how many checks were run, never the content."}},{"@type":"Question","name":"What does it catch?","acceptedAnswer":{"@type":"Answer","text":"Changed amounts (including spoken numbers like \"four thousand\"), moved dates and deadlines, swapped names and owners, and changed quantities. It also flags promises in your draft that were never made in the meeting; those promise flags are marked Beta. It does not judge tone, and a rewording that keeps the same meaning is not flagged."}},{"@type":"Question","name":"Can it check a WhatsApp chat instead?","acceptedAnswer":{"@type":"Answer","text":"Yes. Open the dedicated WhatsApp check."}},{"@type":"Question","name":"How is this different from the Proofaro app?","acceptedAnswer":{"@type":"Answer","text":"This page checks text you paste. The Proofaro app records your meetings itself. It runs the same kind of check automatically against your live meeting record, and works offline after a one-time setup download. No pasting, and the original recording stays on your computer as proof."}}]}</script>
+<script type="application/ld+json" id="faqSchema">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How does the free checker work?","acceptedAnswer":{"@type":"Answer","text":"Paste the transcript of a meeting and the draft you are about to send: an email, proposal or statement of work. The checker pulls the amounts, dates, names and promises out of both texts. It lines each draft sentence up against the meeting record, and flags every place where the two disagree, with the exact quote from the meeting beside it."}},{"@type":"Question","name":"Is my text uploaded anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. The check runs entirely in your browser, on this page. Your transcript and draft are never sent, stored or logged, and no request carries your text. The page only counts anonymous usage events, such as how many checks were run, never the content."}},{"@type":"Question","name":"What does it catch?","acceptedAnswer":{"@type":"Answer","text":"Changed amounts (including spoken numbers like \"four thousand\"), moved dates and deadlines, swapped names and owners, and changed quantities. It also flags promises in your draft that were never made in the meeting; those promise flags are marked Beta. It does not judge tone, and a rewording that keeps the same meaning is not flagged."}},{"@type":"Question","name":"Can it check a WhatsApp chat instead?","acceptedAnswer":{"@type":"Answer","text":"Yes. Open the dedicated WhatsApp check."}},{"@type":"Question","name":"How is this different from the Proofaro app?","acceptedAnswer":{"@type":"Answer","text":"This page checks text you paste. The Proofaro app records your meetings itself. It will run the same kind of check automatically against your live meeting record, and works offline after a one-time setup download. No pasting, and the original recording stays on your computer as proof."}}]}</script>
 <style>
 @font-face{font-family:Inter;src:url(assets/fonts/inter-latin-400.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:Inter;src:url(assets/fonts/inter-latin-600.woff2) format("woff2");font-weight:600;font-display:swap}
@@ -125,7 +125,7 @@ textarea.ck:focus{outline:3px solid #b277ef;outline-offset:1px}
 
 <p class="eyebrow">Free checker</p>
 <h1>Check your email against the meeting before you hit send.</h1>
-<p class="lede">The free checker works on anything you paste. The Proofaro app does it automatically for every meeting, on your computer. It's in early access.</p>
+<p class="lede">The free checker works on anything you paste. The Proofaro app will run the same check automatically for every meeting, on your computer. It's in early access: join the list for an invite.</p>
 <p class="lede">Paste the transcript and your draft. Proofaro flags changed numbers, dates, names and promises, with the exact quote. Runs in your browser; nothing is uploaded.</p>
 <p class="note">Checking a WhatsApp chat instead? Use the <a href="whatsapp-check">WhatsApp checker</a>.</p>
 <div class="checker">
@@ -152,7 +152,7 @@ textarea.ck:focus{outline:3px solid #b277ef;outline-offset:1px}
 <div id="fileNote" aria-live="polite"></div>
 <section id="results" aria-live="polite"></section>
 <div class="ctaResults" id="resultsCta" hidden>
-<p>Proofaro does this automatically from your live meetings, offline after a one-time setup download. <button class="ctaLink" type="button" data-open="invite" id="ctaInvite">Request invite</button></p>
+<p>The Proofaro app will do this automatically from your live meetings, offline after a one-time setup download. <button class="ctaLink" type="button" data-open="invite" id="ctaInvite">Request invite</button></p>
 <form class="emailRow" id="emailRow" method="post">
 <input type="email" id="ctaEmail" autocomplete="email" placeholder="you@example.com" aria-label="Email address"/>
 <button class="btn" type="submit">Request invite</button>
@@ -176,7 +176,7 @@ textarea.ck:focus{outline:3px solid #b277ef;outline-offset:1px}
 <h3>Is my text uploaded anywhere?</h3><p>No. The check runs entirely in your browser, on this page. Your transcript and draft are never sent, stored or logged, and no request carries your text. The page only counts anonymous usage events, such as how many checks were run, never the content.</p>
 <h3>What does it catch?</h3><p>Changed amounts (including spoken numbers like "four thousand"), moved dates and deadlines, swapped names and owners, and changed quantities. It also flags promises in your draft that were never made in the meeting; those promise flags are marked Beta. It does not judge tone, and a rewording that keeps the same meaning is not flagged.</p>
 <h3>Can it check a WhatsApp chat instead?</h3><p>Yes. Open the dedicated <a href="whatsapp-check">WhatsApp check</a>.</p>
-<h3>How is this different from the Proofaro app?</h3><p>This page checks text you paste. The Proofaro app records your meetings itself. It runs the same kind of check automatically against your live meeting record, and works offline after a one-time setup download. No pasting, and the original recording stays on your computer as proof.</p>
+<h3>How is this different from the Proofaro app?</h3><p>This page checks text you paste. The Proofaro app records your meetings itself. It will run the same kind of check automatically against your live meeting record, and works offline after a one-time setup download. No pasting, and the original recording stays on your computer as proof.</p>
 </div>
 
 </main>
@@ -203,7 +203,7 @@ textarea.ck:focus{outline:3px solid #b277ef;outline-offset:1px}
 </div>
 <div class="modal" id="modal" role="presentation"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><div class="dialoghead"><div><span class="sectionLabel" id="dialogEyebrow"></span><h2 id="dialogTitle"></h2></div><button class="close" id="close" type="button" aria-label="Close">×</button></div><div id="modalContent"></div></div></div>
 <template id="invite-form-template">
-<p class="inviteIntro">Catch the mismatch before your client does. Free during early access. Tell us your email and computer, and we'll invite you in small batches.</p>
+<p class="inviteIntro">Catch the mismatch before your client does. Free during early access. Tell us your email and computer to join the list for an invite.</p>
 <p class="inviteNote"><b>After early access:</b> When paid plans launch, Free stays free and early users get a founding-member price for their first year. Your notes are always yours to export.</p>
 <form id="invite-form" method="post">
 <label class="inviteLabel" for="invite-email">Email address</label>
@@ -228,7 +228,7 @@ textarea.ck:focus{outline:3px solid #b277ef;outline-offset:1px}
 <p aria-live="polite" class="inviteMessage" id="invite-message" role="status"></p>
 <p class="inviteNote">No account is created and no access is granted until an invitation is approved.</p>
 <p class="inviteNote">Your email is used for your invite request: one acknowledgment email, and your invitation if approved. After that, occasional product updates about Proofaro. Unsubscribe any time. Never sold. <a href="privacy#invite-requests" rel="noopener" target="_blank">How invite requests are handled</a></p>
-<p class="inviteNote"><b>What happens next:</b> you will receive an acknowledgment email. Invitations are sent in small batches after approval. If yours is approved, the invitation arrives at this same address.</p>
+<p class="inviteNote"><b>What happens next:</b> you will receive an acknowledgment email. If your request is approved, the invitation arrives at this same address.</p>
 </form>
 </template>
 <style>
