@@ -646,8 +646,43 @@
     var chains = buildChains(parsed.messages, opts.client || null);
     var facts = docFacts(docText);
     var flags = [], matches = [];
+    /* Honesty bookkeeping: a value only counts as checked when it was
+       actually paired with a value on the other side. Facts left unpaired
+       on BOTH sides are returned as `unmatched` so the result can name
+       them — it must never read as a clean pass over values nobody
+       compared (a false "No mismatches found" is the worst output this
+       checker can produce). */
+    var comparedDoc = [], comparedChains = [];
+    function markCompared(df, chain) {
+      if (comparedDoc.indexOf(df) < 0) comparedDoc.push(df);
+      if (chain && comparedChains.indexOf(chain) < 0) comparedChains.push(chain);
+    }
+    var docAmounts = facts.filter(function (f) { return f.kind === 'amount'; });
+    var amountChains = chains.filter(function (c) { return c.kind === 'amount'; });
+    /* Single-amount pairing: when each side carries exactly ONE amount
+       and both are the same kind of charge — same currency (where either
+       side names one), the same explicit period, and the same role (a
+       total never pairs with an advance) — they are the same charge even
+       when the words around them share nothing ("Invoice for the pilot"
+       vs "confirming the renewal"). Item labels alone must not be able
+       to hide a price change. Two amounts on either side disable this:
+       with a choice of pairings, guessing would be worse than saying so. */
+    function singleAmountChain(df) {
+      if (df.kind !== 'amount' || docAmounts.length !== 1 || amountChains.length !== 1) return null;
+      var c = amountChains[0];
+      var cf = c.agreed ? c.agreed.fact : (c.latestOffer ? c.latestOffer.fact : null);
+      if (!cf) return null;
+      if ((cf.role || null) !== (df.role || null)) return null;
+      if (cf.currency && df.currency && cf.currency !== df.currency) return null;
+      if (!cf.period || !df.period || cf.period !== df.period) return null;
+      return c;
+    }
     facts.forEach(function (df) {
       var matching = chains.filter(function (c) { return chainKeyMatch(c, df); });
+      if (!matching.length) {
+        var sole = singleAmountChain(df);
+        if (sole) matching = [sole];
+      }
       if (!matching.length) return;
       /* The latest ACCEPTED value is the authority. If any matching chain
          holds an agreement, the doc is judged against it alone — an
@@ -663,6 +698,7 @@
         chain = matching[matching.length - 1];
         offer = chain.latestOffer;
       }
+      markCompared(df, chain);
       function flag(confidence, reason, againstFact, stateMsg, acceptMsg, isAgreed) {
         var assumed = null;
         if (df.kind === 'amount' && againstFact && !againstFact.currency && df.currency) assumed = df.currency;
@@ -700,7 +736,32 @@
         state: c.agreed ? 'agreed' : 'offered', chat: quoteOf(src.msg),
         acceptedBy: c.agreed ? { sender: c.agreed.acceptMsg.sender, time: c.agreed.acceptMsg.time, text: c.agreed.acceptMsg.text } : null };
     });
-    return { ok: true, flags: flags, matches: matches, agreements: agreements, parsed: parsed };
+    /* Whatever was never paired, per side. Only amounts, dates and
+       quantities are listed: those are the values a wrong document can
+       silently contradict. A side's list is only meaningful next to the
+       other side's — the UI shows the notice when BOTH are non-empty. */
+    function comparableDisplay(f) {
+      var d = displayValue(f);
+      if (f.kind === 'amount' && f.period) d += ' a ' + f.period;
+      return d;
+    }
+    function dedupe(list) {
+      var seen = {}, out = [];
+      list.forEach(function (u) { var k = u.kind + '|' + u.display; if (!seen[k]) { seen[k] = 1; out.push(u); } });
+      return out;
+    }
+    var COMPARABLE = { amount: 1, date: 1, quantity: 1 };
+    var unmatchedDoc = dedupe(facts.filter(function (f) {
+      return COMPARABLE[f.kind] && comparedDoc.indexOf(f) < 0;
+    }).map(function (f) { return { kind: f.kind, display: comparableDisplay(f), item: f.item || '' }; }));
+    var unmatchedChat = dedupe(chains.filter(function (c) {
+      return COMPARABLE[c.kind] && comparedChains.indexOf(c) < 0 && (c.agreed || c.latestOffer);
+    }).map(function (c) {
+      var srcF = c.agreed ? c.agreed.fact : c.latestOffer.fact;
+      return { kind: c.kind, display: comparableDisplay(srcF), item: c.item || srcF.item || '', state: c.agreed ? 'agreed' : 'offered' };
+    }));
+    return { ok: true, flags: flags, matches: matches, agreements: agreements,
+      unmatched: { chat: unmatchedChat, doc: unmatchedDoc }, parsed: parsed };
   }
 
   /* ---------------- file reading: zip + pdf + docx (B2, B5) ---------------- */

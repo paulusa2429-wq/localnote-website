@@ -117,13 +117,29 @@
     else done();
   }
 
+  /* Values that exist on both sides but were never paired must be named,
+     never silently passed over: a bare "No mismatches found" over values
+     nobody compared is a false clean. The notice applies only when BOTH
+     sides have leftovers — one side mentioning an extra value is normal. */
+  function unmatchedOf(r) {
+    var u = r.unmatched || { chat: [], doc: [] };
+    return (u.chat.length && u.doc.length) ? u : null;
+  }
+  function unmatchedText(u) {
+    var parts = [];
+    u.chat.forEach(function (x) { parts.push(x.display + ' (chat)'); });
+    u.doc.forEach(function (x) { parts.push(x.display + ' (invoice)'); });
+    return parts.join(' · ');
+  }
+
   function renderResults(r) {
     state.lastResult = r;
     var box = $('waResults'); box.hidden = false;
     var highs = r.flags.filter(function (f) { return f.confidence === 'High'; });
     var lows = r.flags.filter(function (f) { return f.confidence === 'Low'; });
+    var un = unmatchedOf(r);
     $('waResultsTitle').textContent = r.flags.length === 0
-      ? 'No mismatches found'
+      ? (un ? 'No mismatches — but some values couldn\'t be matched' : 'No mismatches found')
       : highs.length + (highs.length === 1 ? ' mismatch' : ' mismatches') + (lows.length ? ' · ' + lows.length + ' worth a look' : '');
     // match box (G1)
     var mb = $('waMatchBox'); mb.innerHTML = '';
@@ -194,6 +210,19 @@
       card.appendChild(acts);
       wrap.appendChild(card);
     });
+    // honesty notice: values on both sides that were never paired
+    var oldNotice = $('waUnmatched');
+    if (oldNotice) oldNotice.remove();
+    if (un) {
+      var nb = document.createElement('div'); nb.className = 'unmatchedBox'; nb.id = 'waUnmatched';
+      var nh = document.createElement('p'); nh.className = 'unmatchedLine';
+      nh.textContent = 'Couldn\'t match these to each other — check them yourself:';
+      nb.appendChild(nh);
+      var np = document.createElement('p'); np.className = 'unmatchedSub';
+      np.textContent = unmatchedText(un);
+      nb.appendChild(np);
+      wrap.parentNode.insertBefore(nb, wrap.nextSibling);
+    }
     var dealSecEl = $('confirm-deal');
     if (dealSecEl && !$('dealOpenLine')) {
       var dl = document.createElement('p'); dl.className = 'dealLineWrap';
@@ -234,13 +263,16 @@
     var pr = $('printReport');
     if (!pr) return;
     var html = '<h1>WhatsApp check: proof</h1>';
-    if (!r.flags.length) html += '<p>No mismatches found.</p>';
+    var un = unmatchedOf(r);
+    if (!r.flags.length && !un) html += '<p>No mismatches found.</p>';
+    if (!r.flags.length && un) html += '<p>No mismatches in the values that could be matched.</p>';
     r.flags.forEach(function (f) {
       html += '<div class="prFlag"><h2>' + esc(f.type) + (f.confidence === 'Low' ? ' (worth a look)' : '') + '</h2>' +
         '<p>Your document says: ' + esc(f.docText) + '</p>' +
         (f.chat ? '<p>' + esc(agreedLine(f)) + '</p>' : '') +
         (f.reason ? '<p>' + esc(f.reason) + '</p>' : '') + '</div>';
     });
+    if (un) html += '<div class="prFlag"><h2>Couldn\'t match these to each other — check them yourself</h2><p>' + esc(unmatchedText(un)) + '</p></div>';
     html += '<p class="prFoot">Made on your device with proofaro.ai/whatsapp-check. This is a reading aid, not a legal certification.</p>';
     pr.innerHTML = html;
   }
