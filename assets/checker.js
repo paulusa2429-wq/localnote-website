@@ -3986,28 +3986,8 @@
 
   /* ---------------- sample pair ---------------- */
   var SAMPLE = {
-    transcript: [
-      '[00:00:12] Maya Chen: Thanks for joining, Dana. Let us lock the renewal terms today.',
-      '[00:01:03] Dana Park: Sounds good. Budget is the main thing for us this year.',
-      '[00:02:31] Maya Chen: For the renewal, we agreed on four thousand for the year, same as we discussed last month.',
-      '[00:03:14] Dana Park: Four thousand works for us. And onboarding for the new starters is included in that, right?',
-      '[00:03:40] Maya Chen: Yes, onboarding is included at no extra charge.',
-      '[00:04:22] Maya Chen: On timing, we will send the paperwork on Friday so your board can sign off.',
-      '[00:05:05] Dana Park: Perfect. Priya will send the signed copy back to you once the board approves.',
-      '[00:05:48] Maya Chen: Great, I will prepare everything on my side.'
-    ].join('\n'),
-    draft: [
-      'Hi Maya,',
-      '',
-      'Confirming our renewal: the fee is $4,800 for the year. Onboarding will be billed separately.',
-      '',
-      'We will have the paperwork signed by Monday.',
-      '',
-      'Priya will send the signed copy once approved.',
-      '',
-      'Thanks,',
-      'Dana'
-    ].join('\n')
+    transcript: 'Where we need to land is four thousand eight hundred dollars a month. That is the number our finance team has approved for this renewal, for all twenty-five seats.',
+    draft: 'Hi Maya — thanks for the call. Confirming the pilot at 4,000 a month, starting January 12, with onboarding included.'
   };
 
   /* ---------------- file parsing (VTT / SRT / TXT) ---------------- */
