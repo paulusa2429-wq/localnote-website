@@ -59,6 +59,17 @@ for (const c of spec.cases) {
       ok('jp-21 engine marks the transcript truncated', r.stats.truncatedTranscript === true, JSON.stringify(r.stats)); break;
     case 'jp-22-long-under-limit':
       ok('jp-22 exactly one Amount flag', F.length === 1 && F[0].type === 'Amount', dump); break;
+    // jp-23/24/25 (JP, Dec 6): the label-mismatch family. On THIS path (the
+    // main checker) pairing is by kind, not label, so jp-23 flags outright;
+    // jp-24's monthly pair flags High and any cross-pairing stays Low;
+    // jp-25's buried-acceptance rule belongs to the WhatsApp path alone —
+    // this engine compares stated facts, so the amount flags.
+    case 'jp-23':
+      ok('jp-23 Amount High (labels differ: pilot vs renewal)', has('Amount', 'High'), dump); break;
+    case 'jp-24':
+      ok('jp-24 monthly pair High, cross-pairs never High', F.some(f => f.type === 'Amount' && f.confidence === 'High' && /4,800/.test(f.meetingFactText || '') && /4,000/.test(f.draftFactText || '')) && F.every(f => f.confidence !== 'High' || /4,000/.test(f.draftFactText || '')), dump); break;
+    case 'jp-25':
+      ok('jp-25 Amount High (acceptance rule is WhatsApp-path only)', has('Amount', 'High'), dump); break;
     default:
       if (c.expect === 'none') ok(c.id + ' none', F.length === 0, dump);
       else ok(c.id + ' (unmapped expectation)', false, c.expect);
