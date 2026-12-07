@@ -259,11 +259,13 @@
       if (r.error === 'tooLong') { setMsg('That chat is very long. Export a shorter date range and try again.'); return; }
       setMsg("This doesn't look like a WhatsApp chat export"); return;
     }
+    var waSrc = state.sampleUsed ? 'example' : 'own';
     gc('wa_check_run');
+    gc('wa_check_run/' + waSrc);
     try { sessionStorage.setItem('pf_checker_ran', '1'); } catch (e) {}
     if (state.sampleUsed) { gc('wa_sample_used'); state.sampleUsed = false; }
     var seen = {};
-    r.flags.forEach(function (f) { if (!seen[f.type]) { seen[f.type] = 1; gc('wa_catch_found/' + f.type); } });
+    r.flags.forEach(function (f) { if (!seen[f.type]) { seen[f.type] = 1; gc('wa_catch_found/' + f.type); gc('wa_catch_found/' + f.type + '/' + waSrc); } });
     state.checkedOnce = true;
     renderResults(r);
     maybeOfferInstall();

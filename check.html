@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-9P5LUn3ib8yzkEl/Bl7U85PRUo5D5b52AbW7Kz9FyeU=' 'sha256-QyWKVVVBL2dbwfxg3KMxyLl3nUbU3Hu+OOThS70cEtg=' 'sha256-G8Sf93IYg100HEk0loUeM4cKfKtHhQl+sjR8N1y4VzA=' 'sha256-ZUtYO/bu1xwGsJTxqc0si10IOCBBGbO92saGuTyzRz4=' 'sha256-N0X2FzfDjUa8Zi+yy60HQHqdu5XHjGZhO1XmF31uxJM=' 'sha256-MZlWfNKIypLgj3sEUILcrL25Ue0DmEit53ljJSIOflg=' 'sha256-HSEUPEsrb+Ji+eKBEgB/TLqMQ37t18gfDasHZNqTngA=' 'sha256-/NaOLnke7VI6VvD2lQffFsuwSrOs2rawiNDUhoi0PpM=' 'sha256-AoLhHKmh+Dm4xbwtAnxm0s5nqkGJnP2GQoEZvI4E0/A=' 'sha256-ZTPWTllWR3tsLpeXF/KgALiE3hmpbWFtLl0n/dWNKZM=' 'sha256-FPcyvTjXgMpM7EUut48v/ZckLkpev7mr2LZ+46cTMn8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://proofaro.goatcounter.com; font-src 'self'; connect-src https://proofaro.goatcounter.com https://formsubmit.co; form-action 'self'; base-uri 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; object-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-ZUtYO/bu1xwGsJTxqc0si10IOCBBGbO92saGuTyzRz4=' 'sha256-N0X2FzfDjUa8Zi+yy60HQHqdu5XHjGZhO1XmF31uxJM=' 'sha256-MZlWfNKIypLgj3sEUILcrL25Ue0DmEit53ljJSIOflg=' 'sha256-/NaOLnke7VI6VvD2lQffFsuwSrOs2rawiNDUhoi0PpM=' 'sha256-AoLhHKmh+Dm4xbwtAnxm0s5nqkGJnP2GQoEZvI4E0/A=' 'sha256-ZTPWTllWR3tsLpeXF/KgALiE3hmpbWFtLl0n/dWNKZM=' 'sha256-KjtTxvsSgi57qZrNVAs4fwRkzdmwLwUqMWRk1TpecGQ=' 'sha256-foHyXVtEvTPivLlnm8zyR67bTjBGQEN+bIaZZhxvnnI=' 'sha256-KiV6FwkIR3ushOpqlvRShLXy6LmwQ/jLq8IcUFMIIJw=' 'sha256-8AYfi8S4XYGO9dbuU6x8qc6Op19SQ0XbFVabb5Qk0Bc=' 'sha256-40euDkXm4N3bR2l+rvsITQGZ74cxwrLu2hKpIzWPEig=' 'sha256-JqryDF/4aKuQ0q+6g4DIcaG3+JkQdfHCx08/jsE1/mM=' 'sha256-l98wCCy9+kUuf/j+VgV72IJrqvjMxVz5NFlKqTAXnmo=' 'sha256-0yMeKivUAEocyfVCJVDG8BNp1MhIsXppRG0eC6pKPvQ=' 'sha256-sWrsoJewyZ8tO+G2KZ6oG/CaZPPY7GecsmmlMVxp0Vg=' 'sha256-USX4/X2i2unVJXXzKsgzM5V8GX78YRT91bc8XI1sh2s=' 'sha256-mzTQx3QCVU2LctcI0Qgo10ujUWq4BAZ1iIzb2g84mnw=' 'sha256-9p4Q7aVTpawftmAyAr86YwrxFmTeLAymuo1lax6/2GA=' 'sha256-EzBBOjR7SF+k8Vyma3pN38N0MNkL2Q4u9OdCraNdM4Q=' 'sha256-JI31WY0VQ60w5wYZQl8oodeE/0vmFsUYLVKNvC8WkrA=' 'sha256-KsKsBCNtM9aoJVbwMxZBEVA0gQgg9mQhmr0RkCcBGLg=' 'sha256-dpJn2AF+2ZRE8VVLPoOH4qlf+AqFXRPNKB7cWgqGiHE=' 'sha256-RPSPGL81lrzWidKG1IpWm22QDm1RPLFH0PrSb+21mMY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://proofaro.goatcounter.com; font-src 'self'; connect-src https://proofaro.goatcounter.com https://formsubmit.co; form-action 'self'; base-uri 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; object-src 'none'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>Free Meeting Checker: Email vs Transcript | Proofaro</title>
 <meta name="description" content="Paste the transcript and your email. Proofaro flags changed numbers, dates and promises with the exact quote. Free, runs in your browser."/>
@@ -301,20 +301,19 @@ const sf=form.elements.source;if(sf&&sf.value)request.source=sf.value;
   msg.textContent='Submitting request\u2026';
   const slowNote=setTimeout(()=>{msg.textContent='Still sending. The request service is slow today; this can take up to a minute. Please keep this open.';},10000);
   try{
-   gcEv('invite_submit');
    const send=fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(request),keepalive:true});
    const limit=new Promise(resolve=>setTimeout(()=>resolve(null),25000));
    const response=await Promise.race([send,limit]);
    clearTimeout(slowNote);
    if(response===null){
-    send.then(r=>{if(r&&r.ok){gcSubmit();msg.textContent='You\u2019re on the list. Check your inbox in the next 15 minutes (and your spam folder, just in case).';form.reset();}}).catch(()=>{});
+    send.then(r=>{if(r&&r.ok){gcEv('invite_submit');gcSubmit();msg.textContent='You\u2019re on the list. Check your inbox in the next 15 minutes (and your spam folder, just in case).';form.reset();}}).catch(()=>{});
     msg.textContent='This is taking longer than usual. Your request is still being confirmed, so we cannot say yet that it reached us. If no acknowledgment email arrives within about 15 minutes, please email invites@proofaro.ai.';
    }else{
     if(!response.ok)throw new Error('Request not accepted');
-    gcSubmit();msg.textContent='You\u2019re on the list. Check your inbox in the next 15 minutes (and your spam folder, just in case).';
+    gcEv('invite_submit');gcSubmit();msg.textContent='You\u2019re on the list. Check your inbox in the next 15 minutes (and your spam folder, just in case).';
     form.reset();
    }
-  }catch(err){clearTimeout(slowNote);msg.textContent='Could not submit your request. Please try again, or email invites@proofaro.ai.';}
+  }catch(err){clearTimeout(slowNote);msg.textContent='Could not submit your request. ';var eb=document.createElement('a');var ebody='Email: '+request.email+'\nRole: '+request.role+(request.role_other?' ('+request.role_other+')':'')+'\nOS: '+request.operating_system+(request.common_mistake?'\nOne mistake I keep seeing: '+request.common_mistake:'');eb.href='mailto:invites@proofaro.ai?subject='+encodeURIComponent('Invite request')+'&body='+encodeURIComponent(ebody);eb.textContent='Email us instead';eb.style.cssText='display:inline-block;margin:6px 4px;padding:8px 14px;border-radius:8px;background:#6B2FE3;color:#fff;font-weight:600;text-decoration:none';msg.appendChild(eb);msg.appendChild(document.createTextNode(' Your details are already filled in \u2014 just press send in your mail app.'));}
   finally{submit.disabled=false;}
  });
  const em=document.getElementById('invite-email');if(em)em.focus();
@@ -468,10 +467,13 @@ function buildPrint(res,flags){
  });
  el.innerHTML=h;
 }
+var runSource='own';
 function runCheck(){
+ var src=runSource;
  var t=tEl.value.trim(),d=dEl.value.trim();
  if(!t||!d){results.innerHTML='<div class="cleanCard"><p>Paste what was said and what you wrote, then press Check.</p></div>';cta.hidden=true;if(!t)tEl.focus();else dEl.focus();return;}
  gc('check_run');
+ gc('check_run/'+src);
  gc('checker_run');
  try{sessionStorage.setItem('pf_checker_ran','1');}catch(e){}
  progress.hidden=false;bar.style.width='0';
@@ -479,9 +481,9 @@ function runCheck(){
  setTimeout(function(){
   var res=C.check(tEl.value,dEl.value);
   bar.style.width='100%';
-  res.flags.forEach(function(f){gc('catch_found/'+f.type.toLowerCase());});
+  res.flags.forEach(function(f){gc('catch_found/'+f.type.toLowerCase());gc('catch_found/'+f.type.toLowerCase()+'/'+src);});
   var truncated=res.stats&&(res.stats.truncatedTranscript||res.stats.truncatedDraft);
-  if(res.flags.length&&!truncated){gc('checker_mismatch_found');try{window.__pfCheckerMismatch=true;sessionStorage.setItem('pf_checker_mismatch','1');}catch(e){}}
+  if(res.flags.length&&!truncated){gc('checker_mismatch_found');gc('checker_mismatch_found/'+src);try{window.__pfCheckerMismatch=true;sessionStorage.setItem('pf_checker_mismatch','1');}catch(e){}}
   else if(!truncated){try{window.__pfCheckerMismatch=false;sessionStorage.removeItem('pf_checker_mismatch');}catch(e){}}
   progress.hidden=true;bar.style.width='0';
   render(res);
@@ -491,8 +493,9 @@ function runCheck(){
 checkBtn.addEventListener('click',runCheck);
 sampleBtn.addEventListener('click',function(){
  tEl.value=C.SAMPLE.transcript;dEl.value=C.SAMPLE.draft;updCounts();gc('sample_used');
- runCheck();
+ runSource='example';runCheck();runSource='own';
 });
+[tEl,dEl].forEach(function(el){el.addEventListener('input',function(){runSource='own';});});
 results.addEventListener('click',function(e){
  var fb=e.target.closest('[data-fb]');
  if(fb){var wrap=fb.closest('.resultFb');if(wrap&&!wrap.dataset.voted){wrap.dataset.voted='1';gcFb(fb.dataset.fb);fb.classList.add('fbPicked');var th=wrap.querySelector('.fbThanks');if(th)th.hidden=false;}return;}
