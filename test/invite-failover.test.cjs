@@ -7,6 +7,11 @@
                                     invite_submit + invite_submit_backup
      C  both fail                -> no invite_submit, mailto fallback shown
      D  FormSubmit hangs         -> abort timeout fails over to Formspree
+     E  FormSubmit 200 but body {"success":"false"} (soft failure: form needs
+        re-activation / sender blocked) -> failover to Formspree
+     F  FormSubmit 200 with body {"success":"true"} -> primary counts, no
+        Formspree call (guard against over-fixing)
+     G  FormSubmit 200 with an unparseable body -> failover to Formspree
    Plus static checks: the approved privacy sentence is present, and every
    CSP page allows formspree.io in connect-src.
    Run: node test/invite-failover.test.cjs -> exit 0 only if all pass. */
@@ -50,20 +55,28 @@ function makeEl() {
 
 function abortErr() { const e = new Error('The operation was aborted'); e.name = 'AbortError'; return e; }
 
+function res(ok, status, body) { return { ok, status, json: () => Promise.resolve(body) }; }
+function badJsonRes() {
+  return { ok: true, status: 200, json: () => Promise.reject(new SyntaxError('Unexpected token < in JSON at position 0')) };
+}
+
 function makeFetch(scenario, calls) {
   return (url, opts = {}) => {
     calls.push({ url, opts, payload: JSON.parse(opts.body || '{}') });
     const isBackup = url.includes('formspree.io');
-    if (scenario === 'A') return Promise.resolve({ ok: true, status: 200 });
-    if (scenario === 'B') return isBackup ? Promise.resolve({ ok: true, status: 200 }) : Promise.resolve({ ok: false, status: 521 });
-    if (scenario === 'C') return isBackup ? Promise.resolve({ ok: false, status: 500 }) : Promise.reject(new Error('network down'));
+    if (scenario === 'A') return Promise.resolve(res(true, 200, { success: 'true', message: 'The form was submitted successfully.' }));
+    if (scenario === 'B') return isBackup ? Promise.resolve(res(true, 200, { ok: true })) : Promise.resolve(res(false, 521, {}));
+    if (scenario === 'C') return isBackup ? Promise.resolve(res(false, 500, { errors: [{ message: 'boom' }] })) : Promise.reject(new Error('network down'));
+    if (scenario === 'E') return isBackup ? Promise.resolve(res(true, 200, { ok: true })) : Promise.resolve(res(true, 200, { success: 'false', message: 'This form is not active. Please activate it.' }));
+    if (scenario === 'F') return Promise.resolve(res(true, 200, { success: 'true', message: 'The form was submitted successfully.' }));
+    if (scenario === 'G') return isBackup ? Promise.resolve(res(true, 200, { ok: true })) : Promise.resolve(badJsonRes());
     // D: primary hangs until its AbortSignal fires; backup succeeds
     if (!isBackup) return new Promise((_, reject) => {
       const s = opts.signal;
       if (!s) return; // never settles — the abort timer is the only way out
       if (s.aborted) reject(abortErr()); else s.addEventListener('abort', () => reject(abortErr()));
     });
-    return Promise.resolve({ ok: true, status: 200 });
+    return Promise.resolve(res(true, 200, { ok: true }));
   };
 }
 
@@ -156,6 +169,33 @@ async function runScenario(page, scenario) {
       d.calls.length === 2 && d.calls[1].url === FORMSPREE &&
       d.events.includes('events/invite_submit_backup') && d.msg.textContent.startsWith('You’re on the list'),
       JSON.stringify(d.calls.map(x => x.url)) + ' ' + JSON.stringify(d.events));
+
+    const e = await runScenario(page, 'E');
+    ok(`${tag} E: primary 200 success:"false" -> failover call to the Formspree endpoint`,
+      e.calls.length === 2 && e.calls[0].url === FORMSUBMIT && e.calls[1].url === FORMSPREE,
+      JSON.stringify(e.calls.map(c => c.url)));
+    const ep = e.calls[1] ? e.calls[1].payload : {};
+    ok(`${tag} E: backup payload mirrors the FormSubmit fields`,
+      ep.email === 'dana@example.com' && ep._replyto === 'dana@example.com' && ep.role === 'Consultant',
+      JSON.stringify(ep));
+    ok(`${tag} E: invite_submit + invite_submit_backup fired, success shown`,
+      e.events.includes('events/invite_submit') && e.events.includes('events/invite_submit_backup') &&
+      e.msg.textContent.startsWith('You’re on the list'), JSON.stringify(e.events));
+
+    const f = await runScenario(page, 'F');
+    ok(`${tag} F: primary 200 success:"true" -> exactly one call, to FormSubmit`,
+      f.calls.length === 1 && f.calls[0].url === FORMSUBMIT, JSON.stringify(f.calls.map(c => c.url)));
+    ok(`${tag} F: invite_submit fired, invite_submit_backup NOT fired`,
+      f.events.includes('events/invite_submit') && !f.events.includes('events/invite_submit_backup'),
+      JSON.stringify(f.events));
+
+    const g = await runScenario(page, 'G');
+    ok(`${tag} G: primary 200 unparseable body -> failover call to the Formspree endpoint`,
+      g.calls.length === 2 && g.calls[0].url === FORMSUBMIT && g.calls[1].url === FORMSPREE,
+      JSON.stringify(g.calls.map(c => c.url)));
+    ok(`${tag} G: invite_submit + invite_submit_backup fired, success shown`,
+      g.events.includes('events/invite_submit') && g.events.includes('events/invite_submit_backup') &&
+      g.msg.textContent.startsWith('You’re on the list'), JSON.stringify(g.events));
   }
 
   // static checks
