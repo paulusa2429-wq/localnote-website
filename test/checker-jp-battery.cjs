@@ -70,6 +70,22 @@ for (const c of spec.cases) {
       ok('jp-24 monthly pair High, cross-pairs never High', F.some(f => f.type === 'Amount' && f.confidence === 'High' && /4,800/.test(f.meetingFactText || '') && /4,000/.test(f.draftFactText || '')) && F.every(f => f.confidence !== 'High' || /4,000/.test(f.draftFactText || '')), dump); break;
     case 'jp-25':
       ok('jp-25 Amount High (acceptance rule is WhatsApp-path only)', has('Amount', 'High'), dump); break;
+    // jp-26..35 (Dec 8): the owner-pronoun family. A name in the actor
+    // slot replaced by I/we/you (or a pronoun replaced by a name) is
+    // the same change as a name swap and flags Name High with both
+    // sides quoted; the controls pin the no-flag side — same name,
+    // pronoun on both sides, "you" that denotes the draft's own
+    // addressee, and a speaker's "I" that IS the named person.
+    case 'jp-26':
+      ok('jp-26 Name High (Priya -> I, the reviewer pair)', F.some(f => f.type === 'Name' && f.confidence === 'High' && f.draftFactText === 'I' && f.meetingFactText === 'Priya'), dump); break;
+    case 'jp-27':
+      ok('jp-27 Name High (Priya -> We)', F.some(f => f.type === 'Name' && f.confidence === 'High' && f.draftFactText === 'We' && f.meetingFactText === 'Priya'), dump); break;
+    case 'jp-28':
+      ok('jp-28 Name High (Rahul -> You)', F.some(f => f.type === 'Name' && f.confidence === 'High' && f.draftFactText === 'You' && f.meetingFactText === 'Rahul'), dump); break;
+    case 'jp-29':
+      ok('jp-29 Name High (I -> Priya, reverse)', F.some(f => f.type === 'Name' && f.confidence === 'High' && f.draftFactText === 'Priya' && f.meetingFactText === 'I'), dump); break;
+    case 'jp-30':
+      ok('jp-30 Name High (Priya -> I\'ll)', F.some(f => f.type === 'Name' && f.confidence === 'High' && f.draftFactText === 'I' && f.meetingFactText === 'Priya'), dump); break;
     default:
       if (c.expect === 'none') ok(c.id + ' none', F.length === 0, dump);
       else ok(c.id + ' (unmapped expectation)', false, c.expect);

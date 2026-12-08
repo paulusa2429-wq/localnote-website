@@ -827,6 +827,25 @@
       if (nvA) actA.verb = stem(nvA[1].toLowerCase()); // the action this actor is framed for ("will own" -> own)
       facts.actors.push(actA);
     }
+    // pronoun actors: the same frame with a discourse pronoun in the
+    // actor slot — "I will send …", "we'll send …", "you will send …".
+    // A name on one side and a pronoun on the other is the same kind
+    // of owner change as a name swap: "Priya will send the contract"
+    // against "I will send the contract" passed clean while
+    // Priya -> Rahul flagged (2026-12-08 reviewer pair). The pronoun
+    // rides along as an actor fact marked `pronoun`; the comparison
+    // treats name-vs-pronoun as a change and pronoun-vs-pronoun as a
+    // match (see sameActor). Only I/we/you: he/she/they usually point
+    // back at a named person in the same text, so they stay
+    // unextracted. The span covers the pronoun alone, so a Copy fix
+    // built on it swaps just the actor word.
+    var reP = /\b(I|we|you)(?:\s+(?:will|is going to|are going to|is to|are to)|['’]ll)\b/gi;
+    while ((m = reP.exec(s))) {
+      var actP = { name: m[1], span: [m.index, m.index + m[1].length], pronoun: true };
+      var nvP = s.slice(m.index + m[0].length).match(/^\s*([A-Za-z]+)/);
+      if (nvP) actP.verb = stem(nvP[1].toLowerCase());
+      facts.actors.push(actP);
+    }
     var reB = /\b(?:assigned to|handed to|owned by|owner:|--by)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)/g;
     while ((m = reB.exec(s))) { if (!NAME_STOP[m[1].split(' ')[0]]) facts.actors.push({ name: m[1], span: [m.index + m[0].length - m[1].length, m.index + m[0].length] }); }
     // present-tense responsibility frames: "Maya owns the design",
@@ -953,6 +972,16 @@
     if (pa.length === 1 && pb.length === 1) return firstNameMatch(pa[0], pb[0]);
     var single = pa.length === 1 ? pa[0] : pb[0], other = pa.length === 1 ? pb : pa;
     return firstNameMatch(single, other[0]) || single === other[other.length - 1];
+  }
+  // actor identity for the owner comparison: two NAMED actors match
+  // by samePerson; two pronoun actors (I/we/you) always match — they
+  // are the same side of the conversation, and which one the writer
+  // picks is voice, not ownership; a name against a pronoun never
+  // matches — the owner changed from a named person to the
+  // writer/reader (or back), which is the change to surface.
+  function sameActor(a, b) {
+    if (a.pronoun || b.pronoun) return !!(a.pronoun && b.pronoun);
+    return samePerson(a.name, b.name);
   }
   function buildSentences(text) {
     return parseLines(text).map(function (s, i) {
@@ -2532,6 +2561,15 @@
       return found;
     }
 
+    // the draft's addressee, read off the salutation ("Hi Priya, …")
+    // — used by exactly one guard in the actor comparison: a draft
+    // "you" that denotes the addressee is not an owner change
+    var addressee = null;
+    if (draft.length) {
+      var gm = draft[0].text.match(/^\s*(?:hi|hello|dear|hey)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)\b/i);
+      if (gm && !NAME_STOP[gm[1].split(' ')[0]]) addressee = gm[1];
+    }
+
     draft.forEach(function (d) {
       var df = d.facts;
       var best = { s: null, sc: 0 };
@@ -2986,7 +3024,7 @@
         df.actors.forEach(function (af) {
           var cands = candsFor('actors', af.span);
           if (!cands.length || cands[0].sc < 0.12) return;
-          var hit = cands[0].s.facts.actors.some(function (x) { return samePerson(x.name, af.name); });
+          var hit = cands[0].s.facts.actors.some(function (x) { return sameActor(x, af); });
           if (hit) return;
           // only accuse when the meeting candidate is about the same action:
           // the verb after the draft actor's "will" must appear in it (or the match is very strong)
@@ -3004,7 +3042,19 @@
           if (vStem) { verbShared = cands[0].s.text.toLowerCase().split(/[^a-z']+/).some(function (w) { return !!w && stem(w) === vStem; }); }
           var assignForm = af.span && /(?:assigned to|handed to|owned by|owner:)\s*$/i.test(d.text.slice(0, af.span[0]));
           if (!assignForm && !verbShared && cands[0].sc < 0.45) return;
-          var am = cands[0].s.facts.actors[0];
+          // quote a NAME from the meeting side when the candidate has
+          // one (a speaker-labelled "I will …" also carries the
+          // speaker as an implied actor) — the pronoun alone is the
+          // weaker quote
+          var am = cands[0].s.facts.actors.filter(function (x) { return !x.pronoun; })[0] || cands[0].s.facts.actors[0];
+          // "you" in a draft usually denotes the person the draft is
+          // addressed to: when the greeting names the very person the
+          // meeting named, "you" IS that person — no change to flag.
+          // (The greeting name itself never reaches facts.names — the
+          // two-word name match swallows "Hi Priya" whole and the
+          // NAME_STOP skip drops it — so the salutation is read here
+          // directly, for this guard only.)
+          if (af.pronoun && /^you$/i.test(af.name) && am && !am.pronoun && addressee && samePerson(addressee, am.name)) return;
           addFlag({ type: 'Name', beta: false, confidence: confOf(cands[0].sc), draftIndex: d.index, draftSentence: d.text, draftSpan: af.span, draftFactText: af.name, meetingSentence: cands[0].s.text, meetingSpan: am.span, meetingFactText: am.name, timestamp: cands[0].s.timestamp, fix: fixFor(d.text, af.span, am.name) });
         });
       }
@@ -3096,7 +3146,7 @@
         reg[key] = e; regList.push(e);
       }
       meeting.forEach(function (ms) {
-        ms.facts.actors.forEach(function (a) { regAdd(a.name, ms, a.span, true); });
+        ms.facts.actors.forEach(function (a) { if (!a.pronoun) regAdd(a.name, ms, a.span, true); });
         ms.facts.names.forEach(function (n) { regAdd(n.name, ms, n.span, false); });
       });
       if (!regList.length) return;
@@ -3104,7 +3154,7 @@
       meeting.forEach(function (ms) { if (ms.speaker) speakerKeys[nameParts(ms.speaker).join(' ')] = 1; });
       var dPeople = [];
       draft.forEach(function (ds) {
-        ds.facts.actors.forEach(function (a) { dPeople.push({ name: a.name, parts: nameParts(a.name), s: ds, span: a.span }); });
+        ds.facts.actors.forEach(function (a) { if (!a.pronoun) dPeople.push({ name: a.name, parts: nameParts(a.name), s: ds, span: a.span }); });
         ds.facts.names.forEach(function (n) { var p = nameParts(n.name); if (p.length) dPeople.push({ name: n.name, parts: p, s: ds, span: n.span }); });
       });
       function belongsToOther(dp, self) { return regList.some(function (o) { return o !== self && samePerson(o.name, dp.name); }); }
@@ -3184,7 +3234,7 @@
         return list.some(function (s) {
           return (s.speaker && samePerson(s.speaker, name))
             || s.facts.names.some(function (n) { return samePerson(n.name, name); })
-            || s.facts.actors.some(function (a) { return samePerson(a.name, name); })
+            || s.facts.actors.some(function (a) { return !a.pronoun && samePerson(a.name, name); })
             || (s.facts.people || []).some(function (p) { return samePerson(p.name, name); });
         });
       }
@@ -3204,7 +3254,7 @@
           if (host) return;
           var hit = (ms.facts.people || []).filter(function (x) { return samePerson(x.name, anchor.name); })[0]
             || ms.facts.names.filter(function (x) { return samePerson(x.name, anchor.name); })[0]
-            || ms.facts.actors.filter(function (x) { return samePerson(x.name, anchor.name); })[0];
+            || ms.facts.actors.filter(function (x) { return !x.pronoun && samePerson(x.name, anchor.name); })[0];
           if (hit) host = { s: ms, span: hit.span || null };
         });
         flags.push({ type: 'Name', beta: false, confidence: 'Low', draftIndex: p.s.index, draftSentence: p.s.text, draftSpan: p.span, draftFactText: p.name, meetingSentence: host ? host.s.text : null, meetingSpan: host ? host.span : null, meetingFactText: null, timestamp: host ? host.s.timestamp : null, fix: null });
