@@ -89,18 +89,13 @@ async function runScenario(page, scenario) {
   form.elements = {
     email: Object.assign(makeEl(), { value: 'dana@example.com' }),
     operating_system: Object.assign(makeEl(), { value: 'macOS' }),
-    role: Object.assign(makeEl(), { value: 'Consultant' }),
-    common_mistake: Object.assign(makeEl(), { value: 'Sent the old price' }),
     _honey: Object.assign(makeEl(), { value: '' }),
-    wtp: Object.assign(makeEl(), { value: '' }),
     source: Object.assign(makeEl(), { value: '' }),
   };
   form.reportValidity = () => true;
   form.reset = () => { form.resetCalled = (form.resetCalled || 0) + 1; };
   form.querySelector = () => submitBtn;
   byId['invite-form'] = form;
-  byId['invite-terms'] = Object.assign(makeEl(), { checked: true });
-  byId['invite-mistake'] = Object.assign(makeEl(), { value: 'prefilled' });
   const msg = makeEl();
   byId['invite-message'] = msg;
   const documentStub = {
@@ -147,8 +142,8 @@ async function runScenario(page, scenario) {
       b.calls.length === 2 && b.calls[1].url === FORMSPREE, JSON.stringify(b.calls.map(c => c.url)));
     const p = b.calls[1] ? b.calls[1].payload : {};
     ok(`${tag} B: backup payload mirrors the FormSubmit fields`,
-      p.email === 'dana@example.com' && p.role === 'Consultant' && p.operating_system === 'macOS' &&
-      p.common_mistake === 'Sent the old price' && p.terms_accepted === 'yes', JSON.stringify(p));
+      p.email === 'dana@example.com' && p.operating_system === 'macOS' &&
+      !('role' in p) && !('common_mistake' in p) && !('terms_accepted' in p), JSON.stringify(p));
     ok(`${tag} B: _replyto set, _honey mapped to _gotcha, JSON Accept header`,
       p._replyto === 'dana@example.com' && p._gotcha === '' && !('_honey' in p) &&
       b.calls[1].opts.headers.Accept === 'application/json', JSON.stringify(p) + ' ' + JSON.stringify(b.calls[1].opts.headers));
@@ -176,7 +171,7 @@ async function runScenario(page, scenario) {
       JSON.stringify(e.calls.map(c => c.url)));
     const ep = e.calls[1] ? e.calls[1].payload : {};
     ok(`${tag} E: backup payload mirrors the FormSubmit fields`,
-      ep.email === 'dana@example.com' && ep._replyto === 'dana@example.com' && ep.role === 'Consultant',
+      ep.email === 'dana@example.com' && ep._replyto === 'dana@example.com' && ep.operating_system === 'macOS',
       JSON.stringify(ep));
     ok(`${tag} E: invite_submit + invite_submit_backup fired, success shown`,
       e.events.includes('events/invite_submit') && e.events.includes('events/invite_submit_backup') &&
