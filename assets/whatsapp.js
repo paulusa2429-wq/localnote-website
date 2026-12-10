@@ -471,6 +471,22 @@
     }
     return words.every(function (w) { return ACCEPT_WORDS[w] || FILLER[w]; }) && words.some(function (w) { return ACCEPT_WORDS[w]; });
   }
+  /* "Done, 3 concepts by 20 December" (final audit, Dec 10): an
+     acceptance word that OPENS the message, followed by a restatement
+     of what the other person just asked for, is a yes — the FAQ itself
+     says "done" counts. isAcceptance() alone refuses it, because the
+     restated words ("concepts", "December") are content, not filler.
+     The caller only treats it as acceptance when EVERY fact in the
+     message repeats the other side's pending value; any new or changed
+     value ("Done, but 2 concepts") keeps it a counter-offer. */
+  function leadsWithAcceptance(text) {
+    var t = String(text || '').trim().toLowerCase();
+    if (!t || /\b(not|no|nahi|never|don't|dont|but|except|instead|only if)\b/.test(t)) return false;
+    if (ACCEPT_EMOJI.some(function (e) { return t.indexOf(e) === 0; })) return true;
+    for (var p = 0; p < ACCEPT_PHRASES.length; p++) { if (t.indexOf(ACCEPT_PHRASES[p]) === 0) return true; }
+    var first = t.match(/^([a-z']+)/);
+    return !!(first && ACCEPT_WORDS[first[1]] && first[1] !== 'de' && first[1] !== 'good' && first[1] !== 'sounds' && first[1] !== 'hai');
+  }
   function isQuestion(text) {
     var t = String(text || '').trim();
     if (t.indexOf('?') >= 0) return true;
@@ -553,8 +569,22 @@
         }
       }
       factsByIndex[msgIdx] = facts;
+      /* the other side's pending value this fact repeats. A restated
+         date carries no deadline wording of its own ("Done, 3 concepts
+         by 20 December" reads as a plain date), so a date with no role
+         of its own may bind to the pending date whatever its role */
+      function pendingMatch(fact) {
+        for (var pi = chains.length - 1; pi >= 0; pi--) {
+          var pc = chains[pi];
+          if (pc.kind !== fact.kind || !pc.latestOffer || pc.latestOffer.side === sideOf(msg.sender)) continue;
+          if (!sameValue(fact, pc.latestOffer.fact)) continue;
+          if (chainKeyMatch(pc, fact) || (fact.kind === 'date' && (!fact.role || fact.role === 'other'))) return pc;
+        }
+        return null;
+      }
+      var restatesAccept = facts.length > 0 && leadsWithAcceptance(msg.text) && facts.every(function (fact) { return !!pendingMatch(fact); });
       facts.forEach(function (fact) {
-        var chain = findChain(fact);
+        var chain = (restatesAccept && pendingMatch(fact)) || findChain(fact);
         if (!chain) {
           chain = { kind: fact.kind, tokens: fact.tokens || [], item: fact.item || '', role: fact.role || null,
             unit: fact.unit || null, labelTokens: fact.itemTokens || [], latestOffer: null, agreed: null, lateAccept: false };
@@ -571,7 +601,7 @@
            chairs arranged") is not itself acceptance — it becomes the
            latest statement of the value, which the other side's later
            assent can still close. */
-        if (chain.latestOffer && chain.latestOffer.side !== sideOf(msg.sender) && sameValue(fact, chain.latestOffer.fact) && isAcceptance(msg.text)) {
+        if (chain.latestOffer && chain.latestOffer.side !== sideOf(msg.sender) && sameValue(fact, chain.latestOffer.fact) && (isAcceptance(msg.text) || restatesAccept)) {
           chain.agreed = { fact: chain.latestOffer.fact, stateMsg: chain.latestOffer.msg, acceptMsg: msg };
           chain.latestOffer = null;
           return;

@@ -53,7 +53,7 @@ for (const c of spec.cases) {
     case 'jp-15': ok('jp-15 Amount High, ts 12:47 (pasted VTT)', F.some(f => f.type === 'Amount' && f.confidence === 'High' && fmtTs(f.timestamp) === '12:47'), dump); break;
     case 'jp-16': ok('jp-16 Amount High, ts 12:47 (Otter)', F.some(f => f.type === 'Amount' && f.confidence === 'High' && fmtTs(f.timestamp) === '12:47'), dump); break;
     case 'jp-17': ok('jp-17 Amount High (no timestamp needed)', has('Amount', 'High'), dump); break;
-    case 'jp-18': ok('jp-18 currency flag (currencyOnly, Low acceptable)', F.some(f => f.currencyOnly && f.confidence === 'Low'), dump); break;
+    case 'jp-18': ok('jp-18 currency change is a red flag (currencyOnly, High; Dec 10 audit)', F.some(f => f.currencyOnly && f.confidence === 'High'), dump); break;
     case 'jp-20': ok('jp-20 Low only, no High', F.length >= 1 && F.every(f => f.confidence === 'Low'), dump); break;
     case 'jp-21-long':
       ok('jp-21 engine marks the transcript truncated', r.stats.truncatedTranscript === true, JSON.stringify(r.stats)); break;
@@ -102,7 +102,7 @@ for (const c of spec.cases) {
     case 'jp-42':
       ok('jp-42 Amount High (₹18,000 vs ₹15,000 stays caught)', has('Amount', 'High'), dump); break;
     case 'jp-43':
-      ok('jp-43 no High across currencies (same number, € vs ₹)', F.every(f => f.confidence !== 'High'), dump); break;
+      ok('jp-43 same number, € vs ₹ is a red flag (currencyOnly, High; Dec 10 audit)', F.some(f => f.currencyOnly && f.confidence === 'High'), dump); break;
     default:
       if (c.expect === 'none') ok(c.id + ' none', F.length === 0, dump);
       else ok(c.id + ' (unmapped expectation)', false, c.expect);
