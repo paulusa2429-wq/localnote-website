@@ -10,7 +10,7 @@
 
   /* ---------------- vocabulary ---------------- */
   var NUMW = { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
-  var NUMWORD = '(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|dozen|point|zero|and)';
+  var NUMWORD = '(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|lakhs?|lacs?|crores?|million|billion|dozen|point|zero|and)';
   var MONTHS = { january: 1, jan: 1, february: 2, feb: 2, march: 3, mar: 3, april: 4, apr: 4, may: 5, june: 6, jun: 6, july: 7, jul: 7, august: 8, aug: 8, september: 9, sep: 9, sept: 9, october: 10, oct: 10, november: 11, nov: 11, december: 12, dec: 12 };
   var MONTH_RE = '(?:January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)';
   var WEEKDAYS = { sunday: 0, sun: 0, monday: 1, mon: 1, tuesday: 2, tue: 2, tues: 2, wednesday: 3, wed: 3, thursday: 4, thu: 4, thur: 4, thurs: 4, friday: 5, fri: 5, saturday: 6, sat: 6 };
@@ -28,7 +28,7 @@
     function flushFrac() { if (frac >= 0) { cur += frac; frac = -1; fscale = 1; } }
     for (var i = 0; i < ws.length; i++) {
       var w = ws[i];
-      if (w === 'and' || w === 'dollars' || w === 'dollar' || w === 'usd') continue;
+      if (w === 'and' || w === 'dollars' || w === 'dollar' || w === 'usd' || w === 'rupees' || w === 'rupee' || w === 'inr') continue;
       if (w === 'a' || w === 'an') { if (!cur && frac < 0) cur = 1; continue; }
       if (w === 'point') { if (frac < 0 && seen) { frac = 0; fscale = 1; } continue; }
       if (frac >= 0) {
@@ -39,6 +39,10 @@
       if (w === 'hundred') { cur = (cur || 1) * 100; seen = true; continue; }
       if (w === 'dozen') { cur = (cur || 1) * 12; seen = true; continue; }
       if (w === 'thousand') { tot += (cur || 1) * 1000; cur = 0; seen = true; continue; }
+      // Indian scale words (final audit, Dec 10): "two lakh" = 200,000,
+      // "one crore" = 10,000,000, "two lakh fifty thousand" = 250,000
+      if (/^(?:lakhs?|lacs?)$/.test(w)) { tot += (cur || 1) * 1e5; cur = 0; seen = true; continue; }
+      if (/^crores?$/.test(w)) { tot += (cur || 1) * 1e7; cur = 0; seen = true; continue; }
       if (w === 'million') { tot += (cur || 1) * 1000000; cur = 0; seen = true; continue; }
       if (w === 'billion') { tot += (cur || 1) * 1000000000; cur = 0; seen = true; continue; }
     }
@@ -93,7 +97,7 @@
   }
 
   /* ---------------- value formatting: a Copy fix adopts the DRAFT's format ---------------- */
-  var CUR_SYM = { USD: '$', EUR: '€', GBP: '£' };
+  var CUR_SYM = { USD: '$', EUR: '€', GBP: '£', INR: '₹' };
   var CUR_WORD = { USD: 'dollars', EUR: 'euros', GBP: 'pounds', INR: 'rupees' };
   function fmtGrouped(v, dec) {
     var neg = v < 0; if (neg) v = -v;
@@ -131,10 +135,32 @@
   }
   // Render the meeting value in the style of the draft fact it replaces:
   // "$800" -> "$8,000" · "800 dollars" -> "8,000 dollars" · "eight hundred" -> "eight thousand"
+  // Indian digit grouping: 2,00,000 / 1,50,00,000 (last three digits,
+  // then pairs) — a fix answers a draft in the grouping the draft uses
+  function fmtIndian(v, dec) {
+    var str = dec ? v.toFixed(dec) : String(Math.round(v * 100) / 100);
+    var parts = str.split('.'), ip = parts[0];
+    if (ip.length > 3) ip = ip.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ',') + ',' + ip.slice(-3);
+    parts[0] = ip;
+    return parts.join('.');
+  }
   function formatLike(draftRaw, mFact) {
     var v = mFact.value, d = draftRaw || '';
     if (/%/.test(d) || /\bpercent\b/i.test(d)) return fmtGrouped(v, /\.\d/.test(d) ? 2 : 0) + (/%/.test(d) ? '%' : ' percent');
-    var symM = d.match(/[$€£]/);
+    // the draft counted in an Indian scale ("3 lakh", "₹1.5 crore"):
+    // answer in that same scale ("2 lakh"), keeping any prefix marker
+    var scM = d.match(/^(.*?\d[\d,]*(?:\.\d+)?)\s*(lakhs?|lacs?|crores?)\b/i);
+    if (scM) {
+      var scale = /^crore/i.test(scM[2]) ? 1e7 : 1e5;
+      var pre = scM[1].match(/^\D*/)[0];
+      if (mFact.currency === 'INR' && /[$€£]/.test(pre)) pre = pre.replace(/[$€£]/, '₹');
+      var sv = Math.round(v / scale * 100) / 100;
+      return pre + String(sv) + d.slice(scM[1].length, scM.index + scM[0].length).replace(/^(\s*)\S+/, '$1' + scM[2]);
+    }
+    // Indian grouping when the draft already writes it (2,00,000), or
+    // writes a rupee amount with no Western millions grouping
+    var grp = (/\d,\d\d,\d{3}\b/.test(d) || (mFact.currency === 'INR' && /₹|\bRs\b|\bINR\b/.test(d) && !/\d,\d{3},\d{3}\b/.test(d))) ? fmtIndian : fmtGrouped;
+    var symM = d.match(/[$€£₹]/);
     if (!/\d/.test(d)) {
       var wm = d.match(/\b(dollars?|euros?|pounds?)\b/i);
       var base = numWords(v);
@@ -147,8 +173,8 @@
       return base;
     }
     if (symM) {
-      var sym = mFact.currency ? CUR_SYM[mFact.currency] : symM[0];
-      return sym + fmtGrouped(v, /\.\d/.test(d) ? 2 : 0);
+      var sym = mFact.currency ? (CUR_SYM[mFact.currency] || symM[0]) : symM[0];
+      return sym + grp(v, /\.\d/.test(d) ? 2 : 0);
     }
     var wordM = d.match(/\b(dollars?|euros?|pounds?|usd|eur|gbp)\b/i);
     if (wordM) {
@@ -162,7 +188,7 @@
       if (v === 1) w2 = w2.replace(/s$/, '');
       return fmtGrouped(v, /\.\d/.test(d) ? 2 : 0) + ' ' + w2;
     }
-    return d.indexOf(',') >= 0 || v >= 10000 ? fmtGrouped(v, /\.\d/.test(d) ? 2 : 0) : String(/\.\d/.test(d) ? v.toFixed(2) : Math.round(v));
+    return d.indexOf(',') >= 0 || v >= 10000 ? grp(v, /\.\d/.test(d) ? 2 : 0) : String(/\.\d/.test(d) ? v.toFixed(2) : Math.round(v));
   }
   function fixNumFor(dSent, dSpan, draftRaw, mFact, dFact) {
     if (!dSpan) return null;
@@ -194,8 +220,12 @@
     if (/\b(euros?|eur)\b/i.test(raw)) return 'EUR';
     if (/\b(pounds?|gbp)\b/i.test(raw)) return 'GBP';
     if (/\b(rupees?|inr)\b/i.test(raw)) return 'INR';
+    if (/\bRs\.?(?=\s?\d)/.test(raw)) return 'INR';
     var tail = s.slice(span[1], span[1] + 14).match(/^\s*(dollars?|euros?|pounds?|rupees?|usd|eur|gbp|inr)\b/i);
     if (tail) return /dol|usd/i.test(tail[1]) ? 'USD' : (/eur/i.test(tail[1]) ? 'EUR' : (/rup|inr/i.test(tail[1]) ? 'INR' : 'GBP'));
+    // lakh and crore are Indian number scales: with no other marker, an
+    // amount counted in them is rupees
+    if (/\b(?:lakhs?|lacs?|crores?)\b|\d\s?(?:L|Cr)\b/.test(raw)) return 'INR';
     return null;
   }
   var PERIOD_MAP = { month: 'month', monthly: 'month', mo: 'month', year: 'year', annually: 'year', yearly: 'year', annum: 'year', yr: 'year', week: 'week', weekly: 'week', quarter: 'quarter', quarterly: 'quarter', day: 'day', daily: 'day', night: 'night', nightly: 'night', hour: 'hour', hourly: 'hour', seat: 'seat', person: 'person', guest: 'guest', head: 'head', ticket: 'ticket' };
@@ -607,15 +637,17 @@
     work = masked.join('');
     // money: $ amounts (₹ is a currency symbol like the others: an
     // amount wearing it is INR and only ever compares against INR)
-    var reD = /[$€£₹]\s?\d[\d,]*(?:\.\d+)?(?:\s?(?:[kKmM]|bn)\b|\s+(?:thousand|million|billion)\b)?/g;
+    // "Rs 50,000" / "Rs. 2 lakh" are rupee amounts too, and an amount
+    // may carry an Indian scale ("₹2 lakh", "₹1.5 crore", "₹1.5L")
+    var reD = /(?:[$€£₹]|\bRs\.?(?=\s?\d))\s?\d[\d,]*(?:\.\d+)?(?:\s?(?:[kKmM]|bn)\b|\s+(?:thousand|million|billion)\b|\s*(?:lakhs?|lacs?|crores?|L|Cr)\b)?/g;
     while ((m = reD.exec(work))) { var v = amtValOf(m[0]); if (v !== null) { facts.money.push({ value: v, raw: s.slice(m.index, m.index + m[0].length), span: [m.index, m.index + m[0].length] }); mask(m.index, m.index + m[0].length); } }
     work = masked.join('');
     // money: ISO code prefix ("EUR 4,000", "USD 1.5 million")
-    var reISO = /\b(?:EUR|USD|GBP|INR)\s?\d[\d,]*(?:\.\d+)?(?:\s?(?:[kKmM]|bn)\b|\s+(?:thousand|million|billion)\b)?/gi;
+    var reISO = /\b(?:EUR|USD|GBP|INR)\s?\d[\d,]*(?:\.\d+)?(?:\s?(?:[kKmM]|bn)\b|\s+(?:thousand|million|billion|lakhs?|lacs?|crores?)\b)?/gi;
     while ((m = reISO.exec(work))) { var vI = amtValOf(m[0]); if (vI !== null) { facts.money.push({ value: vI, raw: s.slice(m.index, m.index + m[0].length), span: [m.index, m.index + m[0].length] }); mask(m.index, m.index + m[0].length); } }
     work = masked.join('');
     // money: digits + dollars/USD, digits with k suffix
-    var reDK = /\b\d[\d,]*(?:\.\d+)?\s?(?:[kKmM]|bn)?\s*(?:dollars?|USD|euros?|EUR|pounds?|GBP|rupees?|INR)\b/gi;
+    var reDK = /\b\d[\d,]*(?:\.\d+)?\s?(?:[kKmM]|bn|lakhs?|lacs?|crores?)?\s*(?:dollars?|USD|euros?|EUR|pounds?|GBP|rupees?|INR)\b/gi;
     while ((m = reDK.exec(work))) { var v2 = amtValOf(m[0]); if (v2 !== null) { facts.money.push({ value: v2, raw: s.slice(m.index, m.index + m[0].length), span: [m.index, m.index + m[0].length] }); mask(m.index, m.index + m[0].length); } }
     work = masked.join('');
     var reK = /\b\d[\d,]*(?:\.\d+)?[kK]\b/g;
@@ -634,7 +666,7 @@
     while ((m = reP.exec(work))) { facts.percent.push({ value: parseFloat(m[0].replace(/[^0-9.]/g, '')), raw: s.slice(m.index, m.index + m[0].length), span: [m.index, m.index + m[0].length] }); mask(m.index, m.index + m[0].length); }
     work = masked.join('');
     // digits with a magnitude word: "1.5 million", "2 billion" (+ symbol forms "1.5M", "2bn")
-    var reDM = /\b\d[\d,]*(?:\.\d+)?\s*(thousand|million|billion)\b/gi;
+    var reDM = /\b\d[\d,]*(?:\.\d+)?\s*(thousand|million|billion|lakhs?|lacs?|crores?)\b/gi;
     while ((m = reDM.exec(work))) {
       var dvv = amtValOf(m[0]);
       if (dvv === null) continue;
@@ -644,7 +676,9 @@
         facts.counts.push({ value: dvv, raw: s.slice(m.index, m.index + m[0].length), span: [m.index, m.index + m[0].length], noun: normNoun(dNounM[1]), nounRaw: dNounM[1] });
         mask(m.index, m.index + m[0].length); work = masked.join(''); continue;
       }
-      if (MONEY_CTX.test(s)) { facts.money.push({ value: dvv, raw: s.slice(m.index, m.index + m[0].length), span: [m.index, m.index + m[0].length] }); mask(m.index, m.index + m[0].length); work = masked.join(''); }
+      // "2 lakh" with no count noun after it is money: the Indian
+      // scale words are how amounts are spoken, not how things are counted
+      if (MONEY_CTX.test(s) || /lakh|lac|crore/i.test(m[1])) { facts.money.push({ value: dvv, raw: s.slice(m.index, m.index + m[0].length), span: [m.index, m.index + m[0].length] }); mask(m.index, m.index + m[0].length); work = masked.join(''); }
     }
     var reDM2 = /\b\d[\d,]*(?:\.\d+)?\s?(?:[Mm]\b|bn\b)/g;
     while ((m = reDM2.exec(work))) { var dv2 = amtValOf(m[0]); if (dv2 !== null && MONEY_CTX.test(s)) { facts.money.push({ value: dv2, raw: s.slice(m.index, m.index + m[0].length), span: [m.index, m.index + m[0].length] }); mask(m.index, m.index + m[0].length); work = masked.join(''); } }
@@ -652,7 +686,12 @@
     var reW = new RegExp('\\b' + NUMWORD + '(?![A-Za-z])(?:[-\\s]+' + NUMWORD + '(?![A-Za-z]))*', 'gi');
     while ((m = reW.exec(work))) {
       var rawW = m[0];
-      if (!/\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|dozen|point)\b/i.test(rawW)) continue;
+      // NUMWORD admits "and" so "two hundred and fifty" holds together;
+      // a run that merely STARTS with it ("designers and five revisions")
+      // must not carry it into the quote
+      var andLead = rawW.match(/^and(?:[-\s]+)/i);
+      if (andLead && rawW.length > andLead[0].length) { m.index += andLead[0].length; rawW = rawW.slice(andLead[0].length); }
+      if (!/\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|lakhs?|lacs?|crores?|million|billion|dozen|point)\b/i.test(rawW)) continue;
       var val = wordVal(rawW);
       if (val === null) continue;
       var cVal = compressedVal(rawW);
@@ -782,6 +821,25 @@
       if (/^\d{1,3}(?:\.\d{3})+$/.test(m[0])) num = parseInt(m[0].replace(/\./g, ''), 10);
       facts.counts.push({ value: num, raw: s.slice(m.index, m.index + m[0].length), span: [m.index, m.index + m[0].length], noun: normNoun(noun), nounRaw: noun });
     }
+    // label-form counts: a whole line "Revisions: 3" / "Designers - two"
+    // states a count with the noun BEFORE the number. The noun-after
+    // passes above never see it, so a draft written as a summary list
+    // dropped every count it carried (final audit, Dec 10). Only a
+    // plural label, only a small whole number, and only when the line
+    // is nothing but label and number.
+    (function () {
+      var lm = s.match(new RegExp('^\\s*((?:[A-Za-z]+\\s+){0,2}([A-Za-z]{3,}s))\\s*[:\\-–—]\\s*(\\d{1,4}|' + NUMWORD + '(?:[-\\s]+' + NUMWORD + ')*)\\s*[.]?\\s*$', 'i'));
+      if (!lm) return;
+      var nounL = lm[2], lowL = nounL.toLowerCase();
+      if (STOP[lowL] || COUNT_ADJ[lowL] || MONTHS[lowL] || WEEKDAYS[lowL] !== undefined) return;
+      var numTxt = lm[3], valL = /^\d+$/.test(numTxt) ? parseInt(numTxt, 10) : wordVal(numTxt);
+      if (valL === null || !(valL >= 0)) return;
+      var nStart = s.lastIndexOf(numTxt);
+      var nSpan = [nStart, nStart + numTxt.length];
+      if (facts.money.concat(facts.percent, facts.counts, facts.dates).some(function (f) { return f.span[0] < nSpan[1] && nSpan[0] < f.span[1]; })) return;
+      facts.counts.push({ value: valL, raw: numTxt, span: nSpan, noun: normNoun(nounL), nounRaw: nounL, labelForm: true });
+      mask(nSpan[0], nSpan[1]); work = masked.join('');
+    })();
     // bare digit numbers of money-like size ("the total is 8000") -> money
     var usedSpans = [];
     facts.money.forEach(function (f) { usedSpans.push(f.span); });
@@ -970,18 +1028,22 @@
     return facts;
   }
   function amtValOf(t) {
-    t = t.trim().replace(/^(?:EUR|USD|GBP)\s*/i, '');
+    // rupee markers come off like the others: an "INR 2,00,000" or a
+    // "Rs 50,000" used to parse as nothing (final audit, Dec 10)
+    t = t.trim().replace(/^(?:EUR|USD|GBP|INR)\s*/i, '').replace(/^Rs\.?\s*/, '₹');
     // a trailing currency word comes off first, so a magnitude suffix in
     // front of it ("18.5k dollars") is seen by the suffix rules below
-    t = t.replace(/\s*(?:dollars?|euros?|pounds?|usd|eur|gbp)\s*$/i, '');
-    if (/^[$€£]/.test(t) || /^\d/.test(t)) {
+    t = t.replace(/\s*(?:dollars?|euros?|pounds?|rupees?|usd|eur|gbp|inr)\s*$/i, '');
+    if (/^[$€£₹]/.test(t) || /^\d/.test(t)) {
       var mult = 1;
-      var wm = t.match(/(thousand|million|billion)\s*$/i);
-      if (wm) mult = wm[1].toLowerCase() === 'thousand' ? 1e3 : (wm[1].toLowerCase() === 'million' ? 1e6 : 1e9);
+      var wm = t.match(/(thousand|million|billion|lakhs?|lacs?|crores?)\s*$/i);
+      if (wm) { var wl = wm[1].toLowerCase(); mult = wl === 'thousand' ? 1e3 : (wl === 'million' ? 1e6 : (wl === 'billion' ? 1e9 : (/^crore/.test(wl) ? 1e7 : 1e5))); }
+      else if (/\dCr\s*$/.test(t.replace(/\s+/g, ''))) mult = 1e7;
+      else if (/\dL\s*$/.test(t.replace(/\s+/g, ''))) mult = 1e5;
       else if (/bn\s*$/i.test(t)) mult = 1e9;
       else if (/[kK]\s*$/.test(t)) mult = 1e3;
       else if (/[mM]\s*$/.test(t)) mult = 1e6;
-      var n = parseFloat(t.replace(/[$€£,\s]/g, '').replace(/(thousand|million|billion|bn|eur|usd|gbp|[kKmM])$/i, ''));
+      var n = parseFloat(t.replace(/[$€£₹,\s]/g, '').replace(/(thousand|million|billion|lakhs?|lacs?|crores?|bn|eur|usd|gbp|Cr|L|[kKmM])$/i, ''));
       if (isNaN(n)) return null;
       return n * mult;
     }
@@ -1015,7 +1077,17 @@
     return samePerson(a.name, b.name);
   }
   function buildSentences(text) {
-    return parseLines(text).map(function (s, i) {
+    var lines = parseLines(text), talkers = {};
+    lines.forEach(function (l) { if (l.speaker && /[A-Za-z]{2}/.test(l.text.replace(/^\s*(?:\d{1,4})\s*$/, ''))) talkers[l.speaker.toLowerCase()] = 1; });
+    return lines.map(function (s, i) {
+      // a summary line "Revisions: 3" is read by the line parser as a
+      // speaker called "Revisions" saying "3". A plural label whose whole
+      // "turn" is a bare number is a label-form count, not a person:
+      // rejoin it so extractFacts sees the label and the number together
+      if (s.speaker && !talkers[s.speaker.toLowerCase()] && /^[A-Za-z]+(?:\s+[A-Za-z]+){0,2}$/.test(s.speaker) && /[a-z]{2}s$/i.test(s.speaker)
+        && new RegExp('^\\s*(?:\\d{1,4}|' + NUMWORD + '(?:[-\\s]+' + NUMWORD + ')*)\\s*\\.?\\s*$', 'i').test(s.text)) {
+        s = { text: s.speaker + ': ' + s.text, timestamp: s.timestamp, speaker: null };
+      }
       var facts = extractFacts(s.text);
       // a speaker label + first-person commitment IS an owner fact ("Raj: I will send ...")
       if (s.speaker && !ROLE_STOP[s.speaker.toLowerCase()] && !/^speaker\b/i.test(s.speaker)
@@ -1655,7 +1727,11 @@
         var cDiff = mf.currency && mFact.currency && mf.currency !== mFact.currency;
         var pDiff = mf.period && mFact.period && mf.period !== mFact.period;
         if (cDiff || pDiff) {
-          addFlag({ type: 'Amount', currencyOnly: !!(cDiff && !pDiff), beta: false, confidence: conf, draftIndex: d.index, draftSentence: d.text, draftSpan: fullSpanOf(mf), draftFactText: fullRawOf(d.text, mf), meetingSentence: ms.text, meetingSpan: fullSpanOf(mFact), meetingFactText: fullRawOf(ms.text, mFact), timestamp: ms.timestamp, fix: fixFor(d.text, fullSpanOf(mf), formatLike(fullRawOf(d.text, mf), mFact) + (pDiff ? ' ' + mFact.periodRaw : '')) });
+          addFlag({ type: 'Amount', currencyOnly: !!(cDiff && !pDiff), beta: false, confidence: conf, draftIndex: d.index, draftSentence: d.text, draftSpan: fullSpanOf(mf), draftFactText: fullRawOf(d.text, mf), meetingSentence: ms.text, meetingSpan: fullSpanOf(mFact), meetingFactText: fullRawOf(ms.text, mFact), timestamp: ms.timestamp, fix: pDiff ? fixFor(d.text, fullSpanOf(mf), formatLike(fullRawOf(d.text, mf), mFact) + ' ' + mFact.periodRaw)
+            // currency-only: swap the amount itself and keep the draft's
+            // own billing period ("$3,200 a month" -> "£3,200 a month");
+            // rewriting the full span dropped "a month" from the fix
+            : fixFor(d.text, mf.span, formatLike(mf.raw, mFact)) });
         }
         return;
       }
@@ -1851,6 +1927,15 @@
         if (g.f.day !== undefined || e.f.day !== undefined || g.f.month !== undefined || e.f.month !== undefined) return sameDate(g.f, e.f);
         return false;
       }
+      // two money mentions in explicitly DIFFERENT currencies are never
+      // stages of one negotiation (final audit, Dec 10): "the retainer
+      // is £3,200 a month" followed by "the budget is between $10k and
+      // $12k" chained the retainer onto the budget, marked £3,200
+      // superseded, and the draft's "$3,200 a month" was then accused
+      // against the dollar budget — while the real error (£ said, $
+      // written) went unreported. A currency is part of an item's
+      // identity, exactly as it already is for restatement joining.
+      function currencyClash(a, b) { return !!(a.f.currency && b.f.currency && a.f.currency !== b.f.currency); }
       entries.forEach(function (e) {
         var placed = false;
         // a mention whose value already appears in a chain restates or
@@ -1904,6 +1989,7 @@
           if (last.s.index === e.s.index) continue;
           if (idTier(e.ids || e.s.ids, last.ids || last.s.ids) === 0) continue;
           if (!descCompatible(e.desc, last.desc)) continue;
+          if (currencyClash(e, last)) continue;
           compat.push(ch);
         }
         if (!placed && compat.length) {
@@ -2897,7 +2983,22 @@
               var cFin = supersededCounts[cs2.index + ':' + cs2.facts.counts.indexOf(same[six])];
               if (cFin) { cm2 = cFin.f; cm2s = cFin.s; break; }
             }
-            addFlag({ type: 'Quantity', beta: false, confidence: confOf(cands[cix].sc), draftIndex: d.index, draftSentence: d.text, draftSpan: cf.span, draftFactText: cf.raw + ' ' + (cf.nounRaw || cf.noun), meetingSentence: cm2s.text, meetingSpan: cm2.span, meetingFactText: cm2.raw + ' ' + (cm2.nounRaw || cm2.noun), timestamp: cm2s.timestamp, fix: fixNumFor(d.text, cf.span, cf.raw, cm2, cf) });
+            // severity rule (final audit, Dec 10): a stated count that the
+            // draft contradicts is a confirmed mismatch, not a "worth a
+            // look" — "5 revisions" said vs "3 revisions" written, "two
+            // designers" vs "3 designers". The context score only decides
+            // severity when the meeting gives this item more than one
+            // standing count (a real choice of counterpart); with a single
+            // operative value for the noun the contradiction is explicit.
+            // The finalise() caps (negotiated, questions, later mentions)
+            // still demote afterwards, exactly as for any other High.
+            var cntVals = {};
+            (countEntriesByNoun[cf.noun] || []).forEach(function (g) {
+              if (supersededCounts[g.s.index + ':' + g.fi] || g.history || g.rejected || g.conditional || g.retired || g.example) return;
+              cntVals[g.f.value] = 1;
+            });
+            var cntConf = Object.keys(cntVals).length === 1 ? 'High' : confOf(cands[cix].sc);
+            addFlag({ type: 'Quantity', beta: false, confidence: cntConf, draftIndex: d.index, draftSentence: d.text, draftSpan: cf.span, draftFactText: cf.raw + ' ' + (cf.nounRaw || cf.noun), meetingSentence: cm2s.text, meetingSpan: cm2.span, meetingFactText: cm2.raw + ' ' + (cm2.nounRaw || cm2.noun), timestamp: cm2s.timestamp, fix: fixNumFor(d.text, cf.span, cf.raw, cm2, cf) });
             return;
           }
         });
