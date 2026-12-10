@@ -86,6 +86,23 @@ for (const c of spec.cases) {
       ok('jp-29 Name High (I -> Priya, reverse)', F.some(f => f.type === 'Name' && f.confidence === 'High' && f.draftFactText === 'Priya' && f.meetingFactText === 'I'), dump); break;
     case 'jp-30':
       ok('jp-30 Name High (Priya -> I\'ll)', F.some(f => f.type === 'Name' && f.confidence === 'High' && f.draftFactText === 'I' && f.meetingFactText === 'Priya'), dump); break;
+    // jp-36..44 (Dec 10): the currency/range severity family. Amounts in
+    // different currencies are never value-compared; words and digits
+    // in the same currency are the same amount; a written value outside
+    // a range the meeting explicitly stated is a confirmed mismatch
+    // (High), inside it is silent; stated counts contradict at High.
+    case 'jp-37':
+      ok('jp-37 Amount High (outside stated range, "to" form)', has('Amount', 'High'), dump); break;
+    case 'jp-39':
+      ok('jp-39 Amount High (outside stated range, hyphen form)', has('Amount', 'High'), dump); break;
+    case 'jp-40':
+      ok('jp-40 Quantity High (2 designers vs 3 stated)', has('Quantity', 'High'), dump); break;
+    case 'jp-41':
+      ok('jp-41 Amount High (range stated in words)', has('Amount', 'High'), dump); break;
+    case 'jp-42':
+      ok('jp-42 Amount High (₹18,000 vs ₹15,000 stays caught)', has('Amount', 'High'), dump); break;
+    case 'jp-43':
+      ok('jp-43 no High across currencies (same number, € vs ₹)', F.every(f => f.confidence !== 'High'), dump); break;
     default:
       if (c.expect === 'none') ok(c.id + ' none', F.length === 0, dump);
       else ok(c.id + ' (unmapped expectation)', false, c.expect);

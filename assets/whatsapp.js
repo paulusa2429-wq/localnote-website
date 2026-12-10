@@ -677,11 +677,30 @@
       if (!cf.period || !df.period || cf.period !== df.period) return null;
       return c;
     }
+    var dateChains = chains.filter(function (c) { return c.kind === 'date'; });
+    var docDates = facts.filter(function (f) { return f.kind === 'date'; });
+    /* Single-date pairing, the date mirror of singleAmountChain: date
+       chains are keyed by role (a deadline never pairs with a payment
+       date), but when the chat holds exactly ONE date and the document
+       exactly ONE, they are the same date being discussed however the
+       two sides labelled it — "I need them by 20 December" in the chat
+       and "Delivery date: 28 December" on the invoice are one deadline.
+       Without this, a moved delivery date was never compared at all
+       and surfaced only as an unmatched value (a soft mention) while
+       the quantity beside it flagged as a confirmed mismatch. */
+    function singleDateChain(df) {
+      if (df.kind !== 'date' || docDates.length !== 1 || dateChains.length !== 1) return null;
+      return dateChains[0];
+    }
     facts.forEach(function (df) {
       var matching = chains.filter(function (c) { return chainKeyMatch(c, df); });
       if (!matching.length) {
         var sole = singleAmountChain(df);
         if (sole) matching = [sole];
+      }
+      if (!matching.length) {
+        var soleDate = singleDateChain(df);
+        if (soleDate) matching = [soleDate];
       }
       if (!matching.length) return;
       /* The latest ACCEPTED value is the authority. If any matching chain

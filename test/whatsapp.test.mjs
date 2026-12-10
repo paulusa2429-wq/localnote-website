@@ -184,5 +184,39 @@ const chat = (lines) => lines.join('\n');
   ok('GP5 firm reminder', msg.includes('following up on the invoice for ₹40,000, as agreed on 2026-11-12 at 10:02') && msg.includes('Please confirm the payment date.'), msg);
 }
 
+/* WB33 (JP, Dec 10): the concepts case — the client asked for 3 concepts
+   by 20 December, the freelancer's "Done" accepted both, and the invoice
+   moved both. BOTH are confirmed mismatches (High, agreed), and the fee
+   that was also accepted stays caught at High. */
+{
+  const c = chat([A + 'Please make 3 concepts for the logo. I need them by 20 December. Fee ₹18,000.', B + 'Done']);
+  const r = W.check(c, 'Invoice: 2 concepts delivered. Payment due 28 December. Total ₹15,000.', { dateOrder: 'DMY' });
+  const byType = {}; r.flags.forEach(f => { byType[f.type] = f; });
+  ok('WB33 concepts: quantity High/agreed', !!byType.quantity && byType.quantity.confidence === 'High' && byType.quantity.state === 'agreed', JSON.stringify(r.flags));
+  ok('WB33 concepts: date High/agreed', !!byType.date && byType.date.confidence === 'High' && byType.date.state === 'agreed', JSON.stringify(r.flags));
+  ok('WB33 concepts: amount High/agreed (₹18,000 vs ₹15,000)', !!byType.amount && byType.amount.confidence === 'High' && byType.amount.state === 'agreed', JSON.stringify(r.flags));
+}
+/* WB34 (JP, Dec 10): the same case with the invoice in labelled lines —
+   "Delivery date: 28 December" carries the deadline role while the chat
+   date carries none; with exactly one date on each side they are the
+   same deadline and the move flags High (before the fix the date was
+   never compared at all, only listed as unmatched). */
+{
+  const c = chat([A + 'Please make 3 concepts for the logo. I need them by 20 December.', B + 'Done']);
+  const r = W.check(c, 'Invoice\nConcepts: 2\nDelivery date: 28 December\nAmount: ₹15,000', { dateOrder: 'DMY' });
+  const dateFlag = r.flags.find(f => f.type === 'date');
+  ok('WB34 labelled invoice lines: date High/agreed', !!dateFlag && dateFlag.confidence === 'High' && dateFlag.state === 'agreed', JSON.stringify(r.flags));
+  ok('WB34 labelled invoice lines: quantity High/agreed', r.flags.some(f => f.type === 'quantity' && f.confidence === 'High' && f.state === 'agreed'), JSON.stringify(r.flags));
+}
+/* WB35 (JP, Dec 10): ordinal and numeric invoice dates pair with the
+   agreed date the same way ("28th December", "28/12") */
+{
+  const c = chat([A + 'Please make 3 concepts by 20 December.', B + 'Done']);
+  const r1 = W.check(c, 'Invoice: 2 concepts, delivery by 28th December.', { dateOrder: 'DMY' });
+  ok('WB35 ordinal date High/agreed', r1.flags.some(f => f.type === 'date' && f.confidence === 'High' && f.state === 'agreed'), JSON.stringify(r1.flags));
+  const r2 = W.check(c, 'Invoice: 2 concepts, delivery 28/12.', { dateOrder: 'DMY' });
+  ok('WB35 numeric date High/agreed', r2.flags.some(f => f.type === 'date' && f.confidence === 'High' && f.state === 'agreed'), JSON.stringify(r2.flags));
+}
+
 console.log(fails ? `\n${fails} FAILURES` : '\nALL WHATSAPP ENGINE TESTS PASS');
 process.exit(fails ? 1 : 0);

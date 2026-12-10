@@ -23,7 +23,7 @@
   var chatEl = $('waChat'), docEl = $('waDoc');
   if (!chatEl || !docEl) return;
 
-  function setMsg(t) { var m = $('waMsg'); if (m) m.textContent = t || ''; }
+  function setMsg(t, isError) { var m = $('waMsg'); if (m) { m.textContent = t || ''; m.classList.toggle('err', !!isError); } }
 
   function refreshChatMeta() {
     var text = chatEl.value;
@@ -73,18 +73,18 @@
     file.arrayBuffer().then(function (buf) {
       return W.readChatFile(file.name, new Uint8Array(buf));
     }).then(function (r) {
-      if (!r.ok) { setMsg("That file couldn't be read as a chat export."); return; }
+      if (!r.ok) { setMsg("That file couldn't be read as a chat export.", true); return; }
       chatEl.value = r.text; state.dateOrder = null; refreshChatMeta(); setMsg('');
-    }).catch(function () { setMsg("That file couldn't be read."); });
+    }).catch(function () { setMsg("That file couldn't be read.", true); });
   }
   function loadDocFile(file) {
     if (!file) return;
     file.arrayBuffer().then(function (buf) {
       return W.readDocFile(file.name, new Uint8Array(buf));
     }).then(function (r) {
-      if (!r.ok) { setMsg("That document couldn't be read. Paste the text instead."); return; }
+      if (!r.ok) { setMsg("That document couldn't be read. Paste the text instead.", true); return; }
       docEl.value = r.text; $('waDocCount').textContent = words(r.text) + ' words'; setMsg('');
-    }).catch(function () { setMsg("That document couldn't be read. Paste the text instead."); });
+    }).catch(function () { setMsg("That document couldn't be read. Paste the text instead.", true); });
   }
   $('waChatFile').addEventListener('change', function () { loadChatFile(this.files[0]); this.value = ''; });
   $('waDocFile').addEventListener('change', function () { loadDocFile(this.files[0]); this.value = ''; });
@@ -252,12 +252,12 @@
   $('waCheckBtn').addEventListener('click', function () {
     setMsg('');
     var chatText = chatEl.value, docText = docEl.value;
-    if (!chatText.trim() || !docText.trim()) { setMsg('Paste what was said and what you wrote, then press Check.'); if (!chatText.trim()) chatEl.focus(); else docEl.focus(); return; }
+    if (!chatText.trim() || !docText.trim()) { setMsg('Paste what was said and what you wrote, then press Check.', true); if (!chatText.trim()) chatEl.focus(); else docEl.focus(); return; }
     if (!state.parsed) refreshChatMeta();
     var r = W.check(chatText, docText, { parsed: state.parsed, client: state.client, dateOrder: state.dateOrder || undefined });
     if (!r.ok) {
-      if (r.error === 'tooLong') { setMsg('That chat is very long. Export a shorter date range and try again.'); return; }
-      setMsg("This doesn't look like a WhatsApp chat export"); return;
+      if (r.error === 'tooLong') { setMsg('That chat is very long. Export a shorter date range and try again.', true); return; }
+      setMsg("This doesn't look like a WhatsApp chat export", true); return;
     }
     var waSrc = state.sampleUsed ? 'example' : 'own';
     gc('wa_check_run');
@@ -279,7 +279,7 @@
     var un = unmatchedOf(r);
     var pHighs = r.flags.filter(function (f) { return f.confidence === 'High'; });
     var pLows = r.flags.filter(function (f) { return f.confidence === 'Low'; });
-    if (pHighs.length) html += '<p><b>' + pHighs.length + (pHighs.length === 1 ? ' mismatch' : ' mismatches') + ' found.</b></p>';
+    if (pHighs.length) html += '<p><b>' + pHighs.length + (pHighs.length === 1 ? ' mismatch' : ' mismatches') + (pLows.length ? ' &middot; ' + pLows.length + ' worth a look.</b></p>' : ' found.</b></p>');
     else if (pLows.length) html += '<p><b>' + pLows.length + (pLows.length === 1 ? ' thing' : ' things') + ' worth a look.</b> No confirmed mismatches.</p>';
     if (!r.flags.length && !un) html += '<p>No mismatches found.</p>';
     if (!r.flags.length && un) html += '<p>No mismatches in the values that could be matched.</p>';

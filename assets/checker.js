@@ -94,7 +94,7 @@
 
   /* ---------------- value formatting: a Copy fix adopts the DRAFT's format ---------------- */
   var CUR_SYM = { USD: '$', EUR: '€', GBP: '£' };
-  var CUR_WORD = { USD: 'dollars', EUR: 'euros', GBP: 'pounds' };
+  var CUR_WORD = { USD: 'dollars', EUR: 'euros', GBP: 'pounds', INR: 'rupees' };
   function fmtGrouped(v, dec) {
     var neg = v < 0; if (neg) v = -v;
     var str = dec ? v.toFixed(dec) : String(Math.round(v * 100) / 100);
@@ -188,13 +188,14 @@
 
   /* ---------------- money context: currency + billing period ---------------- */
   function currencyOf(raw, s, span) {
-    var sym = raw.match(/[$€£]/);
-    if (sym) return sym[0] === '$' ? 'USD' : (sym[0] === '€' ? 'EUR' : 'GBP');
+    var sym = raw.match(/[$€£₹]/);
+    if (sym) return sym[0] === '$' ? 'USD' : (sym[0] === '€' ? 'EUR' : (sym[0] === '₹' ? 'INR' : 'GBP'));
     if (/\b(dollars?|usd)\b/i.test(raw)) return 'USD';
     if (/\b(euros?|eur)\b/i.test(raw)) return 'EUR';
     if (/\b(pounds?|gbp)\b/i.test(raw)) return 'GBP';
-    var tail = s.slice(span[1], span[1] + 14).match(/^\s*(dollars?|euros?|pounds?|usd|eur|gbp)\b/i);
-    if (tail) return /dol|usd/i.test(tail[1]) ? 'USD' : (/eur/i.test(tail[1]) ? 'EUR' : 'GBP');
+    if (/\b(rupees?|inr)\b/i.test(raw)) return 'INR';
+    var tail = s.slice(span[1], span[1] + 14).match(/^\s*(dollars?|euros?|pounds?|rupees?|usd|eur|gbp|inr)\b/i);
+    if (tail) return /dol|usd/i.test(tail[1]) ? 'USD' : (/eur/i.test(tail[1]) ? 'EUR' : (/rup|inr/i.test(tail[1]) ? 'INR' : 'GBP'));
     return null;
   }
   var PERIOD_MAP = { month: 'month', monthly: 'month', mo: 'month', year: 'year', annually: 'year', yearly: 'year', annum: 'year', yr: 'year', week: 'week', weekly: 'week', quarter: 'quarter', quarterly: 'quarter', day: 'day', daily: 'day', night: 'night', nightly: 'night', hour: 'hour', hourly: 'hour', seat: 'seat', person: 'person', guest: 'guest', head: 'head', ticket: 'ticket' };
@@ -604,16 +605,17 @@
     var reEUcd = /(?:€|\bEUR)\s?\d+,\d{1,2}\b(?!\d)/gi;
     while ((m = reEUcd.exec(work))) euPush(m, parseFloat(m[0].replace(/€/g, '').replace(/^\s*EUR/i, '').replace(',', '.')));
     work = masked.join('');
-    // money: $ amounts
-    var reD = /[$€£]\s?\d[\d,]*(?:\.\d+)?(?:\s?(?:[kKmM]|bn)\b|\s+(?:thousand|million|billion)\b)?/g;
+    // money: $ amounts (₹ is a currency symbol like the others: an
+    // amount wearing it is INR and only ever compares against INR)
+    var reD = /[$€£₹]\s?\d[\d,]*(?:\.\d+)?(?:\s?(?:[kKmM]|bn)\b|\s+(?:thousand|million|billion)\b)?/g;
     while ((m = reD.exec(work))) { var v = amtValOf(m[0]); if (v !== null) { facts.money.push({ value: v, raw: s.slice(m.index, m.index + m[0].length), span: [m.index, m.index + m[0].length] }); mask(m.index, m.index + m[0].length); } }
     work = masked.join('');
     // money: ISO code prefix ("EUR 4,000", "USD 1.5 million")
-    var reISO = /\b(?:EUR|USD|GBP)\s?\d[\d,]*(?:\.\d+)?(?:\s?(?:[kKmM]|bn)\b|\s+(?:thousand|million|billion)\b)?/gi;
+    var reISO = /\b(?:EUR|USD|GBP|INR)\s?\d[\d,]*(?:\.\d+)?(?:\s?(?:[kKmM]|bn)\b|\s+(?:thousand|million|billion)\b)?/gi;
     while ((m = reISO.exec(work))) { var vI = amtValOf(m[0]); if (vI !== null) { facts.money.push({ value: vI, raw: s.slice(m.index, m.index + m[0].length), span: [m.index, m.index + m[0].length] }); mask(m.index, m.index + m[0].length); } }
     work = masked.join('');
     // money: digits + dollars/USD, digits with k suffix
-    var reDK = /\b\d[\d,]*(?:\.\d+)?\s?(?:[kKmM]|bn)?\s*(?:dollars?|USD|euros?|EUR|pounds?|GBP)\b/gi;
+    var reDK = /\b\d[\d,]*(?:\.\d+)?\s?(?:[kKmM]|bn)?\s*(?:dollars?|USD|euros?|EUR|pounds?|GBP|rupees?|INR)\b/gi;
     while ((m = reDK.exec(work))) { var v2 = amtValOf(m[0]); if (v2 !== null) { facts.money.push({ value: v2, raw: s.slice(m.index, m.index + m[0].length), span: [m.index, m.index + m[0].length] }); mask(m.index, m.index + m[0].length); } }
     work = masked.join('');
     var reK = /\b\d[\d,]*(?:\.\d+)?[kK]\b/g;
@@ -657,10 +659,39 @@
       if (!/\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)\b/i.test(rawW)
         && !/(?:^|\s)(a|an)\s$/i.test(work.slice(0, m.index))) continue; // bare fragment: "thousand" with no number attached
       var after = work.slice(m.index + rawW.length, m.index + rawW.length + 30);
-      var afterM = after.match(/^\s*(dollars?|USD|euros?|EUR|pounds?|GBP|%|percent|per cent)\b/i);
+      var afterM = after.match(/^\s*(dollars?|USD|euros?|EUR|pounds?|GBP|rupees?|INR|%|percent|per cent)\b/i);
+      if (afterM && /dollars?|USD|euros?|EUR|pounds?|GBP|rupees?|INR/i.test(afterM[1])) {
+        // a stated range in words: "between four thousand and five
+        // thousand euros" is the two ends of ONE range, not a sum —
+        // read as a single number it becomes 9,000 and accuses a
+        // correct draft (or clears a wrong one). Split it into its
+        // two ends here and let the range-merge pass below join them
+        // into one range fact. Only under a "between"/"from" lead-in:
+        // without one, "X and Y" keeps its ordinary sum reading.
+        var leadW = work.slice(Math.max(0, m.index - 12), m.index);
+        var partsW = rawW.split(/\s+and\s+/i);
+        if (partsW.length === 2 && /\b(?:between|from)\s*$/i.test(leadW)) {
+          var magW = /^(?:hundred|thousand|million|billion)$/i;
+          var lastTokW = function (p) { var ws = p.trim().split(/[\s-]+/); return ws[ws.length - 1]; };
+          if (magW.test(lastTokW(partsW[0])) && magW.test(lastTokW(partsW[1]))) {
+            var vA = wordVal(partsW[0]), vB = wordVal(partsW[1]);
+            if (vA !== null && vB !== null) {
+              var lowW = rawW.toLowerCase();
+              var iA = lowW.indexOf(partsW[0].toLowerCase());
+              var iB = lowW.indexOf(partsW[1].toLowerCase(), iA + partsW[0].length);
+              if (iA >= 0 && iB > iA) {
+                var fullW = [m.index, m.index + rawW.length + afterM[0].length];
+                facts.money.push({ value: vA, raw: s.slice(m.index + iA, m.index + iA + partsW[0].length), span: [m.index + iA, m.index + iA + partsW[0].length] });
+                facts.money.push({ value: vB, raw: s.slice(m.index + iB, fullW[1]), span: [m.index + iB, fullW[1]] });
+                mask(fullW[0], fullW[1]); work = masked.join(''); continue;
+              }
+            }
+          }
+        }
+      }
       if (afterM) {
         var full = [m.index, m.index + rawW.length + afterM[0].length];
-        if (/dollars?|USD|euros?|EUR|pounds?|GBP/i.test(afterM[1])) facts.money.push({ value: cVal !== null ? cVal : val, raw: s.slice(full[0], full[1]), span: full });
+        if (/dollars?|USD|euros?|EUR|pounds?|GBP|rupees?|INR/i.test(afterM[1])) facts.money.push({ value: cVal !== null ? cVal : val, raw: s.slice(full[0], full[1]), span: full });
         else facts.percent.push({ value: val, raw: s.slice(full[0], full[1]), span: full });
         mask(full[0], full[1]); work = masked.join(''); continue;
       }
@@ -1604,7 +1635,15 @@
         var rRatio = Math.max(mf.value, nearEnd) / Math.max(1, Math.min(mf.value, nearEnd));
         var rangeFix = (!curClash && rRatio < 10 && !(mf.period && mFact.period && mf.period !== mFact.period))
           ? fixFor(d.text, mf.span, mFact.raw) : null;
-        addFlag({ type: 'Amount', beta: false, confidence: conf, draftIndex: d.index, draftSentence: d.text, draftSpan: mf.span, draftFactText: mf.raw, meetingSentence: ms.text, meetingSpan: mFact.span, meetingFactText: mFact.raw, timestamp: ms.timestamp, fix: rangeFix });
+        // severity rule (JP, Dec 10): a written value outside a range
+        // the meeting explicitly stated contradicts a stated bound —
+        // that is a confirmed mismatch, not a "worth a look", however
+        // few words the two sentences happen to share. The pairing
+        // score only governs WHICH fact is the counterpart; once this
+        // range was picked, the bound itself is explicit. forceLow
+        // (the tentative multi-fact fallback) still holds it Low.
+        var rangeConf = (!forceLow && !curClash) ? 'High' : conf;
+        addFlag({ type: 'Amount', beta: false, confidence: rangeConf, draftIndex: d.index, draftSentence: d.text, draftSpan: mf.span, draftFactText: mf.raw, meetingSentence: ms.text, meetingSpan: mFact.span, meetingFactText: mFact.raw, timestamp: ms.timestamp, fix: rangeFix });
         return;
       }
       // the draft states the range and the meeting's single value sits
@@ -3381,8 +3420,12 @@
       });
     });
     // speaker turns (contiguous runs of one speaker) that contain a compared sentence
+    // a new timestamped line is a new utterance, not the same breath:
+    // a transcript line stamped minutes later does not make its amounts
+    // part of the earlier line's conversation for Tier-2 purposes (an
+    // unrelated euro line elsewhere in the call is not a dropped fee)
     var blockId = [], blk = 0;
-    meeting.forEach(function (ms, i) { if (i > 0 && (ms.speaker || null) !== (meeting[i - 1].speaker || null)) blk++; blockId[i] = blk; });
+    meeting.forEach(function (ms, i) { if (i > 0 && ((ms.speaker || null) !== (meeting[i - 1].speaker || null) || (ms.timestamp && meeting[i - 1].timestamp && ms.timestamp !== meeting[i - 1].timestamp))) blk++; blockId[i] = blk; });
     var matchedBlocks = {};
     meeting.forEach(function (ms) { if (matchedMs[ms.index] && ms.speaker) matchedBlocks[blockId[ms.index]] = 1; });
     var anchorFeeKeys = {};
