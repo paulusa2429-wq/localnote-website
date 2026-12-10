@@ -14,6 +14,8 @@
      W1  WhatsApp: "Done, 3 concepts by 20 December" did not count as
          accepting what the other side offered, so 2 vs 3 concepts and
          28 vs 20 December were not red flags
+     A4  same number, different currency is High even after small talk
+         ("Me: Ok." turn), matching jp-18/jp-43 in JP's battery
      I1  invite forms: an optional product-updates box, unticked, whose
          value travels with the request
    Run: node test/audit-dec10.test.cjs -> exit 0 only if all pass. */
@@ -45,6 +47,13 @@ const find = (r, type, mt, dt) => r.flags.find(f => f.type === type && (mt === u
   ok('A1 lakh setup is not flagged', !r.flags.some(f => /lakh|2,00,000/.test((f.meetingFactText || '') + (f.draftFactText || ''))), dump(r));
   ok('A1 $11,000 inside the $10k-$12k budget is not flagged', !r.flags.some(f => /11,000|10k|12k/.test((f.meetingFactText || '') + (f.draftFactText || ''))), dump(r));
   ok('A1 exactly one flag', r.flags.length === 1, dump(r));
+}
+
+/* ---- A4: currency-only change is High in a dialogue too ---- */
+{
+  const r = C.check('Client: The budget is €18,000.\nMe: Ok.', 'The budget is ₹18,000.');
+  const f = r.flags.find(x => x.currencyOnly);
+  ok('A4 € vs ₹ same number after "Me: Ok." is High', f && f.confidence === 'High', dump(r));
 }
 
 /* ---- A2: lakh / crore / Rs / Indian grouping ---- */
@@ -193,7 +202,7 @@ function payloadFor(page, ticked) {
   ok('I1 unticked box sends product_updates: no', no && no.product_updates === 'no', JSON.stringify(no));
   const priv = fs.readFileSync(path.join(ROOT, 'privacy.html'), 'utf8');
   ok('privacy: no default product updates promise', !priv.includes('After that, occasional product updates'));
-  ok('privacy: EU and UK section present and marked draft', priv.includes('id="eu-uk"') && priv.includes("DRAFT for JP's approval"));
+  ok('privacy: EU and UK section present, no draft markers left', priv.includes('id="eu-uk"') && !/DRAFT/.test(priv));
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);
 })();

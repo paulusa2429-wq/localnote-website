@@ -3678,8 +3678,9 @@
     // value of that kind, the draft states exactly one fact of that kind,
     // the two sentences share a topic word, and neither side hedges.
     // Deliberate Lows are untouched (uncertain chains, superseded
-    // values, dropped facts), a currency-only change stays Low
-    // (jp-18), and the governance caps in finalise() below — negotiated
+    // values, dropped facts), and since the Dec 10 audit a currency-only
+    // change on the same amount is promoted like any other clear conflict
+    // (jp-18/jp-43 updated), and the governance caps in finalise() below — negotiated
     // sequences, question evidence, later mentions — still demote after
     // this, exactly as they do for any other High.
     (function promoteClarity() {
@@ -3701,7 +3702,6 @@
       flags.forEach(function (fl) {
         if (fl.confidence !== 'Low' || fl.dropped || fl.uncertain || fl.superseded || fl.negotiated || fl.capped) return;
         if (fl.type !== 'Amount' && fl.type !== 'Percentage') return;
-        if (fl.currencyOnly) return; // a currency-only change stays Low (jp-18)
         if (fl.type === 'Amount' && (moneyDistinct !== 1 || draftMoney !== 1)) return;
         if (fl.type === 'Percentage' && (pctDistinct !== 1 || draftPct !== 1)) return;
         if (!fl.fix || fl.draftIndex < 0 || !fl.meetingSentence) return;
