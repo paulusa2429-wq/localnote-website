@@ -16,6 +16,8 @@
          28 vs 20 December were not red flags
      A4  same number, different currency is High even after small talk
          ("Me: Ok." turn), matching jp-18/jp-43 in JP's battery
+     S1  the nav band was 100vw wide on 30 pages; with classic scrollbars
+         that is wider than the page and it scrolls sideways
      I1  invite forms: an optional product-updates box, unticked, whose
          value travels with the request
    Run: node test/audit-dec10.test.cjs -> exit 0 only if all pass. */
@@ -166,6 +168,23 @@ ok('I1 every invite form has the updates box', boxOk === pages.length, boxOk + '
 ok('I1 the box is never pre-ticked', unticked === pages.length, unticked + '/' + pages.length);
 ok('I1 the note no longer promises updates by default', noteOk === pages.length, noteOk + '/' + pages.length);
 ok('I1 spam-trap field is hidden from screen readers and keyboard', honeyOk === pages.length, honeyOk + '/' + pages.length);
+
+/* ---- S1: no page may paint a 100vw band (sideways scroll with classic scrollbars) ---- */
+{
+  const all = [];
+  (function walk(d) {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      if (e.name.startsWith('.') || e.name === 'node_modules' || e.name === 'test') continue;
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) walk(p); else if (e.name.endsWith('.html')) all.push(p);
+    }
+  })(ROOT);
+  const vw = all.filter(p => /width:100vw/.test(fs.readFileSync(p, 'utf8')));
+  ok('S1 no page uses a 100vw band', vw.length === 0, vw.map(p => path.relative(ROOT, p)).join(', '));
+  const navPages = all.filter(p => /\.nav::before\{/.test(fs.readFileSync(p, 'utf8')));
+  const clipped = navPages.filter(p => /body\{[^}]*overflow-x:clip/.test(fs.readFileSync(p, 'utf8')));
+  ok('S1 every page with the nav band clips sideways overflow', clipped.length === navPages.length, clipped.length + '/' + navPages.length);
+}
 
 /* the payload carries product_updates yes/no */
 function payloadFor(page, ticked) {

@@ -30,10 +30,10 @@
 @font-face{font-family:Inter;src:url(assets/fonts/inter-latin-600.woff2) format("woff2");font-weight:600;font-display:swap}
 @font-face{font-family:Inter;src:url(assets/fonts/inter-latin-800.woff2) format("woff2");font-weight:800;font-display:swap}
 *{box-sizing:border-box}
-body{margin:0;font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;color:#1A0A35;background:#fff;-webkit-font-smoothing:antialiased}
+body{margin:0;font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;color:#1A0A35;background:#fff;-webkit-font-smoothing:antialiased;overflow-x:clip}
 a{color:#642DF4}
 .nav{position:sticky;top:0;z-index:15}
-.nav::before{content:"";position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);width:100vw;background:#fff;border-bottom:1px solid #eee7f4;box-shadow:0 8px 28px rgba(80,40,160,.07);z-index:-1}
+.nav::before{content:"";position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);width:100%;background:#fff;border-bottom:1px solid #eee7f4;box-shadow:0 8px 28px rgba(80,40,160,.07);z-index:-1}
 .navin{max-width:880px;margin:0 auto;padding:0 22px;height:70px;display:flex;align-items:center;justify-content:space-between;gap:16px}
 .brand{display:flex;align-items:center;text-decoration:none}
 .brand img{width:150px;height:auto;display:block}
