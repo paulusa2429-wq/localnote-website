@@ -183,12 +183,22 @@ ${stripQuotedHistory(snapshot.bodyText)}`);
   var PAIR_TIMEOUT_MS = 7e4;
   var PAIR_GRANTED_LINE = "Connected. Your drafts will be checked before you send.";
   var PAIR_WINDOW_CLOSED_LINE = "Open Proofaro on this computer, then press Connect again.";
+  var PAIR_WAITING_LINE = "Waiting for you to press Allow in the Proofaro app\u2026";
+  var PAIR_FAILED_LINES = {
+    denied: "Proofaro was not allowed to connect. Press Connect again and choose Allow, or paste the token below.",
+    expired: "Proofaro did not get an answer in time. Press Connect again, then choose Allow in the Proofaro app.",
+    pending: "Proofaro is already asking. Look for the Allow prompt at the top of the Proofaro window.",
+    "rate-limited": "Too many tries in a row. Wait a few minutes, or paste the token below.",
+    "no-route": "This Proofaro app is too old for one-click connect. Update it, or paste the token below.",
+    unreachable: "Proofaro did not answer. Make sure the app is open on this computer, or paste the token below."
+  };
   function pairOutcomeLine(outcome) {
     if (!outcome) return null;
     const kind = typeof outcome === "string" ? outcome : outcome.kind;
+    if (kind === "waiting") return PAIR_WAITING_LINE;
     if (kind === "granted") return PAIR_GRANTED_LINE;
     if (kind === "window-closed") return PAIR_WINDOW_CLOSED_LINE;
-    return NOT_CONNECTED_SEND_LINE;
+    return PAIR_FAILED_LINES[kind];
   }
   var PAIR_ERROR_KINDS = {
     "pair-denied": "denied",
@@ -247,7 +257,7 @@ ${stripQuotedHistory(snapshot.bodyText)}`);
     });
     return !("kind" in res) && res.status === 200;
   }
-  var PRACTICE_DRAFT = "Hi Dana,\n\nConfirming the Acme renewal at $4,800 for the year, with onboarding included.\n\nThanks!";
+  var PRACTICE_DRAFT = "Hi Maya,\n\nConfirming the renewal at $4,200 a month for 25 seats, with onboarding included, starting January 12. I will send the order form over by Friday.\n\nThanks!";
   var PRACTICE_RESULT_LINE = "That's it. In real emails, Proofaro checks this the moment you press Send.";
   var SENT_CHECK_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1e3;
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -614,6 +624,7 @@ ${stripQuotedHistory(snapshot.bodyText)}`);
      * which is what offers the W1 practice card next.
      */
     async connect() {
+      this.pairKind = "waiting";
       const outcome = await pairWithApp({
         fetchImpl: this.deps.fetchImpl,
         ...this.deps.url ? { url: this.deps.url } : {}
@@ -642,6 +653,7 @@ ${stripQuotedHistory(snapshot.bodyText)}`);
       });
       if (outcome.kind === "ok") {
         this.practiceEntry = { draftText, result: outcome.result };
+        this.practiceOpen = true;
         this.deps.markPracticeSeen?.();
       }
       return outcome;
@@ -816,6 +828,7 @@ ${stripQuotedHistory(snapshot.bodyText)}`);
           confidence: confidenceOf(m),
           draftValue: m.draftValue ?? null,
           meetingValue: m.meetingValue ?? null,
+          alsoSaid: m.alsoSaid ?? null,
           updateable: !update && m.draftValue != null && m.meetingValue != null && (m.meetingId ? m.meetingId : result.matchedMeeting?.id) != null,
           update: update ? { oldValue: update.oldValue, newValue: update.newValue } : null,
           correction: m.correction ?? null,

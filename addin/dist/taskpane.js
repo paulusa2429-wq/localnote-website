@@ -183,12 +183,22 @@ ${stripQuotedHistory(snapshot2.bodyText)}`);
   var PAIR_TIMEOUT_MS = 7e4;
   var PAIR_GRANTED_LINE = "Connected. Your drafts will be checked before you send.";
   var PAIR_WINDOW_CLOSED_LINE = "Open Proofaro on this computer, then press Connect again.";
+  var PAIR_WAITING_LINE = "Waiting for you to press Allow in the Proofaro app\u2026";
+  var PAIR_FAILED_LINES = {
+    denied: "Proofaro was not allowed to connect. Press Connect again and choose Allow, or paste the token below.",
+    expired: "Proofaro did not get an answer in time. Press Connect again, then choose Allow in the Proofaro app.",
+    pending: "Proofaro is already asking. Look for the Allow prompt at the top of the Proofaro window.",
+    "rate-limited": "Too many tries in a row. Wait a few minutes, or paste the token below.",
+    "no-route": "This Proofaro app is too old for one-click connect. Update it, or paste the token below.",
+    unreachable: "Proofaro did not answer. Make sure the app is open on this computer, or paste the token below."
+  };
   function pairOutcomeLine(outcome) {
     if (!outcome) return null;
     const kind = typeof outcome === "string" ? outcome : outcome.kind;
+    if (kind === "waiting") return PAIR_WAITING_LINE;
     if (kind === "granted") return PAIR_GRANTED_LINE;
     if (kind === "window-closed") return PAIR_WINDOW_CLOSED_LINE;
-    return NOT_CONNECTED_SEND_LINE;
+    return PAIR_FAILED_LINES[kind];
   }
   var PAIR_ERROR_KINDS = {
     "pair-denied": "denied",
@@ -247,7 +257,7 @@ ${stripQuotedHistory(snapshot2.bodyText)}`);
     });
     return !("kind" in res) && res.status === 200;
   }
-  var PRACTICE_DRAFT = "Hi Dana,\n\nConfirming the Acme renewal at $4,800 for the year, with onboarding included.\n\nThanks!";
+  var PRACTICE_DRAFT = "Hi Maya,\n\nConfirming the renewal at $4,200 a month for 25 seats, with onboarding included, starting January 12. I will send the order form over by Friday.\n\nThanks!";
   var PRACTICE_TITLE = "Try it: your first catch";
   var PRACTICE_BODY = "Here's a practice email with one mistake in it. Press Try Send and see what Proofaro does.";
   var PRACTICE_BUTTON = "Try Send";
@@ -346,6 +356,14 @@ ${stripQuotedHistory(snapshot2.bodyText)}`);
     const verb = rec?.kind === "confirmed" ? "say" : "says";
     return `${card.item}: you wrote ${written}; ${label} ${verb} ${card.meetingValue ?? card.meetingText}`;
   }
+  var CARD_KIND = { amount: "Amount", date: "Date", missing: "Missing from your draft" };
+  function cardHeadingFor(card) {
+    const kind = CARD_KIND[card.type];
+    if (kind) return kind;
+    const item = card.item?.trim();
+    if (item && item.length <= 32) return item.charAt(0).toUpperCase() + item.slice(1);
+    return "Detail";
+  }
   var FLAG_WRONG_BUTTON = "Was this wrong?";
   var FLAG_WRONG_THANKS = "Thanks \u2014 noted.";
   var lowLinkText = (k) => `${k} more worth a look`;
@@ -412,6 +430,9 @@ ${stripQuotedHistory(snapshot2.bodyText)}`);
     if (rec?.kind === "recap") return `The recap said: "${card.meetingText}"${stamp}`;
     if (rec?.kind === "confirmed") return `The confirmed terms say: "${card.meetingText}"${stamp}`;
     return `The meeting said: "${card.meetingText}"${stamp}`;
+  }
+  function alsoSaidLine(card) {
+    return card.alsoSaid ? `The call also mentions ${card.alsoSaid}. This card uses the figure that was agreed.` : null;
   }
   var SendCheckSession = class {
     deps;
@@ -659,6 +680,7 @@ ${stripQuotedHistory(snapshot2.bodyText)}`);
      * which is what offers the W1 practice card next.
      */
     async connect() {
+      this.pairKind = "waiting";
       const outcome = await pairWithApp({
         fetchImpl: this.deps.fetchImpl,
         ...this.deps.url ? { url: this.deps.url } : {}
@@ -687,6 +709,7 @@ ${stripQuotedHistory(snapshot2.bodyText)}`);
       });
       if (outcome.kind === "ok") {
         this.practiceEntry = { draftText, result: outcome.result };
+        this.practiceOpen = true;
         this.deps.markPracticeSeen?.();
       }
       return outcome;
@@ -861,6 +884,7 @@ ${stripQuotedHistory(snapshot2.bodyText)}`);
           confidence: confidenceOf(m),
           draftValue: m.draftValue ?? null,
           meetingValue: m.meetingValue ?? null,
+          alsoSaid: m.alsoSaid ?? null,
           updateable: !update && m.draftValue != null && m.meetingValue != null && (m.meetingId ? m.meetingId : result.matchedMeeting?.id) != null,
           update: update ? { oldValue: update.oldValue, newValue: update.newValue } : null,
           correction: m.correction ?? null,
@@ -1295,12 +1319,6 @@ ${stripQuotedHistory(snapshot2.bodyText)}`);
   var switcherForced = false;
   var sentMode = false;
   var practiceText = null;
-  var TYPE_LABEL = {
-    amount: "Amount",
-    date: "Date",
-    statement: "Wording",
-    missing: "Missing from your draft"
-  };
   function el(tag, text, className) {
     const node = document.createElement(tag);
     if (text !== void 0) node.textContent = text;
@@ -1346,7 +1364,9 @@ ${stripQuotedHistory(snapshot2.bodyText)}`);
       if (model.pairLine) root.append(el("p", model.pairLine, "notice"));
       const connect = el("button", "Connect to Proofaro");
       connect.addEventListener("click", () => {
-        void session.connect().then((outcome) => {
+        const asking = session.connect();
+        if (snapshot) render(session.paneModel(snapshot));
+        void asking.then((outcome) => {
           if (!snapshot) return;
           if (outcome.kind === "granted") {
             notice = PAIR_GRANTED_LINE;
@@ -1542,12 +1562,14 @@ ${stripQuotedHistory(snapshot2.bodyText)}`);
     }
     for (const card of model.cards) {
       const box = el("section", void 0, `card ${card.state}`);
-      const heading = TYPE_LABEL[card.type] ?? card.type;
+      const heading = cardHeadingFor(card);
       box.append(el("h2", card.confidence === "low" ? `${heading} \u2014 worth a look` : heading));
       const itemLine = itemLineFor(card);
       if (itemLine) box.append(el("p", itemLine, "item"));
       if (card.draftText) box.append(el("p", `You wrote: ${card.draftText}`));
       box.append(el("p", cardSourceLine(card)));
+      const also = alsoSaidLine(card);
+      if (also) box.append(el("p", also, "note"));
       if (card.confidence === "low" && card.lowReason) box.append(el("p", card.lowReason, "note"));
       if (card.state === "open") {
         if (card.canFix && card.fix) {
