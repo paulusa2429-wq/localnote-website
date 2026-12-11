@@ -857,6 +857,24 @@
     var reBare = /\b\d[\d,]*(?:\.\d+)?\b/g;
     while ((m = reBare.exec(work))) {
       var bv = parseFloat(m[0].replace(/,/g, ''));
+      // a digit number riding on a rate phrase IS a rate ("95 an hour",
+      // "40/hr", "250 per night") — the digit twin of the spoken-rate branch.
+      // Dec 11 launch audit: "My rate is 95 an hour" vs an invoice at "$110/hr"
+      // passed clean because bare digits under 100 never became money, and
+      // "The cabin is 180 a night" needed a money word to count. Hour,
+      // night, seat, person and head phrases need no other money word; day,
+      // week, month and year need one, so "3 a week" stays a frequency.
+      if (!isNaN(bv) && bv < 100000) {
+        var rTail = work.slice(m.index + m[0].length, m.index + m[0].length + 14);
+        var rStrong = /^\s*(?:(?:a|an|per)\s+(?:hour|night|seat|person|head)\b|\/\s*(?:hr|hour|h)\b|hourly\b)/i.test(rTail);
+        var rWeak = /^\s*(?:(?:a|an|per)\s+(?:day|week|month|year)\b|\/\s*(?:mo|month|yr|year|day|wk)\b)/i.test(rTail);
+        var rSpan = [m.index, m.index + m[0].length];
+        var rUsed = usedSpans.some(function (sp) { return rSpan[0] >= sp[0] && rSpan[1] <= sp[1]; });
+        if (!rUsed && bv >= 5 && m[0].indexOf(',') === -1 && (rStrong || (rWeak && MONEY_CTX.test(s)))) {
+          facts.money.push({ value: bv, raw: s.slice(rSpan[0], rSpan[1]), span: rSpan });
+          continue;
+        }
+      }
       if (isNaN(bv) || bv < 100) continue;
       if (bv >= 1900 && bv <= 2100 && m[0].indexOf(',') === -1 && m[0].indexOf('.') === -1) continue;
       var bSpan = [m.index, m.index + m[0].length];
@@ -1834,7 +1852,11 @@
     // discourse words — everything that is not an item's own name. ('fee'
     // is deliberately absent: a fee and a deposit are different items, and
     // mentions that name the fee must not chain onto a deposit.)
-    ['total', 'price', 'cost', 'charge', 'amount', 'quote', 'rate', 'pay', 'payment', 'bill', 'billing', 'budget', 'ceiling', 'sum', 'worth', 'invoice', 'per', 'month', 'year', 'week', 'day', 'night', 'hour', 'quarter', 'seat', 'person', 'guest', 'head', 'ticket', 'dollar', 'euro', 'pound', 'say', 'ask', 'get', 'give', 'take', 'make', 'come', 'go', 'put', 'set', 'let', 'plus', 'also', 'confirm', 'mention', 'state', 'write', 'talk', 'need', 'want', 'agree', 'instead', 'rather', 'later', 'dont', 'cant', 'wont', 'isnt', 'arent', 'didnt', 'doesnt', 'couldnt', 'wouldnt', 'shouldnt', 'havent', 'hasnt', 'wasnt', 'werent', 'thats', 'move', 'shift', 'switch', 'change', 'reschedule', 'decide', 'choose', 'pick', 'postpone', 'delay', 'bring', 'settle', 'push', 'pull', 'extend', 'sign', 'work', 'better', 'meet', 'middle', 'tops', 'bump', 'booked', 'keep', 'afraid', 'understand', 'understood', 'launch', 'deal', 'problem', 'sounds', 'agreed', 'done', 'sure', 'okay', 'ok', 'yes', 'yeah', 'start', 'lock'].forEach(function (w) { CHAIN_GENERIC[stem(w)] = 1; });
+    ['total', 'price', 'cost', 'charge', 'amount', 'quote', 'rate', 'pay', 'payment', 'bill', 'billing', 'budget', 'ceiling', 'sum', 'worth', 'invoice', 'per', 'month', 'year', 'week', 'day', 'night', 'hour', 'quarter', 'seat', 'person', 'guest', 'head', 'ticket', 'dollar', 'euro', 'pound', 'say', 'ask', 'get', 'give', 'take', 'make', 'come', 'go', 'put', 'set', 'let', 'plus', 'also', 'confirm', 'mention', 'state', 'write', 'talk', 'need', 'want', 'agree', 'instead', 'rather', 'later', 'dont', 'cant', 'wont', 'isnt', 'arent', 'didnt', 'doesnt', 'couldnt', 'wouldnt', 'shouldnt', 'havent', 'hasnt', 'wasnt', 'werent', 'thats', 'move', 'shift', 'switch', 'change', 'reschedule', 'decide', 'choose', 'pick', 'postpone', 'delay', 'bring', 'settle', 'push', 'pull', 'extend', 'sign', 'work', 'better', 'meet', 'middle', 'tops', 'bump', 'booked', 'keep', 'afraid', 'understand', 'understood', 'launch', 'deal', 'problem', 'sounds', 'agreed', 'done', 'sure', 'okay', 'ok', 'yes', 'yeah', 'start', 'lock', 'me', 'my', 'mine', 'your', 'yours', 'best', 'offer', 'counter', 'lowest', 'highest', 'final', 'max', 'maximum', 'minimum', 'split', 'difference', 'try', 'manage', 'stretch', 'squeeze', 'flexible', 'room', 'hope', 'hoping', 'think', 'thinking', 'look', 'looking', 'expect', 'expecting', 'aim', 'aiming', 'thought', 'figure'].forEach(function (w) { CHAIN_GENERIC[stem(w)] = 1; });
+    // Dec 11 launch audit: negotiation talk and pronouns ('me', 'best', 'final')
+    // are not item names — "The best I can do is 5,500" then "Meet me at 5,200?"
+    // split one haggle into two chains, so a draft with the superseded $5,000 or
+    // $5,500 passed clean.
     // pass #12: 'start' and 'lock' joined the list — "start at $5,000"
     // and "lock in $5,500" name the SPEECH ACT around a value, never
     // the item priced. As descriptors they fragmented the retainer
@@ -3032,6 +3054,25 @@
             addFlag({ type: 'Quantity', beta: false, confidence: cntConf, draftIndex: d.index, draftSentence: d.text, draftSpan: cf.span, draftFactText: cf.raw + ' ' + (cf.nounRaw || cf.noun), meetingSentence: cm2s.text, meetingSpan: cm2.span, meetingFactText: cm2.raw + ' ' + (cm2.nounRaw || cm2.noun), timestamp: cm2s.timestamp, fix: fixNumFor(d.text, cf.span, cf.raw, cm2, cf) });
             return;
           }
+          // fallback (Dec 11 launch audit): no sentence scored as this
+          // draft count's counterpart, but the meeting states exactly one
+          // standing value for the same noun ("Two rounds are included."
+          // after "How many rounds of edits do we get?"). Scoring paired
+          // the draft with the question, which has no count, and "three
+          // rounds" passed clean. A single standing value for the noun is
+          // a clear counterpart; flag it as worth a look. Time units are
+          // left out: "3 days" and "2 weeks" often name different spans.
+          if (/^(?:day|week|month|year|hour|minute|time|hr|hrs|min)s?$/.test(cf.noun)) return;
+          var fbVals = {}, fbEntry = null;
+          (countEntriesByNoun[cf.noun] || []).forEach(function (g) {
+            if (supersededCounts[g.s.index + ':' + g.fi] || g.history || g.rejected || g.conditional || g.retired || g.example) return;
+            if (g.tier === 0) return;
+            fbVals[g.f.value] = 1; if (!fbEntry) fbEntry = g;
+          });
+          if (!fbEntry || Object.keys(fbVals).length !== 1) return;
+          if (Math.abs(fbEntry.f.value - cf.value) < 0.005) return;
+          if (idTier(d.ids, fbEntry.s.ids) === 0) return;
+          addFlag({ type: 'Quantity', beta: false, confidence: 'Low', draftIndex: d.index, draftSentence: d.text, draftSpan: cf.span, draftFactText: cf.raw + ' ' + (cf.nounRaw || cf.noun), meetingSentence: fbEntry.s.text, meetingSpan: fbEntry.f.span, meetingFactText: fbEntry.f.raw + ' ' + (fbEntry.f.nounRaw || fbEntry.f.noun), timestamp: fbEntry.s.timestamp, fix: fixNumFor(d.text, cf.span, cf.raw, fbEntry.f, cf) });
         });
       }
       // --- payment terms ("net 30" vs "net 60") ---
@@ -3200,7 +3241,24 @@
         df.actors.forEach(function (af) {
           var cands = candsFor('actors', af.span);
           if (!cands.length || cands[0].sc < 0.12) return;
-          var hit = cands[0].s.facts.actors.some(function (x) { return sameActor(x, af); });
+          // the draft's "I" is its writer. When the meeting's "I will …" was
+          // said by the very person the draft is addressed to ("Priya: I will
+          // send the guidelines" and the draft "Hi Priya, I will send you the
+          // guidelines"), the two first persons are different people — the
+          // owner moved from the client to the writer (Dec 11 launch audit:
+          // this passed clean because pronoun matched pronoun).
+          var mSpeakerIsAddressee = function (ms) {
+            var imp = ms.facts.actors.filter(function (x) { return x.implied; })[0];
+            return !!(imp && addressee && samePerson(addressee, imp.name));
+          };
+          var writerI = af.pronoun && /^i$/i.test(af.name);
+          var wVm = af.span ? d.text.slice(af.span[1]).match(/^\s*(?:will|’ll|'ll|am going to|is going to)\s+([A-Za-z]+)/) : null;
+          var wStem = wVm ? stem(wVm[1].toLowerCase()) : (af.verb || null);
+          var wVerbShared = !!wStem && cands[0].s.text.toLowerCase().split(/[^a-z']+/).some(function (w) { return !!w && stem(w) === wStem; });
+          var hit = cands[0].s.facts.actors.some(function (x) {
+            if (writerI && wVerbShared && x.pronoun && /^i$/i.test(x.name) && mSpeakerIsAddressee(cands[0].s)) return false;
+            return sameActor(x, af);
+          });
           if (hit) return;
           // only accuse when the meeting candidate is about the same action:
           // the verb after the draft actor's "will" must appear in it (or the match is very strong)
@@ -4150,6 +4208,34 @@
         out += sent.slice(pos);
         group.forEach(function (g) { g.fix = out; });
       });
+    })();
+
+    // a computed line total is not a stated price (Dec 11 launch audit):
+    // "20 hours at $95/hr = $1,900" was flagged as "$1,900 vs $95". When the
+    // draft amount equals a quantity times another amount in its own
+    // sentence, and that rate is one the meeting said, the total follows
+    // from facts already checked: a wrong rate or a wrong count is flagged
+    // on its own, so the derived total adds only a false alarm.
+    (function dropDerivedTotals() {
+      var said = [];
+      meeting.forEach(function (ms) { ms.facts.money.forEach(function (x) { if (!x.rejected) said.push(x.value); }); });
+      function isSaid(v) { return said.some(function (w) { return Math.abs(w - v) < 0.005; }); }
+      var kept = flags.filter(function (fl) {
+        if (fl.type !== 'Amount' || fl.draftIndex == null || fl.draftIndex < 0) return true;
+        var ds = draft[fl.draftIndex];
+        if (!ds) return true;
+        var v = ds.facts.money.filter(function (x) { return x.raw === fl.draftFactText; })[0];
+        if (!v) return true;
+        var tol = Math.max(0.5, v.value * 0.001);
+        var derived = ds.facts.counts.some(function (c) {
+          return typeof c.value === 'number' && c.value > 1 && ds.facts.money.some(function (r) {
+            return r !== v && isSaid(r.value) && Math.abs(c.value * r.value - v.value) <= tol;
+          });
+        });
+        return !derived;
+      });
+      flags.length = 0;
+      kept.forEach(function (fl) { flags.push(fl); });
     })();
 
     // display sanity: quotes are the matched sentence, never a wall of text
