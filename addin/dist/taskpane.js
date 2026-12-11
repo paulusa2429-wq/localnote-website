@@ -348,7 +348,7 @@ ${stripQuotedHistory(snapshot2.bodyText)}`);
   }
   var FLAG_WRONG_BUTTON = "Was this wrong?";
   var FLAG_WRONG_THANKS = "Thanks \u2014 noted.";
-  var lowLinkText = (k) => `${k} to look at`;
+  var lowLinkText = (k) => `${k} more worth a look`;
   var UNCHECKED_SEND_LINE = "Proofaro wasn't running, so this email wasn't checked.";
   var NOT_CONNECTED_SEND_LINE = "Proofaro isn't connected yet, so this email wasn't checked.";
   var NO_MATCH_LINES = {
@@ -991,6 +991,9 @@ ${stripQuotedHistory(snapshot2.bodyText)}`);
         ...tail,
         display,
         lowHidden,
+        // the practice card never sits under a real catch: it waits until no High stands
+        // (the menu's "Practice catch" still opens it on purpose)
+        practice: activeHigh && tail.practice && !this.practiceOpen ? { ...tail.practice, visible: false } : tail.practice,
         recordLine: recordWhyLine(result, display),
         threadLocked: result.thread?.state === "locked",
         threadAsk: result.thread?.state === "ask" && result.matchedMeeting ? { meetingId: result.thread.meetingId, title: result.matchedMeeting.title, date: result.matchedMeeting.date } : null

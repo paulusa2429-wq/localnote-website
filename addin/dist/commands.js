@@ -946,6 +946,9 @@ ${stripQuotedHistory(snapshot.bodyText)}`);
         ...tail,
         display,
         lowHidden,
+        // the practice card never sits under a real catch: it waits until no High stands
+        // (the menu's "Practice catch" still opens it on purpose)
+        practice: activeHigh && tail.practice && !this.practiceOpen ? { ...tail.practice, visible: false } : tail.practice,
         recordLine: recordWhyLine(result, display),
         threadLocked: result.thread?.state === "locked",
         threadAsk: result.thread?.state === "ask" && result.matchedMeeting ? { meetingId: result.thread.meetingId, title: result.matchedMeeting.title, date: result.matchedMeeting.date } : null
