@@ -47,7 +47,7 @@ a{color:#642DF4}
 <body><header class="nav"><div class="navin"><a class="brand" href="/"><img class="brandFull" src="assets/lockup-300.png" alt="Proofaro"/><img class="brandIcon" src="assets/mark.png" alt="" aria-hidden="true"/></a><div class="navCta"><a class="toolsLink navFreeTools" href="tools">Free tools</a><a class="toolsLink" href="pricing">Pricing</a><a class="toolsLink" href="guides">Guides</a><button class="btn" data-open="invite">Request invite</button></div></div></header>
 <div class="wrap">
 <h1>Security</h1>
-<p class="updated">Last updated 27 November 2026</p>
+<p class="updated">Last updated 11 December 2026</p>
 
 <p>Everything here describes the shipped app, stated exactly as it is — including the parts that are <i>not</i> encrypted.</p>
 <h2>Where the data goes — and doesn't</h2>
@@ -58,14 +58,14 @@ a{color:#642DF4}
 </ul>
 <h2>Where your data goes: it stays on your computer</h2>
 <p>With Proofaro, the path your meeting takes has one stop:</p>
-<div class="flow" role="img" aria-label="Diagram: with Proofaro, your voice goes to your computer, where it is recorded, transcribed and stored, and where checks will run — and that is the end of the line; nothing leaves. With a cloud notetaker, your voice goes to the provider's cloud, then to third-party transcription and AI services, and your notes are stored on their servers.">
-<div class="flowRow"><span class="flowLabel">Proofaro</span><span class="flowChip">Your voice</span><span class="flowArrow">→</span><span class="flowChip">Your computer — recorded, transcribed and stored here, and checks will run here too</span><span class="flowArrow">→</span><span class="flowChip end">End of the line — nothing leaves</span></div>
+<div class="flow" role="img" aria-label="Diagram: with Proofaro, your voice goes to your computer, where it is recorded, transcribed and stored, and where it is checked — and that is the end of the line; nothing leaves. With a cloud notetaker, your voice goes to the provider's cloud, then to third-party transcription and AI services, and your notes are stored on their servers.">
+<div class="flowRow"><span class="flowLabel">Proofaro</span><span class="flowChip">Your voice</span><span class="flowArrow">→</span><span class="flowChip">Your computer — recorded, transcribed, stored and checked here</span><span class="flowArrow">→</span><span class="flowChip end">End of the line — nothing leaves</span></div>
 <div class="flowRow"><span class="flowLabel">A cloud notetaker</span><span class="flowChip cloudy">Your voice</span><span class="flowArrow">→</span><span class="flowChip cloudy">The provider&#8217;s cloud</span><span class="flowArrow">→</span><span class="flowChip cloudy">Third-party transcription and AI services</span><span class="flowArrow">→</span><span class="flowChip cloudy">Notes stored on their servers</span></div>
 </div>
 <p>The second row is not a guess. Cloud notetakers have to send a meeting somewhere to process it: Granola, for example, states on <a href="https://www.granola.ai/security">its own security page</a> that it uses Deepgram and Assembly for transcription and OpenAI and Anthropic as AI providers, and that notes are stored in its US-hosted AWS cloud (checked November 2026). Proofaro&#8217;s path is shorter because there is no second stop — the processing happens on the same computer that recorded the meeting.</p>
 <h2>Models and network behavior</h2>
 <ul>
-<li>Speech and language models are open-weight models downloaded once during setup (about 4.8&nbsp;GB in total) from their public repositories, then used entirely on-device. Additional models download only when you choose them.</li>
+<li>Speech and language models are open-weight models downloaded once during setup (about 2.8&nbsp;GB for the starter set) from their public repositories, then used entirely on-device. Additional models download only when you choose them.</li>
 <li>After setup, core work needs no internet at all — it runs in airplane mode. The app connects to the network for update checks (automatic; you can turn them off in Settings), for downloads you start (setup and models), and, if you opt in, anonymous usage counts — off by default, except while a free beta key is active, when sharing counts is part of the beta.</li>
 <li>Update checks and model downloads come from GitHub and Hugging Face; those services see your IP address, never your meetings.</li>
 </ul>
@@ -94,6 +94,8 @@ a{color:#642DF4}
 <li>When you send, the draft — its text, recipients and subject — will go only to the Proofaro app on the same computer, over a loopback (127.0.0.1) connection that requires that token. It will be checked against your meetings there. It will never be sent to a server, and Proofaro operates no server that could receive it.</li>
 <li>If the app isn’t running, the email will still send — the check will fail open — and you will see a short line saying it wasn’t checked. If you installed the add-in or extension but never paired it, you will see a line saying Proofaro isn’t connected yet.</li>
 </ul>
+<h2>The free tools on this website</h2>
+<p>The free checker, the WhatsApp check, the promise list, the notice deadline calculator and the consent note run entirely in your browser. What you paste or upload is read on your device and never sent to a server. Each page runs under a strict content security policy that allows only this website’s own scripts. To read a PDF, the checker and the WhatsApp check load Mozilla’s PDF.js 4.10.38 from this website, with script evaluation and web fonts turned off, so a PDF cannot run code in the page.</p>
 <h2>Licensing</h2>
 <ul>
 <li>License keys are cryptographically signed and verified on your device. There is no server check and no location or IP tracking in the app.</li>

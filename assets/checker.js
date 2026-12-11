@@ -832,6 +832,14 @@
       if (!lm) return;
       var nounL = lm[2], lowL = nounL.toLowerCase();
       if (STOP[lowL] || COUNT_ADJ[lowL] || MONTHS[lowL] || WEEKDAYS[lowL] !== undefined) return;
+      // "Revision rounds: 2" must meet "three revision rounds", whose noun is
+      // read as the first word after the number. Use the label's first word
+      // the same way when it is a plain noun (invoice line items, Dec 11).
+      var firstL = lm[1].trim().split(/\s+/);
+      if (firstL.length === 2) {
+        var f0 = firstL[0].toLowerCase();
+        if (!STOP[f0] && !COUNT_ADJ[f0] && !MONTHS[f0] && WEEKDAYS[f0] === undefined && !/^(total|extra|additional|new|more|free|paid|max|min|maximum|minimum|number|no)$/.test(f0)) nounL = firstL[0];
+      }
       var numTxt = lm[3], valL = /^\d+$/.test(numTxt) ? parseInt(numTxt, 10) : wordVal(numTxt);
       if (valL === null || !(valL >= 0)) return;
       var nStart = s.lastIndexOf(numTxt);
@@ -4414,6 +4422,59 @@
     }
     return changed ? out.join('\n') : text;
   }
+  function inflateKind(data, kind) {
+    if (typeof DecompressionStream === 'undefined') return Promise.reject(new Error('DecompressionStream unavailable'));
+    var stream = new Blob([data]).stream().pipeThrough(new DecompressionStream(kind));
+    return new Response(stream).arrayBuffer().then(function (buf) { return new Uint8Array(buf); });
+  }
+  function pdfByteString(bytes) {
+    var out = '';
+    for (var i = 0; i < bytes.length; i += 8192) out += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+    return out;
+  }
+  // Reads the text layer of a PDF (invoice, quote, contract) in the browser:
+  // inflates FlateDecode streams and pulls the Tj/TJ strings. A scanned PDF
+  // has no text layer, so it returns null and the page asks for a paste.
+  function pdfText(bytes) {
+    var raw = pdfByteString(bytes);
+    var streams = [], re = /stream\r?\n/g, m;
+    while ((m = re.exec(raw))) {
+      var end = raw.indexOf('endstream', m.index + m[0].length);
+      if (end < 0) break;
+      var chunk = raw.slice(m.index + m[0].length, end);
+      var data = new Uint8Array(chunk.length);
+      for (var i = 0; i < chunk.length; i++) data[i] = chunk.charCodeAt(i) & 0xff;
+      var dn = data.length;
+      while (dn > 0 && (data[dn - 1] === 0x0a || data[dn - 1] === 0x0d)) dn--;
+      streams.push({ dict: raw.slice(Math.max(0, m.index - 400), m.index), data: data.subarray(0, dn) });
+      re.lastIndex = end + 9;
+    }
+    function unesc(t) {
+      return t.replace(/\\([nrtbf()\\])/g, function (_, c) { return { n: '\n', r: '\r', t: '\t', b: '\b', f: '\f', '(': '(', ')': ')', '\\': '\\' }[c]; })
+        .replace(/\\([0-7]{1,3})/g, function (_, o) { return String.fromCharCode(parseInt(o, 8)); });
+    }
+    function fromContent(content) {
+      var out = [], line = [];
+      var tok = /\((?:\\.|[^\\()])*\)\s*(?:Tj|')|\[(?:[^\]])*\]\s*TJ|\bTd\b|\bTD\b|T\*(?=\s|$)/g, t;
+      while ((t = tok.exec(content))) {
+        var str = t[0];
+        if (/^(Td|TD|T\*)$/.test(str)) { out.push(line.join('')); line = []; continue; }
+        var parts = str.match(/\((?:\\.|[^\\()])*\)/g) || [];
+        parts.forEach(function (p) { line.push(unesc(p.slice(1, -1))); });
+      }
+      out.push(line.join(''));
+      return out.join('\n');
+    }
+    var jobs = streams.map(function (st) {
+      if (/FlateDecode/.test(st.dict)) return inflateKind(st.data, 'deflate').then(pdfByteString, function () { return ''; });
+      return Promise.resolve(pdfByteString(st.data));
+    });
+    return Promise.all(jobs).then(function (contents) {
+      var text = contents.map(fromContent).filter(function (t) { return t.trim(); }).join('\n');
+      text = text.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n');
+      return text.trim() ? text : null;
+    });
+  }
   function importFileData(name, data) {
     var bytes = data instanceof Uint8Array ? data : new Uint8Array(data || []);
     var ext = (String(name || '').match(/\.([a-z0-9]+)$/i) || [])[1];
@@ -4430,6 +4491,11 @@
         if (text == null) return { ok: false, format: 'docx' };
         return finish(joinSpeakerBlocks(text), 'docx');
       }, function () { return { ok: false, format: 'docx' }; });
+    }
+    if (ext === 'pdf' || (bytes.length >= 5 && bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46 && bytes[4] === 0x2D)) {
+      var readPdf = (typeof window !== 'undefined' && window.proofaroReadPdf) ? window.proofaroReadPdf : pdfText;
+      return readPdf(bytes).then(function (t) { return t == null ? { ok: false, format: 'pdf' } : finish(t, 'pdf'); },
+        function () { return { ok: false, format: 'pdf' }; });
     }
     var text = decodeText(bytes);
     if (text == null) return Promise.resolve({ ok: false, format: null });

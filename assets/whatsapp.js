@@ -936,7 +936,8 @@
       return docxText(bytes).then(function (t) { return t != null ? { ok: true, text: t, format: 'docx' } : { ok: false, format: 'docx' }; });
     }
     if (ext === 'pdf' || (bytes.length >= 5 && decodeText(bytes.subarray(0, 5)) === '%PDF-')) {
-      return pdfText(bytes).then(function (t) { return t != null ? { ok: true, text: t, format: 'pdf' } : { ok: false, format: 'pdf' }; });
+      var readPdf = (typeof window !== 'undefined' && window.proofaroReadPdf) ? window.proofaroReadPdf : pdfText;
+      return readPdf(bytes).then(function (t) { return t != null ? { ok: true, text: t, format: 'pdf' } : { ok: false, format: 'pdf' }; }, function () { return { ok: false, format: 'pdf' }; });
     }
     var text = decodeText(bytes);
     return Promise.resolve(text ? { ok: true, text: text, format: 'text' } : { ok: false, format: null });
