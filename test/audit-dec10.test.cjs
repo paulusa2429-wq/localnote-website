@@ -161,7 +161,8 @@ for (const p of pages) {
   const m = s.match(/<input id="invite-updates"[^>]*>/);
   if (m && /type="checkbox"/.test(m[0]) && /name="product_updates"/.test(m[0])) boxOk++;
   if (m && !/\bchecked\b/.test(m[0])) unticked++;
-  if (s.includes('Product updates only if you tick the box above.') && !s.includes('After that, occasional product updates')) noteOk++;
+  // the form says updates are opt-in (Dec 11 trim reworded it to "Optional, unsubscribe any time." on the box itself)
+  if ((s.includes('Product updates only if you tick the box above.') || s.includes('product updates. Optional, unsubscribe any time.')) && !s.includes('After that, occasional product updates')) noteOk++;
   if (/<input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true"/.test(s)) honeyOk++;
 }
 ok('I1 every invite form has the updates box', boxOk === pages.length, boxOk + '/' + pages.length);

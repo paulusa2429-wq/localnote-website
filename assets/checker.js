@@ -1097,10 +1097,16 @@
         s = { text: s.speaker + ': ' + s.text, timestamp: s.timestamp, speaker: null };
       }
       var facts = extractFacts(s.text);
-      // a speaker label + first-person commitment IS an owner fact ("Raj: I will send ...")
-      if (s.speaker && !ROLE_STOP[s.speaker.toLowerCase()] && !/^speaker\b/i.test(s.speaker)
-        && /^\s*(?:and\s+|so\s+)?(i\s+(?:will|’ll|'ll)|i'?m\s+going\s+to)\b/i.test(s.text)) {
-        facts.actors.push({ name: s.speaker, span: null, implied: true });
+      // a speaker label + first-person commitment IS an owner fact ("Raj: I will send ...").
+      // On a name-labelled line, "I" / "I'll" / "I'm" / "me" is that speaker: read it so,
+      // or "Sam: I'll send it" against "Sam will send it" reads as "Sam vs I" (2026-12-11).
+      // Only when the line names no other actor ("Sam: I think Maya will send it" stays Maya's).
+      if (s.speaker && !ROLE_STOP[s.speaker.toLowerCase()] && !/^speaker\b/i.test(s.speaker)) {
+        var firstPersonActor = facts.actors.some(function (a) { return a.pronoun && /^(?:i|me)$/i.test(a.name); })
+          && !facts.actors.some(function (a) { return !a.pronoun; });
+        if (firstPersonActor || /^\s*(?:and\s+|so\s+|yes,?\s+|ok(?:ay)?,?\s+|sure,?\s+)?(i\s+(?:will|’ll|'ll)|i\s*[’']ll|i\s*[’']?m\s+(?:going\s+to|sending|doing|handling|taking)|i\s+am\s+going\s+to)\b/i.test(s.text)) {
+          facts.actors.push({ name: s.speaker, span: null, implied: true });
+        }
       }
       return { text: s.text, timestamp: s.timestamp, speaker: s.speaker, index: i, facts: facts, toks: tokens(s.text), ids: idsOf(s.text) };
     });
