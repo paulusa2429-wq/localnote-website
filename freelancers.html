@@ -76,7 +76,7 @@ td:first-child{font-weight:600;color:#1A0A35;width:34%}
 <p class="eyebrow">Use case · Freelancers</p>
 <h1>The quote said $4,000. The call said $4,800.</h1>
 <p class="lede">You agreed the price out loud. Then you wrote the quote later, from memory, and one number quietly changed. Proofaro checks what you send against what was said on the call, and shows the exact words as evidence. The free checker does this in your browser today, and the Proofaro app runs the same check on the calls it records.</p>
-<figure><img src="assets/shots/61-checker-catch.webp" width="1100" height="640" loading="lazy" alt="The free checker on proofaro.ai catching a mismatch: the draft says 4,000 a month, the meeting said four thousand eight hundred dollars a month, flagged with the exact quote"/><figcaption>The free checker on proofaro.ai · example data</figcaption></figure>
+<figure><img src="assets/shots/61-checker-result.webp" width="1100" height="314" loading="lazy" alt="The free checker on proofaro.ai catching a mismatch: the draft says 4,000 a month, the meeting said four thousand eight hundred dollars a month, flagged with the exact quote"/><figcaption>The free checker on proofaro.ai · example data</figcaption></figure>
 <h2>Where the drift happens</h2>
 <p>Freelance work is agreed in conversation. A discovery call covers the project, the deadline and the price, and the client says yes to a number out loud. The quote is written afterwards, often that evening, often from notes and memory. Most of the time it matches. Sometimes the monthly figure becomes the project figure, a date moves by a week, or something promised as included is missing. Nothing about it feels like a mistake until the invoice lands and the client replies with a different number in mind.</p>
 <p>Then the argument starts, and it is your word against their memory. The client is not always wrong, and they are rarely dishonest. They simply remember the call the way they heard it. Without a record, the freelancer usually gives ground: a discount here, free extra work there, a deadline absorbed quietly. One drifted number can cost more than a month of software.</p>
@@ -128,25 +128,20 @@ td:first-child{font-weight:600;color:#1A0A35;width:34%}
 </div>
 <div class="modal" id="modal" role="presentation"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><div class="dialoghead"><div><span class="sectionLabel" id="dialogEyebrow"></span><h2 id="dialogTitle"></h2></div><button class="close" id="close" type="button" aria-label="Close">×</button></div><div id="modalContent"></div></div></div>
 <template id="invite-form-template">
-<p class="inviteIntro">Catch the mismatch before your client does. Free during early access. Tell us your email and computer to join the list for an invite.</p>
-<p class="inviteNote"><b>After early access:</b> When paid plans launch, Free stays free and early users get a founding-member price for their first year. Your notes are always yours to export.</p>
+<p class="inviteIntro">Free during early access. Leave your email to join the list for an invite.</p>
 <form id="invite-form" method="post">
 <label class="inviteLabel" for="invite-email">Email address</label>
 <input class="formInput" autocomplete="email" id="invite-email" maxlength="254" name="email" placeholder="you@example.com" required type="email"/>
 <label class="inviteLabel" for="invite-os">Which OS will you use?</label>
 <select class="formInput" id="invite-os" name="operating_system" required><option disabled selected value="">Select your operating system</option><option value="macOS">macOS</option><option value="Windows">Windows</option><option value="Linux">Linux</option></select>
-<p class="inviteNote">Mac first. Windows and Linux are coming later.</p>
 <p class="inviteNote" id="invite-os-note" hidden>Mac-only for now. We'll email you when Windows is ready.</p>
 <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0">
-<label class="inviteNote" for="invite-updates" style="display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input id="invite-updates" name="product_updates" type="checkbox" value="yes" style="margin-top:3px;flex:none"/> <span>Also email me occasional product updates about Proofaro. Optional. Unsubscribe any time.</span></label>
+<label class="inviteNote" for="invite-updates" style="display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input id="invite-updates" name="product_updates" type="checkbox" value="yes" style="margin-top:3px;flex:none"/> <span>Also email me occasional product updates. Optional, unsubscribe any time.</span></label>
 <input type="hidden" name="source" value="direct">
 <p class="inviteNote">First invites go out in waves from January.</p>
 <button class="btn inviteSubmit" type="submit">Request invite</button>
-<p class="inviteNote">By requesting, you agree to the <a href="terms" rel="noopener" target="_blank">Terms</a>.</p>
 <p aria-live="polite" class="inviteMessage" id="invite-message" role="status"></p>
-<p class="inviteNote">No account is created and no access is granted until an invitation is approved.</p>
-<p class="inviteNote">Your email is used for your invite request: one acknowledgment email, and your invitation if approved. Product updates only if you tick the box above. Never sold. <a href="privacy#invite-requests" rel="noopener" target="_blank">How invite requests are handled</a></p>
-<p class="inviteNote"><b>What happens next:</b> you will receive an acknowledgment email. If your request is approved, the invitation arrives at this same address.</p>
+<p class="inviteNote">By requesting, you agree to the <a href="/terms" rel="noopener" target="_blank">Terms</a>. No account is created. You get one email to confirm your request, then your invite if approved. Your email is never sold. <a href="/privacy#invite-requests" rel="noopener" target="_blank">How invite requests are handled</a></p>
 </form>
 </template>
 <style>

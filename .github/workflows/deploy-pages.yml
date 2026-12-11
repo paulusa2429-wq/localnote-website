@@ -37,6 +37,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: Leave internal files out of the site
+        run: rm -rf test SWEEP-CHECKLIST.md home-legacy.html preview-new.html tools/*.py
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
