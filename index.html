@@ -193,6 +193,7 @@ main>section.band:last-of-type{margin-bottom:26px}
 .videoBlock video{display:block;width:100%;height:auto;border-radius:16px;border:1px solid #E4D9F7;box-shadow:0 18px 44px rgba(80,40,160,.10);background:#12082b}
 .videoBlock figcaption{font-size:15.5px;font-weight:600;color:#3d3652;margin-top:12px;text-align:center}
 .shotBtn{display:block;width:100%;padding:0;border:none;background:none;cursor:zoom-in;font:inherit}
+.cardsMore{margin-top:18px}.shotsPair{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}.shotsPair img{width:100%;height:auto;border:1px solid #e9def7;border-radius:14px;display:block}.shotsPair figcaption{color:#6f6780;font-size:13px;margin-top:6px}.allFeatures{margin:24px 0 0;text-align:center}@media(max-width:700px){.shotsPair{grid-template-columns:1fr}}
 .shotsSmall{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:19px;margin-top:19px}
 .lightbox{position:fixed;inset:0;z-index:40;background:rgba(26,10,51,.93);display:flex;align-items:center;justify-content:center;padding:24px}
 .lightbox[hidden]{display:none}
@@ -359,7 +360,7 @@ main>section.band:last-of-type{margin-bottom:26px}
       </div>
     </div>
     <div class="shotsRow">
-      <figure class="shotLarge"><button type="button" class="shotBtn" aria-label="View the free checker result full size"><img src="assets/shots/61-checker-catch.webp" width="1100" height="685" loading="lazy" alt="The free checker on proofaro.ai catching a mismatch: the draft says $4,000, the meeting said four thousand eight hundred (1:15), flagged with the exact quote, plus a promise mismatch and a date mismatch"/></button><figcaption>The free checker on proofaro.ai · example data</figcaption></figure>
+      <figure class="shotLarge"><button type="button" class="shotBtn" aria-label="View the free checker result full size"><img src="assets/shots/61-checker-catch.webp" width="1100" height="640" loading="lazy" alt="The free checker on proofaro.ai catching a mismatch: the draft says 4,000 a month, the meeting said four thousand eight hundred dollars a month, flagged with the exact quote"/></button><figcaption>The free checker on proofaro.ai · example data</figcaption></figure>
       <div class="shotsSmall">
       <figure><button type="button" class="shotBtn" aria-label="View the recording screen full size"><img src="assets/shots/12-recording.webp" width="1100" height="760" loading="lazy" alt="Real app screenshot: Proofaro recording a meeting on this Mac, the recording timer running, the live transcript open, and the microphone and language shown in the status bar"/></button><figcaption>Real app screenshot · example data</figcaption></figure>
       <figure><button type="button" class="shotBtn" aria-label="View the invoice check full size"><img src="assets/shots/31-said-vs-written-amount.webp" width="1100" height="760" loading="lazy" alt="Real app screenshot: Proofaro checking an invoice PDF against a Zoom call: the invoice says $4,000 and 2 revision rounds, the call said $4,800 and three rounds, each with the exact words from the call and a one-click fix"/></button><figcaption>Real app screenshot · an invoice PDF checked against a Zoom call</figcaption></figure>
@@ -416,6 +417,28 @@ main>section.band:last-of-type{margin-bottom:26px}
         <p>Open any flag and you will see the speaker, the time (1:15), and the quote, word for word.</p>
       </div>
     </div>
+    <div class="cards3 cardsMore">
+      <div class="fcard">
+        <div class="fi"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4 4L19 7"/></svg></div>
+        <h3>Confirm what was agreed</h3>
+        <p>After each call, Proofaro lists the agreements it heard. Tick each one or fix it, and your emails are checked against what you confirmed.</p>
+      </div>
+      <div class="fcard">
+        <div class="fi"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg></div>
+        <h3>Know every client before you meet</h3>
+        <p>One page per person: what they owe you, what you owe them, and what changed since you last spoke. Ask any question and get an answer with its source.</p>
+      </div>
+      <div class="fcard">
+        <div class="fi"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M16.5 7.5c0-1.7-2-3-4.5-3s-4.5 1.3-4.5 3 2 2.6 4.5 3.1 4.5 1.5 4.5 3.4-2 3-4.5 3-4.5-1.3-4.5-3"/></svg></div>
+        <h3>Get paid for extra work</h3>
+        <p>Next update: when a call asks for work your contract doesn&rsquo;t cover, Proofaro flags it and drafts a change order from the exact words. You approve it before anything is billed.</p>
+      </div>
+    </div>
+    <div class="shotsRow shotsPair">
+      <figure><button type="button" class="shotBtn" aria-label="View the Today page full size"><img src="assets/shots/40-today.webp" width="1100" height="760" loading="lazy" alt="Real app screenshot: the Today page in Proofaro with the next meeting, an order form due today, an agreement to confirm and a follow-up to review"/></button><figcaption>Real app screenshot &middot; Today, with what needs you</figcaption></figure>
+      <figure><button type="button" class="shotBtn" aria-label="View the client page full size"><img src="assets/shots/42-before-you-meet.webp" width="1100" height="760" loading="lazy" alt="Real app screenshot: Maya Chen's page in Proofaro with what she owes you, what you owe her, the last meeting and open items"/></button><figcaption>Real app screenshot &middot; before you meet a client</figcaption></figure>
+    </div>
+    <p class="allFeatures"><a class="btn" href="features">See every feature &rarr;</a></p>
   </div>
 </section>
 
@@ -517,6 +540,7 @@ main>section.band:last-of-type{margin-bottom:26px}
   <div class="footIn">
     <a class="brand" href="/"><img src="assets/lockup-300.png" alt="Proofaro"/></a>
     <nav class="footLinks" aria-label="Proofaro">
+      <a href="features">Features</a>
       <a href="tools">Free tools</a>
       <a href="pricing">Pricing</a>
       <a href="guides">Guides</a>
