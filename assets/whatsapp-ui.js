@@ -132,17 +132,15 @@
     return parts.join(' · ');
   }
 
-  function renderResults(r) {
-    state.lastResult = r;
-    var box = $('waResults'); box.hidden = false;
-    var highs = r.flags.filter(function (f) { return f.confidence === 'High'; });
-    var lows = r.flags.filter(function (f) { return f.confidence === 'Low'; });
-    var un = unmatchedOf(r);
-    /* Heading rule (JP, Dec 6): never lead with the reassuring number.
-       Only-Low results lead with the look-at count; the reassurance
-       ("No confirmed mismatches") goes smaller underneath. */
+  /* the heading counts the cards still showing: "Not a mismatch" takes a card away, so the
+     number over the cards must drop with it (QA, Dec 11) */
+  function retitle(r) {
     var subEl = $('waResultsSub');
-    if (r.flags.length === 0) {
+    var live = r.flags.filter(function (f) { return !f._dismissed; });
+    var highs = live.filter(function (f) { return f.confidence === 'High'; });
+    var lows = live.filter(function (f) { return f.confidence === 'Low'; });
+    var un = unmatchedOf(r);
+    if (live.length === 0) {
       $('waResultsTitle').textContent = un ? 'No mismatches — but some values couldn\'t be matched' : 'No mismatches found';
       if (subEl) subEl.hidden = true;
     } else if (highs.length === 0) {
@@ -152,6 +150,17 @@
       $('waResultsTitle').textContent = highs.length + (highs.length === 1 ? ' mismatch' : ' mismatches') + (lows.length ? ' · ' + lows.length + ' worth a look' : '');
       if (subEl) subEl.hidden = true;
     }
+  }
+  function renderResults(r) {
+    state.lastResult = r;
+    var box = $('waResults'); box.hidden = false;
+    var highs = r.flags.filter(function (f) { return f.confidence === 'High'; });
+    var lows = r.flags.filter(function (f) { return f.confidence === 'Low'; });
+    var un = unmatchedOf(r);
+    /* Heading rule (JP, Dec 6): never lead with the reassuring number.
+       Only-Low results lead with the look-at count; the reassurance
+       ("No confirmed mismatches") goes smaller underneath. */
+    retitle(r);
     // match box (G1)
     var mb = $('waMatchBox'); mb.innerHTML = '';
     if (r.matches.length) {
@@ -211,7 +220,7 @@
         acts.appendChild(cf);
       }
       var nm = document.createElement('button'); nm.type = 'button'; nm.className = 'miniBtn ghost'; nm.textContent = 'Not a mismatch';
-      nm.addEventListener('click', function () { card.remove(); });
+      nm.addEventListener('click', function () { card.remove(); f._dismissed = true; retitle(r); });
       acts.appendChild(nm);
       var ww = document.createElement('button'); ww.type = 'button'; ww.className = 'miniBtn ghost'; ww.textContent = 'Was this wrong?';
       ww.addEventListener('click', function () {
@@ -273,17 +282,18 @@
 
   /* ---------- proof PDF (B7) ---------- */
   function buildPrint(r) {
+    var live = r.flags.filter(function (f) { return !f._dismissed; });
     var pr = $('printReport');
     if (!pr) return;
     var html = '<h1>WhatsApp check: proof</h1>';
     var un = unmatchedOf(r);
-    var pHighs = r.flags.filter(function (f) { return f.confidence === 'High'; });
-    var pLows = r.flags.filter(function (f) { return f.confidence === 'Low'; });
+    var pHighs = live.filter(function (f) { return f.confidence === 'High'; });
+    var pLows = live.filter(function (f) { return f.confidence === 'Low'; });
     if (pHighs.length) html += '<p><b>' + pHighs.length + (pHighs.length === 1 ? ' mismatch' : ' mismatches') + (pLows.length ? ' &middot; ' + pLows.length + ' worth a look.</b></p>' : ' found.</b></p>');
     else if (pLows.length) html += '<p><b>' + pLows.length + (pLows.length === 1 ? ' thing' : ' things') + ' worth a look.</b> No confirmed mismatches.</p>';
-    if (!r.flags.length && !un) html += '<p>No mismatches found.</p>';
-    if (!r.flags.length && un) html += '<p>No mismatches in the values that could be matched.</p>';
-    r.flags.forEach(function (f) {
+    if (!live.length && !un) html += '<p>No mismatches found.</p>';
+    if (!live.length && un) html += '<p>No mismatches in the values that could be matched.</p>';
+    live.forEach(function (f) {
       html += '<div class="prFlag"><h2>' + esc(f.type) + (f.confidence === 'Low' ? ' (worth a look)' : '') + '</h2>' +
         '<p>Your document says: ' + esc(f.docText) + '</p>' +
         (f.chat ? '<p>' + esc(agreedLine(f)) + '</p>' : '') +

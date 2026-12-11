@@ -1563,6 +1563,18 @@
       return 0.65 * cs + 0.35 * score(d, ms);
     }
     function confOf(sc) { return sc >= 0.30 ? 'High' : 'Low'; }
+    // another fact of the draft sentence that agrees with the paired meeting sentence: the same
+    // calendar date, or the same quantity of the same thing (history and floated facts excluded)
+    function corroborates(d, ms) {
+      var live = function (f) { return !f.history && !f.rejected && !f.conditional && !f.retired && !f.example; };
+      var dates = (d.facts.dates || []).filter(live).some(function (a) {
+        return a.month && a.day && (ms.facts.dates || []).filter(live).some(function (b) { return b.month === a.month && b.day === a.day; });
+      });
+      if (dates) return true;
+      return (d.facts.counts || []).filter(live).some(function (a) {
+        return a.noun && (ms.facts.counts || []).filter(live).some(function (b) { return b.value === a.value && b.noun === a.noun; });
+      });
+    }
 
     // descriptor words around a fact (its local identity: "luxury suite",
     // "travel fee", "deposit") — used to prefer the right counterpart when a
@@ -1694,6 +1706,11 @@
     // fact-type fallback pairing (forceLow = tentative pairing)
     function compareMoney(d, mf, ms, mFact, sc, forceLow, pickDesc) {
       var conf = forceLow ? 'Low' : confOf(sc);
+      // corroborated pairing (QA, Dec 11): a draft sentence that restates the deal ("$4,000 a
+      // month for 25 seats, starting January 12") shares few words with the meeting's recap, so
+      // its word score can fall under the bar although the other terms it states agree with
+      // that very sentence. An agreeing date or quantity in both sentences confirms the pairing.
+      if (conf === 'Low' && !forceLow && corroborates(d, ms)) conf = 'High';
       // a stated range is ONE fact (see extractFacts): a written value
       // at either end of the meeting's range, or anywhere inside it,
       // agrees with it — the other end is never separately "missing".
@@ -3034,7 +3051,12 @@
             var tFin = supersededTerms[cands[tci].s.index + ':' + cands[tci].s.facts.terms.indexOf(tmf)];
             if (tFin) { tmf = tFin.f; tmS = tFin.s; }
             if (tmf.days === tf.days) return;
-            addFlag({ type: 'Date', beta: false, confidence: confOf(cands[tci].sc), draftIndex: d.index, draftSentence: d.text, draftSpan: tf.span, draftFactText: tf.raw, meetingSentence: tmS.text, meetingSpan: tmf.span, meetingFactText: tmf.raw, timestamp: tmS.timestamp, fix: fixFor(d.text, tf.span, tmf.raw) });
+            // one settled payment term (QA, Dec 11): when every operative "net N" in the meeting
+            // says the same number, a different "net N" in the draft is a confirmed mismatch,
+            // whatever else its sentence is about ("onboarding is included, and payment is net 45")
+            var tDays = {}; termEntries.forEach(function (e) { if (!e.history && !e.conditional && !e.example && !e.retired && !e.f.rejected) tDays[e.f.days] = 1; });
+            var oneTerm = Object.keys(tDays).length === 1 && tDays[tmf.days];
+            addFlag({ type: 'Date', beta: false, confidence: oneTerm ? 'High' : confOf(cands[tci].sc), draftIndex: d.index, draftSentence: d.text, draftSpan: tf.span, draftFactText: tf.raw, meetingSentence: tmS.text, meetingSpan: tmf.span, meetingFactText: tmf.raw, timestamp: tmS.timestamp, fix: fixFor(d.text, tf.span, tmf.raw) });
             return;
           }
         });
