@@ -1547,6 +1547,19 @@
       }
       flags.push(f);
     }
+    // money at stake (JP, Dec 12): the dollar gap between what the email
+    // states and what was said, in the draft's own billing period. Only
+    // where the checker computed a fix for the very same figure (the
+    // magnitude guard passed) and the two sides are in one currency, so
+    // the page never claims a figure the check didn't work out itself.
+    function moneyGap(draftFact, saidValue, saidCurrency, fix) {
+      if (!fix || !draftFact || typeof draftFact.value !== 'number' || typeof saidValue !== 'number') return null;
+      var cur = draftFact.currency || saidCurrency || null;
+      if (!cur || (draftFact.currency && saidCurrency && draftFact.currency !== saidCurrency)) return null;
+      var amt = Math.round((saidValue - draftFact.value) * 100) / 100;
+      if (Math.abs(amt) < 0.005) return null;
+      return { amount: amt, currency: cur, period: draftFact.period || null };
+    }
     function fixFor(dSent, dSpan, replacement) {
       if (!dSpan || replacement == null) return null;
       return dSent.slice(0, dSpan[0]) + replacement + dSent.slice(dSpan[1]);
@@ -1644,7 +1657,17 @@
         // closer to it.
         var best = {}, wre = /[a-z0-9'-]+/gi, wm2;
         var win = text.slice(lo, hi);
-        function distTo(ws, we, sp) { return we <= sp[0] ? sp[0] - we : (ws >= sp[1] ? ws - sp[1] : 0); }
+        // a clause break between a word and a fact (a comma, "and",
+        // "but") puts the word with the fact on its own side of the
+        // break: "$2,000 a month for the retainer, and setup is $1,000"
+        // keeps "retainer" with $2,000 although $1,000 sits two letters
+        // closer (Dec 12 — the crossed pairing accused a correct retainer)
+        var CLAUSE_BREAK = /[,;]|\b(?:and|but|plus)\b/i;
+        function distTo(ws, we, sp) {
+          var gap = we <= sp[0] ? text.slice(we, sp[0]) : (ws >= sp[1] ? text.slice(sp[1], ws) : '');
+          var dist = we <= sp[0] ? sp[0] - we : (ws >= sp[1] ? ws - sp[1] : 0);
+          return CLAUSE_BREAK.test(gap) ? dist + 60 : dist;
+        }
         while ((wm2 = wre.exec(win))) {
           var wRaw = wm2[0].replace(/^[-']+|[-']+$/g, '');
           if (!wRaw) continue;
@@ -1801,7 +1824,8 @@
           }
           return;
         }
-        addFlag({ type: 'Amount', beta: false, confidence: conf, draftIndex: d.index, draftSentence: d.text, draftSpan: fullSpanOf(mf), draftFactText: fullRawOf(d.text, mf), meetingSentence: ms.text, meetingSpan: fullSpanOf(mFact), meetingFactText: fullRawOf(ms.text, mFact), timestamp: ms.timestamp, fix: fixNumFor(d.text, mf.span, mf.raw, convFact, mf) });
+        var convFix = fixNumFor(d.text, mf.span, mf.raw, convFact, mf);
+        addFlag({ type: 'Amount', beta: false, confidence: conf, draftIndex: d.index, draftSentence: d.text, draftSpan: fullSpanOf(mf), draftFactText: fullRawOf(d.text, mf), meetingSentence: ms.text, meetingSpan: fullSpanOf(mFact), meetingFactText: fullRawOf(ms.text, mFact), timestamp: ms.timestamp, fix: convFix, gap: moneyGap(mf, convFact.value, convFact.currency, convFix) });
         return;
       }
       // the floor yields when the pairing itself is descriptor-confident: a
@@ -1833,7 +1857,9 @@
       } else {
         if (ff && foldedIntoDraft(d, mf, ms, mFact, ff)) return { floored: ff };
       }
-      addFlag({ type: 'Amount', beta: false, confidence: conf, draftIndex: d.index, draftSentence: d.text, draftSpan: mf.span, draftFactText: mf.raw, meetingSentence: ms.text, meetingSpan: mFact.span, meetingFactText: mFact.raw, timestamp: ms.timestamp, fix: fixNumFor(d.text, mf.span, mf.raw, mFact, mf) });
+      var plainFix = fixNumFor(d.text, mf.span, mf.raw, mFact, mf);
+      // a period on one side only ("$4,000" against "$4,800 a month") still names the same rate; a different period was handled above
+      addFlag({ type: 'Amount', beta: false, confidence: conf, draftIndex: d.index, draftSentence: d.text, draftSpan: mf.span, draftFactText: mf.raw, meetingSentence: ms.text, meetingSpan: mFact.span, meetingFactText: mFact.raw, timestamp: ms.timestamp, fix: plainFix, gap: moneyGap({ value: mf.value, currency: mf.currency, period: mf.period || mFact.period }, mFact.value, mFact.currency, plainFix) });
     }
 
     /* -------- superseded values: the LAST mention of an item wins --------
@@ -2895,10 +2921,25 @@
                 // signal — the number travelled, the currency is the
                 // mismatch. Without it the fallback gate below refused
                 // to compare at all and the switch went silent.
-                cur: (Math.abs(fact.value - mf.value) < 0.005 && mf.currency && fact.currency && mf.currency !== fact.currency) ? 1 : 0 });
+                cur: (Math.abs(fact.value - mf.value) < 0.005 && mf.currency && fact.currency && mf.currency !== fact.currency) ? 1 : 0,
+                // billing-period fit (Dec 12): a rate stated per month
+                // pairs before a one-off amount when nothing else decides
+                // — "$1,800 a month and setup is $800" against "$24,000 a
+                // year ... setup is $1,000" paired the setup with the
+                // yearly rate. Both sides periodic (any annualisable
+                // period), or neither, is a fit; one side only is not.
+                per: ((!!mf.period === !!fact.period) && (!mf.period || (ANNUAL_FACTOR[mf.period] && ANNUAL_FACTOR[fact.period]) || mf.period === fact.period)) ? 1 : 0 });
+              // the same rate in another period ("$2,000 a month" for
+              // "$24,000 a year") is an exact match, not a near one
+              var lastOpt = options[options.length - 1];
+              if (!lastOpt.exact && mf.period && fact.period && mf.period !== fact.period && ANNUAL_FACTOR[mf.period] && ANNUAL_FACTOR[fact.period]
+                && !(mf.currency && fact.currency && mf.currency !== fact.currency)) {
+                var annA = mf.value * ANNUAL_FACTOR[mf.period], annB = fact.value * ANNUAL_FACTOR[fact.period];
+                if (Math.abs(annA - annB) <= Math.max(annB * 0.01, 12)) lastOpt.exact = 1;
+              }
             });
           });
-          options.sort(function (a, b) { return (b.tier - a.tier) || (b.desc - a.desc) || (b.exact - a.exact) || (b.cur - a.cur) || (b.sc - a.sc) || (a.s.index - b.s.index) || (a.fi - b.fi); });
+          options.sort(function (a, b) { return (b.tier - a.tier) || (b.desc - a.desc) || (b.exact - a.exact) || (b.cur - a.cur) || ((b.per || 0) - (a.per || 0)) || (b.sc - a.sc) || (a.s.index - b.s.index) || (a.fi - b.fi); });
           var pick = options.length ? options[0] : null;
           // global rule: a superseded value is never quoted as the
           // meeting's truth — when the pick lands on one, the chain's
