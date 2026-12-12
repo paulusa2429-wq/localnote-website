@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<title>FormSubmit welcome reply test (not live)</title></head>
+<body style="font-family:sans-serif;max-width:640px;margin:2rem auto">
+<h1>Test only: FormSubmit welcome reply</h1>
+<textarea id="msg" style="display:none">Hi,
+
+Thanks for requesting an invite. You're on the list.
+
+While you wait, try the free checker. Paste a call transcript and the email you're about to send, and see what doesn't match in seconds. No download: proofaro.ai/check
+
+Proofaro is in testing on Mac. We'll email you when your invite is ready.
+
+One quick question: what's a mistake you almost sent after a meeting? Just reply.
+
+JP
+Founder, Proofaro</textarea>
+<h2>A. Same way the site sends today (background request)</h2>
+<button id="ajax">Send test A</button>
+<pre id="out">not sent</pre>
+<h2>B. Plain form post</h2>
+<form id="plain" action="https://formsubmit.co/df25c6b83a284d12469f08ade02fac2b" method="POST">
+<input type="hidden" name="email" value="paulusa2429+proofaro-test5-dec12@gmail.com">
+<input type="hidden" name="operating_system" value="macOS">
+<input type="hidden" name="source" value="TEST-claude-autoresponse-B">
+<input type="hidden" name="_subject" value="TEST B sign-up (welcome reply check), please ignore">
+<input type="hidden" name="_autoresponse" id="arB">
+<button type="submit">Send test B</button>
+</form>
+<script>
+const msg=document.getElementById('msg').value;
+document.getElementById('arB').value=msg;
+document.getElementById('ajax').onclick=async()=>{
+ const out=document.getElementById('out');out.textContent='sending...';
+ try{const r=await fetch('https://formsubmit.co/ajax/df25c6b83a284d12469f08ade02fac2b',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({email:'paulusa2429+proofaro-test4-dec12@gmail.com',operating_system:'macOS',_honey:'',source:'TEST-claude-autoresponse-A',_subject:'TEST A sign-up (welcome reply check), please ignore',_autoresponse:msg})});
+ out.textContent=r.status+' '+await r.text();}catch(e){out.textContent='error '+e;}
+};
+</script>
+</body></html>
